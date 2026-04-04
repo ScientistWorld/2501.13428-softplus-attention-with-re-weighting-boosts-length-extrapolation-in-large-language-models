@@ -1,0 +1,108 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "description": "Validation loss at different sequence lengths (Table 1). Trained on GPT-2-124M with FineWeb-10B at 1K seq len. Lower is better.",
+      "weight": 0.4,
+      "primary_metric": "val_loss_8k",
+      "metrics": {
+        "val_loss_1k": {"higher_is_better": false, "coefficient": -1.0},
+        "val_loss_2k": {"higher_is_better": false, "coefficient": -0.8},
+        "val_loss_4k": {"higher_is_better": false, "coefficient": -0.6},
+        "val_loss_8k": {"higher_is_better": false, "coefficient": -2.0}
+      },
+      "results": {
+        "softmax": {
+          "type": "baseline",
+          "val_loss_1k": 3.1911,
+          "val_loss_2k": 4.1662,
+          "val_loss_4k": 5.4513,
+          "val_loss_8k": 6.2823
+        },
+        "lssa": {
+          "type": "proposed",
+          "val_loss_1k": 3.1905,
+          "val_loss_2k": 4.1301,
+          "val_loss_4k": 5.2960,
+          "val_loss_8k": 5.9403
+        },
+        "lssar_p3": {
+          "type": "proposed",
+          "val_loss_1k": 3.1782,
+          "val_loss_2k": 4.2383,
+          "val_loss_4k": 5.4056,
+          "val_loss_8k": 6.3007
+        },
+        "lssar_p15": {
+          "type": "proposed",
+          "val_loss_1k": 3.1905,
+          "val_loss_2k": 3.1930,
+          "val_loss_4k": 3.2291,
+          "val_loss_8k": 3.3171
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "description": "Passkey retrieval accuracy (%). LSSAR (p=15) vs Softmax. Higher is better.",
+      "weight": 0.3,
+      "primary_metric": "accuracy_4k",
+      "metrics": {
+        "accuracy_1k": {"higher_is_better": true, "coefficient": 1.0},
+        "accuracy_1k5": {"higher_is_better": true, "coefficient": 1.5},
+        "accuracy_4k": {"higher_is_better": true, "coefficient": 2.0},
+        "accuracy_8k": {"higher_is_better": true, "coefficient": 2.0}
+      },
+      "results": {
+        "softmax": {
+          "type": "baseline",
+          "accuracy_1k": 64.0,
+          "accuracy_1k5": 0.0,
+          "accuracy_4k": 0.0,
+          "accuracy_8k": 0.0
+        },
+        "lssar_p15": {
+          "type": "proposed",
+          "accuracy_1k": 86.0,
+          "accuracy_1k5": 45.0,
+          "accuracy_4k": 20.0,
+          "accuracy_8k": 5.0
+        }
+      }
+    },
+    "downstream_tasks": {
+      "description": "Zero-shot downstream task performance (GPT-2-124M, FineWeb-10B). Higher is better for all.",
+      "weight": 0.3,
+      "primary_metric": "arc_e",
+      "metrics": {
+        "arc_e": {"higher_is_better": true, "coefficient": 1.0},
+        "arc_c": {"higher_is_better": true, "coefficient": 0.8},
+        "hellaswag": {"higher_is_better": true, "coefficient": 0.8},
+        "piqa": {"higher_is_better": true, "coefficient": 0.8},
+        "mmlu": {"higher_is_better": true, "coefficient": 0.5},
+        "sciq": {"higher_is_better": true, "coefficient": 0.8},
+        "summscreen": {"higher_is_better": true, "coefficient": 1.5}
+      },
+      "results": {
+        "softmax": {
+          "type": "baseline",
+          "arc_e": 39.77,
+          "arc_c": 23.72,
+          "hellaswag": 32.42,
+          "piqa": 64.09,
+          "mmlu": 22.97,
+          "sciq": 60.6,
+          "summscreen": 1.682
+        },
+        "lssar_p15": {
+          "type": "proposed",
+          "arc_e": 40.57,
+          "arc_c": 22.61,
+          "hellaswag": 33.03,
+          "piqa": 65.34,
+          "mmlu": 22.97,
+          "sciq": 62.1,
+          "summscreen": 6.309
+        }
+      }
+    }
+  }
+}

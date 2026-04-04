@@ -5,26 +5,62 @@
 # Do NOT import from method/ — evaluate.sh must work even when the
 # paper's method code is hidden from a scientist agent.
 #
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
 # OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
 # a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
+#   {"length_extrapolation": {"val_loss_1k": 3.19, "val_loss_2k": 3.21, ...}}
 # Experiment and metric names must match the keys in scoring/reference.json.
 # This file is read by the system for automated comparison.
 #
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
+# Usage:
+#   ./evaluate.sh <checkpoint_path> <model_type> <output_path>
+#     checkpoint_path: Path to model checkpoint
+#     model_type: 'lssar' or 'softmax'
+#     output_path: Where to write scoring/scores.json
 
 set -e
 
 cd /home/user
 
-mkdir -p scoring
+CHECKPOINT="${1:-$2}"
+MODEL_TYPE="${3:-$2}"
+OUTPUT="${4:-/home/user/scoring/scores.json}"
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+if [ -z "$CHECKPOINT" ]; then
+    echo "Usage: $0 <checkpoint_path> <model_type> <output_path>"
+    echo "  checkpoint_path: Path to model checkpoint"
+    echo "  model_type: 'lssar' or 'softmax'"
+    echo "  output_path: Where to write scoring/scores.json (default: /home/user/scoring/scores.json)"
+    exit 1
+fi
+
+echo "=== Evaluation ==="
+echo "  Checkpoint: $CHECKPOINT"
+echo "  Model type: $MODEL_TYPE"
+echo "  Output: $OUTPUT"
+
+mkdir -p /home/user/scoring
+
+python3 -c "
+import sys
+import json
+import os
+sys.path.insert(0, '/home/user')
+
+# Import evaluation code from eval/ (NOT method/)
+from eval.evaluate_model import evaluate_model
+
+results = evaluate_model(
+    checkpoint_path='$CHECKPOINT',
+    model_type='$MODEL_TYPE',
+    seq_len=1024,
+    device=None  # auto-detect
+)
+
+# Write results
+os.makedirs(os.path.dirname('$OUTPUT') if os.path.dirname('$OUTPUT') else '.', exist_ok=True)
+with open('$OUTPUT', 'w') as f:
+    json.dump(results, f, indent=2)
+
+print(f'Results written to $OUTPUT')
+print(json.dumps(results, indent=2))
+"

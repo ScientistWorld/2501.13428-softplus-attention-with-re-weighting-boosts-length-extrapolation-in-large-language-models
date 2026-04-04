@@ -1,14 +1,70 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
+# Run the paper's proposed method (LSSAR).
 #
 # Usage:
 #   bash scripts/method.sh
+#
+# Trains GPT-2 with LSSAR attention and evaluates.
 
 set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+MODEL_TYPE="lssar"
+MODEL_SIZE="gpt2-s"  # Use smaller model for faster iteration
+P=15.0
+SEQ_LEN=1024
+BATCH_SIZE=4
+MAX_STEPS=2000
+EVAL_EVERY=200
+SAVE_EVERY=500
+LR=1e-4
+DATA="tiiuae/falcon-refinedweb"
+SEED=42
+
+CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p${P}"
+mkdir -p "$CKPT_DIR"
+
+echo "=========================================="
+echo "Training LSSAR Model"
+echo "=========================================="
+echo "Model: $MODEL_TYPE / $MODEL_SIZE"
+echo "p: $P, seq_len: $SEQ_LEN"
+echo "batch_size: $BATCH_SIZE, max_steps: $MAX_STEPS"
+echo "lr: $LR, data: $DATA"
+echo "checkpoint_dir: $CKPT_DIR"
+echo "=========================================="
+
+# Run training
+python3 -m method.train \
+    --model_type="$MODEL_TYPE" \
+    --model_size="$MODEL_SIZE" \
+    --p="$P" \
+    --seq_len="$SEQ_LEN" \
+    --batch_size="$BATCH_SIZE" \
+    --max_steps="$MAX_STEPS" \
+    --eval_every="$EVAL_EVERY" \
+    --save_every="$SAVE_EVERY" \
+    --lr="$LR" \
+    --data="$DATA" \
+    --seed="$SEED" \
+    --checkpoint_dir="$CKPT_DIR" \
+    --output_dir="$CKPT_DIR"
+
+# Find best checkpoint
+BEST_CKPT=$(ls -t "$CKPT_DIR"/lssar_best.pt 2>/dev/null || ls -t "$CKPT_DIR"/*_best.pt 2>/dev/null | head -1)
+if [ -z "$BEST_CKPT" ]; then
+    BEST_CKPT=$(ls -t "$CKPT_DIR"/*.pt 2>/dev/null | head -1)
+fi
+
+echo ""
+echo "Best checkpoint: $BEST_CKPT"
+
+# Evaluate
+if [ -n "$BEST_CKPT" ]; then
+    echo "Running evaluation..."
+    bash scripts/evaluate.sh "$BEST_CKPT" "$MODEL_TYPE" "/home/user/scoring/scores_lssar.json"
+fi
+
+echo ""
+echo "=== LSSAR Training Complete ==="
