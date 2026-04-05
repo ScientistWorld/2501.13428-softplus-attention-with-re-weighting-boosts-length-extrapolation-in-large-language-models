@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
+action: submit
 gpus: 1
 test: false
-milestone: none
-notes: ""
+milestone: method_runs
+notes: "First LSSAR training run on GPU. Trains GPT-2-small with LSSAR attention (p=15) on Falcon-RefinedWeb at 1K seq_len for 1500 steps, evaluates length extrapolation (1K/2K/4K/8K) and passkey retrieval. Target: paper's method executes end-to-end without errors."

@@ -4,29 +4,38 @@
 # This runs inside the compute container with:
 #   - Your workspace mounted at /home/user
 #   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
+#   - No internet access (but data should already be downloaded/cached)
 
 set -e
 
 cd /home/user
 
+# Use local HF cache to avoid GPFS space issues
+export HF_HOME="/home/user/data/hf_cache"
+export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
+mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE"
+
 echo "=== GPU Info ==="
-python3 -c "import torch; print('CUDA:', torch.cuda.is_available()); print('Devices:', torch.cuda.device_count())"
+python3 -c "import torch; print('CUDA:', torch.cuda.is_available()); print('Devices:', torch.cuda.device_count()); print('Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'N/A')" 2>&1
 
 echo ""
-echo "=== Running LSSAR Training and Evaluation ==="
+echo "=== Environment ==="
+python3 -c "import transformers; print('transformers:', transformers.__version__)"
+python3 -c "import tokenizers; print('tokenizers:', tokenizers.__version__)"
+python3 -c "import datasets; print('datasets:', datasets.__version__)"
 
-# Train LSSAR model (smaller model for iteration)
+echo ""
+echo "=== Running LSSAR Training ==="
+
+# Train LSSAR model
 MODEL_TYPE="lssar"
-MODEL_SIZE="gpt2-s"
+MODEL_SIZE="gpt2-s"  # 45M params for faster training
 P=15.0
 SEQ_LEN=1024
-BATCH_SIZE=4
+BATCH_SIZE=8
 MAX_STEPS=1500
 LR=1e-4
+DATA="tiiuae/falcon-refinedweb"
 
 CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p${P}"
 mkdir -p "$CKPT_DIR"
@@ -42,7 +51,7 @@ python3 -m method.train \
     --eval_every=200 \
     --save_every=500 \
     --lr="$LR" \
-    --data="tiiuae/falcon-refinedweb" \
+    --data="$DATA" \
     --seed=42 \
     --checkpoint_dir="$CKPT_DIR" \
     --output_dir="$CKPT_DIR" \

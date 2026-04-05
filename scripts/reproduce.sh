@@ -37,31 +37,31 @@ from pathlib import Path
 
 scores = {}
 
+# LSSAR model name in scores (extract p value from checkpoint dir)
+LSSAR_METHOD = 'lssar_p15'
+SOFTMAX_METHOD = 'softmax'
+
 # Load LSSAR scores
 lssar_path = Path('/home/user/scoring/scores_lssar.json')
 if lssar_path.exists():
     lssar = json.loads(lssar_path.read_text())
-    if 'length_extrapolation' in lssar:
-        scores['length_extrapolation'] = {}
-        for k, v in lssar['length_extrapolation'].items():
-            scores['length_extrapolation'][f'lssar_{k}'] = v
-    if 'passkey_retrieval' in lssar:
-        scores['passkey_retrieval'] = {}
-        for k, v in lssar['passkey_retrieval'].items():
-            scores['passkey_retrieval'][f'lssar_{k}'] = v['top1_accuracy']
+    for exp_name, metrics in lssar.items():
+        if exp_name.startswith('_'):
+            continue
+        if exp_name not in scores:
+            scores[exp_name] = {}
+        scores[exp_name][LSSAR_METHOD] = metrics
 
 # Load Softmax scores
 softmax_path = Path('/home/user/scoring/scores_softmax.json')
 if softmax_path.exists():
     softmax = json.loads(softmax_path.read_text())
-    if 'length_extrapolation' in softmax:
-        scores['length_extrapolation'] = scores.get('length_extrapolation', {})
-        for k, v in softmax['length_extrapolation'].items():
-            scores['length_extrapolation'][f'softmax_{k}'] = v
-    if 'passkey_retrieval' in softmax:
-        scores['passkey_retrieval'] = scores.get('passkey_retrieval', {})
-        for k, v in softmax['passkey_retrieval'].items():
-            scores['passkey_retrieval'][f'softmax_{k}'] = v['top1_accuracy']
+    for exp_name, metrics in softmax.items():
+        if exp_name.startswith('_'):
+            continue
+        if exp_name not in scores:
+            scores[exp_name] = {}
+        scores[exp_name][SOFTMAX_METHOD] = metrics
 
 with open('/home/user/scoring/scores.json', 'w') as f:
     json.dump(scores, f, indent=2)

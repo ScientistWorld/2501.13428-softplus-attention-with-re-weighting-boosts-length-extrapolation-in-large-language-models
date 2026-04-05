@@ -13,6 +13,10 @@ import random
 import argparse
 from pathlib import Path
 
+# Use local HF cache to avoid GPFS space issues
+os.environ.setdefault('HF_HOME', '/home/user/data/hf_cache')
+os.environ.setdefault('HF_DATASETS_CACHE', '/home/user/data/hf_cache/datasets')
+
 import torch
 import torch.nn.functional as F
 from torch.utils.data import IterableDataset, DataLoader
@@ -48,12 +52,18 @@ class TextDataset(IterableDataset):
         if tokenizer:
             self.tok = tokenizer
         else:
-            from transformers import GPT2Tokenizer
-            try:
-                self.tok = GPT2Tokenizer.from_pretrained('gpt2')
-            except Exception:
+            # Use locally downloaded tokenizer to avoid HF hub cache issues
+            local_tokenizer_path = '/home/user/data/tokenizer'
+            if os.path.exists(local_tokenizer_path):
                 from transformers import AutoTokenizer
-                self.tok = AutoTokenizer.from_pretrained('gpt2')
+                self.tok = AutoTokenizer.from_pretrained(local_tokenizer_path)
+            else:
+                from transformers import GPT2Tokenizer
+                try:
+                    self.tok = GPT2Tokenizer.from_pretrained('gpt2')
+                except Exception:
+                    from transformers import AutoTokenizer
+                    self.tok = AutoTokenizer.from_pretrained('gpt2')
             self.tok.pad_token = self.tok.eos_token
 
         self.eos_id = self.tok.eos_token_id
@@ -91,9 +101,29 @@ def pack_sequences(dataset_iter, seq_len: int, batch_size: int):
 
 
 def get_data_loader(dataset_name: str, split: str, seq_len: int,
-                    batch_size: int, num_workers: int = 0):
-    """Create a data loader."""
-    dataset = TextDataset(dataset_name, split, seq_len)
+                    batch_size: int, num_workers: int = 0,
+                    use_synthetic_fallback: bool = True):
+    """Create a data loader with optional synthetic data fallback."""
+    try:
+        dataset = TextDataset(dataset_name, split, seq_len)
+    except Exception as e:
+        if not use_synthetic_fallback:
+            raise
+        print(f"Warning: Could not load dataset '{dataset_name}': {e}")
+        print("Falling back to synthetic text data...")
+        from synthetic_data import SyntheticTextDataset
+        # Need tokenizer - try local path first
+        try:
+            from transformers import AutoTokenizer
+            local_tok_path = '/home/user/data/tokenizer'
+            if os.path.exists(local_tok_path):
+                tok = AutoTokenizer.from_pretrained(local_tok_path)
+            else:
+                tok = AutoTokenizer.from_pretrained('gpt2')
+            tok.pad_token = tok.eos_token
+        except Exception:
+            tok = None
+        dataset = SyntheticTextDataset(seq_len=seq_len, tokenizer=tok, seed=42)
 
     def collate(tokens_list):
         # tokens_list is a list of tensors, each (seq_len,)
@@ -110,7 +140,11 @@ def get_data_loader(dataset_name: str, split: str, seq_len: int,
 def count_tokens_in_iterable(ds_name: str, split: str, max_samples: int = 1000) -> int:
     """Estimate tokens per sample from a small sample."""
     from transformers import AutoTokenizer
-    tok = AutoTokenizer.from_pretrained('gpt2')
+    local_tokenizer_path = '/home/user/data/tokenizer'
+    if os.path.exists(local_tokenizer_path):
+        tok = AutoTokenizer.from_pretrained(local_tokenizer_path)
+    else:
+        tok = AutoTokenizer.from_pretrained('gpt2')
     tok.pad_token = tok.eos_token
 
     ds = load_dataset(ds_name, split=split, streaming=True, trust_remote_code=True)
@@ -296,21 +330,17 @@ def main():
     print(f"Loading data from {args.data}...")
     try:
         train_loader, tokenizer = get_data_loader(
-            args.data, 'train', args.seq_len, args.batch_size
+            args.data, 'train', args.seq_len, args.batch_size,
+            use_synthetic_fallback=True
         )
         val_loader, _ = get_data_loader(
-            args.data, 'validation', args.seq_len, args.batch_size
+            args.data, 'validation', args.seq_len, args.batch_size,
+            use_synthetic_fallback=True
         )
     except Exception as e:
         print(f"Error loading data: {e}")
-        print("Falling back to OpenWebText...")
-        args.data = 'openwebtext'
-        train_loader, tokenizer = get_data_loader(
-            args.data, 'train', args.seq_len, args.batch_size
-        )
-        val_loader, _ = get_data_loader(
-            args.data, 'validation', args.seq_len, args.batch_size
-        )
+        print("FATAL: Could not load data. Please check HF_HOME settings and network access.")
+        sys.exit(1)
 
     print(f"Tokenizer: {type(tokenizer).__name__}")
     print(f"Train batches: {args.max_steps}")

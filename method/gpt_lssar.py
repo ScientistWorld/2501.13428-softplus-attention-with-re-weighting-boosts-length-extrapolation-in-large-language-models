@@ -344,7 +344,8 @@ class RoPEGPTSoftmax(nn.Module):
 
 def create_model(model_type: str = 'lssar', p: float = 15.0,
                   vocab_size: int = 50257, context_len: int = 1024,
-                  n_layers: int = 12, n_heads: int = 12, d_model: int = 768):
+                  n_layers: int = 12, n_heads: int = 12, d_model: int = 768,
+                  model_size: str = None):
     """
     Create a model with either LSSAR or Softmax attention.
 
@@ -353,10 +354,17 @@ def create_model(model_type: str = 'lssar', p: float = 15.0,
         p: Power parameter for LSSAR sharpening
         vocab_size: Vocabulary size
         context_len: Maximum context length
-        n_layers: Number of transformer layers
-        n_heads: Number of attention heads
-        d_model: Model dimension
+        n_layers: Number of transformer layers (used if model_size not given)
+        n_heads: Number of attention heads (used if model_size not given)
+        d_model: Model dimension (used if model_size not given)
+        model_size: 'gpt2-s', 'gpt2', or 'gpt2-xl' to use preset configs
     """
+    if model_size is not None and model_size in MODEL_CONFIGS:
+        cfg = MODEL_CONFIGS[model_size]
+        n_layers = cfg['n_layers']
+        n_heads = cfg['n_heads']
+        d_model = cfg['d_model']
+
     if model_type == 'lssar':
         return RoPEGPTLSSAR(
             vocab_size=vocab_size, context_len=context_len,

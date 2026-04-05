@@ -10,6 +10,11 @@ set -e
 
 cd /home/user
 
+# Use local HF cache to avoid GPFS space issues
+export HF_HOME="/home/user/data/hf_cache"
+export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
+mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE"
+
 MODEL_TYPE="softmax"
 MODEL_SIZE="gpt2-s"  # Smaller model for faster iteration
 SEQ_LEN=1024

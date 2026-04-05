@@ -3,7 +3,7 @@ From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev python3-venv \
+        python3 python3-pip python3-dev \
         vim-tiny nano less curl wget git unzip sudo && \
         ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
         rm -rf /var/lib/apt/lists/*
@@ -14,5 +14,5 @@ From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export HF_HOME=/home/user/shared/models/hf_cache
-    export TRANSFORMERS_CACHE=/home/user/shared/models/hf_cache
+    export HF_HOME=/scratch/HF_HOME
+    export TRANSFORMERS_CACHE=/scratch/HF_HOME
