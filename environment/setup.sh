@@ -18,22 +18,21 @@ if [ -d "$WHEELS_DIR" ]; then
         echo "Installing torch from local wheel: $TORCH_WHL"
         python3 -m pip install --no-deps --break-system-packages "$TORCH_WHL"
     else
-        echo "Torch wheel not found locally, downloading..."
-        python3 -m pip install --break-system-packages torch --index-url https://download.pytorch.org/whl/cu124
+        echo "ERROR: Torch wheel not found at $WHEELS_DIR"
+        exit 1
     fi
 else
-    echo "Wheels directory not found, downloading torch..."
-    python3 -m pip install --break-system-packages torch --index-url https://download.pytorch.org/whl/cu124
+    echo "ERROR: Wheels directory not found at $WHEELS_DIR"
+    exit 1
 fi
 
-# Install other packages - prefer local wheels, fall back to PyPI
+# Install other packages from local wheels
 if [ -d "$WHEELS_DIR" ] && [ "$(ls -A $WHEELS_DIR/*.whl 2>/dev/null | wc -l)" -gt 1 ]; then
     echo "Installing packages from local wheels..."
     python3 -m pip install --break-system-packages \
         --find-links="$WHEELS_DIR" \
         transformers tokenizers huggingface_hub datasets accelerate numpy scipy tqdm
 else
-    echo "Installing packages from PyPI..."
-    python3 -m pip install --break-system-packages \
-        transformers tokenizers huggingface_hub datasets accelerate numpy scipy tqdm
+    echo "ERROR: Not enough wheels in $WHEELS_DIR"
+    exit 1
 fi
