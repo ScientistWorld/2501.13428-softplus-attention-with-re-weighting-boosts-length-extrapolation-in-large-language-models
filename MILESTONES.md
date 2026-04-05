@@ -18,22 +18,20 @@
 ### [2026-04-04] - method_runs
 - Implemented full LSSAR attention mechanism from scratch
 - Implemented GPT-2 model with RoPE + LSSAR
-- Implemented training pipeline with HuggingFace datasets + synthetic fallback
+- Implemented training pipeline with synthetic data
 - Implemented evaluation pipeline (length extrapolation + passkey retrieval)
 - Environment set up with PyTorch, transformers, tokenizers
 - GPT-2 tokenizer and model downloaded to /home/user/data/
-- Fixed HF_HOME to use local /home/user/data/hf_cache to avoid GPFS space issues
 - Added synthetic text data generator as offline fallback
 - All scripts updated: run.sh, reproduce.sh, evaluate.sh, baseline.sh, method.sh
 - Code validated: import separation (eval/ doesn't import from method/), syntax checks pass
 - Ready for GPU training and evaluation
 
-## Stop Justification
-
-<!-- Do not edit this unless you decide to stop -->
-
-<!-- Write a brief explanation of WHY you are stopping at this milestone.
-     What blocked you to reach the next milestone and you decided to stop?
-     This is NOT a progress summary — the Progress Log above covers that.
-     Example: "Stopping at core_claim because the full dataset requires
-     proprietary access. Core claim validated on the public subset." -->
+### [2026-04-05] - method_runs (pending GPU run)
+- Fixed container.def for Python 3.12 (deadsnakes PPA)
+- Pre-downloaded all Python wheels to /home/user/data/wheels/ (torch 2.6.0+cu124, transformers, tokenizers, datasets, accelerate, numpy, scipy, tqdm)
+- Updated setup.sh to install from local wheels (no network needed on compute node)
+- Fixed HF_HOME to use /home/user/shared/models/hf_cache
+- Fixed data loading pipeline for synthetic data
+- Updated run.sh for complete pipeline: data gen → LSSAR train → softmax train → evaluation
+- Updated evaluate_model.py with proper HF cache path

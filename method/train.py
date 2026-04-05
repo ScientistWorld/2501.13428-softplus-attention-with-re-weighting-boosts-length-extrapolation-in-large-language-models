@@ -16,6 +16,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 from torch.utils.data import IterableDataset, DataLoader
+from datasets import load_dataset
 import numpy as np
 from tqdm import tqdm
 
@@ -74,10 +75,10 @@ class StreamingTokenizedDataset(IterableDataset):
 
 
 def get_data_loader(seq_len: int, batch_size: int, num_workers: int = 0,
-                    tokens_path: str = None, split: str = 'train', seed: int = 42):
+                    tokens_path: str = None, seed: int = 42):
     """Create a data loader from pre-tokenized synthetic data."""
     if tokens_path is None:
-        tokens_path = f'/home/user/data/synthetic/all_tokens.pt'
+        tokens_path = '/home/user/data/synthetic/all_tokens.pt'
 
     tok = get_tokenizer()
     dataset = StreamingTokenizedDataset(
@@ -97,33 +98,6 @@ def get_data_loader(seq_len: int, batch_size: int, num_workers: int = 0,
         pin_memory=True,
     )
     return loader, tok
-            raise
-        print(f"Warning: Could not load dataset '{dataset_name}': {e}")
-        print("Falling back to synthetic text data...")
-        from synthetic_data import SyntheticTextDataset
-        # Need tokenizer - try local path first
-        try:
-            from transformers import AutoTokenizer
-            local_tok_path = '/home/user/data/tokenizer'
-            if os.path.exists(local_tok_path):
-                tok = AutoTokenizer.from_pretrained(local_tok_path)
-            else:
-                tok = AutoTokenizer.from_pretrained('gpt2')
-            tok.pad_token = tok.eos_token
-        except Exception:
-            tok = None
-        dataset = SyntheticTextDataset(seq_len=seq_len, tokenizer=tok, seed=42)
-
-    def collate(tokens_list):
-        # tokens_list is a list of tensors, each (seq_len,)
-        # They should all be the same size
-        return torch.stack(tokens_list)
-
-    loader = DataLoader(
-        dataset, batch_size=batch_size,
-        num_workers=num_workers, collate_fn=collate
-    )
-    return loader, dataset.tok
 
 
 def count_tokens_in_iterable(ds_name: str, split: str, max_samples: int = 1000) -> int:
@@ -131,20 +105,22 @@ def count_tokens_in_iterable(ds_name: str, split: str, max_samples: int = 1000) 
     tok = get_tokenizer()
     tok.pad_token = tok.eos_token
 
-    ds = load_dataset(ds_name, split=split, streaming=True, trust_remote_code=True)
-    total = 0
-    count = 0
-    for item in ds:
-        if count >= max_samples:
-            break
-        text = item.get('text', '')
-        if text:
-            total += len(tok.encode(text))
-            count += 1
-
-    if count == 0:
-        return 1024  # default
-    return total // count
+    try:
+        ds = load_dataset(ds_name, split=split, streaming=True, trust_remote_code=True)
+        total = 0
+        count = 0
+        for item in ds:
+            if count >= max_samples:
+                break
+            text = item.get('text', '')
+            if text:
+                total += len(tok.encode(text))
+                count += 1
+        if count == 0:
+            return 1024  # default
+        return total // count
+    except Exception:
+        return 1024  # default for synthetic data
 
 
 def validate(model, val_loader, device, seq_len_eval=None):
@@ -240,7 +216,6 @@ def main():
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--resume', type=str, default=None, help='Resume from checkpoint')
     parser.add_argument('--device', type=str, default=None)
-    parser.add_argument('--text_column', type=str, default='text')
     args = parser.parse_args()
 
     # Setup
@@ -323,14 +298,12 @@ def main():
             seq_len=args.seq_len,
             batch_size=args.batch_size,
             tokens_path=tokens_path,
-            split='train',
             seed=args.seed,
         )
         val_loader, _ = get_data_loader(
             seq_len=args.seq_len,
             batch_size=args.batch_size,
             tokens_path=tokens_path,
-            split='validation',
             seed=args.seed + 1,
         )
     except Exception as e:

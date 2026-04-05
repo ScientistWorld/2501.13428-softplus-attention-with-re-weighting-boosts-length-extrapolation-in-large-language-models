@@ -3,10 +3,15 @@ From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev \
-        vim-tiny nano less curl wget git unzip sudo && \
+        software-properties-common curl && \
+        add-apt-repository -y ppa:deadsnakes/ppa && \
+        apt-get update && apt-get install -y --no-install-recommends \
+        python3.12 python3.12-dev python3.12-distutils \
+        python3-pip vim-tiny nano less wget git unzip sudo && \
+        ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
+        ln -sf /usr/bin/pip3 /usr/bin/pip && \
         ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
-        rm -rf /var/lib/apt/lists/*
+        rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
 
     mkdir -p /home/user
     chmod 755 /home/user
@@ -14,5 +19,5 @@ From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export HF_HOME=/scratch/HF_HOME
-    export TRANSFORMERS_CACHE=/scratch/HF_HOME
+    export HF_HOME=/home/user/shared/models/hf_cache
+    export TRANSFORMERS_CACHE=/home/user/shared/models/hf_cache

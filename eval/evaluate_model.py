@@ -15,9 +15,9 @@ import math
 import random
 from pathlib import Path
 
-# Use local HF cache to avoid GPFS space issues
-os.environ.setdefault('HF_HOME', '/home/user/data/hf_cache')
-os.environ.setdefault('HF_DATASETS_CACHE', '/home/user/data/hf_cache/datasets')
+# Use shared HF cache to avoid GPFS space issues
+os.environ.setdefault('HF_HOME', '/home/user/shared/models/hf_cache')
+os.environ.setdefault('HF_DATASETS_CACHE', '/home/user/shared/models/hf_cache/datasets')
 
 import torch
 import torch.nn as nn

@@ -1,14 +1,16 @@
 #!/bin/bash
-# Job script submitted via the end-of-turn YAML block.
+# Job script: Generate synthetic data + Train LSSAR + Evaluate
 #
 # This runs inside the compute container with:
 #   - Your workspace mounted at /home/user
 #   - GPU(s) available
-#   - No internet access (but data should already be downloaded/cached)
+#   - No internet access
 
 set -e
 
 cd /home/user
+
+mkdir -p /home/user/logs
 
 echo "=== GPU Info ==="
 python3 -c "import torch; print('CUDA:', torch.cuda.is_available()); print('Devices:', torch.cuda.device_count()); print('Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'N/A')" 2>&1
@@ -18,13 +20,12 @@ echo "=== Environment ==="
 python3 -c "import transformers; print('transformers:', transformers.__version__)"
 python3 -c "import tokenizers; print('tokenizers:', tokenizers.__version__)"
 python3 -c "import numpy; print('numpy:', numpy.__version__)"
-python3 -c "from method.gpt_lssar import create_model; m = create_model('lssar', model_size='gpt2-s'); print('LSSAR model: OK, params:', sum(p.numel() for p in m.parameters())/1e6, 'M')" 2>&1
 
 echo ""
 echo "=== Step 1: Generate Synthetic Data ==="
 if [ ! -f /home/user/data/synthetic/all_tokens.pt ]; then
     mkdir -p /home/user/data/synthetic
-    python3 /home/user/scripts/generate_synthetic_data.py \
+    python3 /home/user/data/generate_synthetic_data.py \
         --output_dir=/home/user/data/synthetic \
         --num_sequences=50000 \
         --min_words=8000 \
@@ -89,13 +90,34 @@ echo ""
 echo "=== Step 4: Evaluate Models ==="
 mkdir -p /home/user/scoring
 
-python3 /home/user/scripts/run_eval.py \
-    --lssar_ckpt="$LSSAR_BEST" \
-    --softmax_ckpt="$SOFTMAX_BEST" \
-    --output=/home/user/scoring/scores.json \
-    --lssar_scores=/home/user/scoring/scores_lssar.json \
-    --softmax_scores=/home/user/scoring/scores_softmax.json \
-    2>&1 | tee /home/user/logs/evaluation.log
+python3 -c "
+import sys
+sys.path.insert(0, '/home/user')
+from eval.evaluate_model import evaluate_model
+import json
+import os
+
+results = {}
+
+# Evaluate LSSAR
+if '$LSSAR_BEST' and os.path.exists('$LSSAR_BEST'):
+    print('Evaluating LSSAR...')
+    r = evaluate_model('$LSSAR_BEST', model_type='lssar', model_size='gpt2-s', p=15.0, seq_len=1024, n_passkey_trials=100)
+    results['lssar'] = r
+    print('LSSAR results:', json.dumps(r, indent=2))
+
+# Evaluate Softmax
+if '$SOFTMAX_BEST' and os.path.exists('$SOFTMAX_BEST'):
+    print('Evaluating Softmax...')
+    r = evaluate_model('$SOFTMAX_BEST', model_type='softmax', model_size='gpt2-s', p=15.0, seq_len=1024, n_passkey_trials=100)
+    results['softmax'] = r
+    print('Softmax results:', json.dumps(r, indent=2))
+
+# Write combined results
+with open('/home/user/scoring/scores.json', 'w') as f:
+    json.dump(results, f, indent=2)
+print('Scores written to /home/user/scoring/scores.json')
+" 2>&1 | tee /home/user/logs/evaluation.log
 
 echo ""
 echo "=== All Complete ==="
