@@ -497,6 +497,7 @@ class _StreamingTokenizedEval(IterableDataset):
     def __init__(self, seq_len, tokenizer=None, seed=12345):
         self.seq_len = seq_len
         self.seed = seed
+        self._tok = tokenizer
         tokens_path = '/home/user/data/synthetic/all_tokens.pt'
         if os.path.exists(tokens_path):
             self.tokens = torch.load(tokens_path)
@@ -518,7 +519,7 @@ class _StreamingTokenizedEval(IterableDataset):
 
     @property
     def tok(self):
-        return None
+        return self._tok
 
 
 # ============================================================================

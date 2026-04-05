@@ -22,7 +22,6 @@ python3 -c "from method.gpt_lssar import create_model; m = create_model('lssar',
 
 echo ""
 echo "=== Step 1: Generate Synthetic Data ==="
-# Generate synthetic data if not already present
 if [ ! -f /home/user/data/synthetic/all_tokens.pt ]; then
     mkdir -p /home/user/data/synthetic
     python3 /home/user/data/generate_synthetic_data.py \
@@ -90,47 +89,13 @@ echo ""
 echo "=== Step 4: Evaluate Models ==="
 mkdir -p /home/user/scoring
 
-if [ -n "$LSSAR_BEST" ] && [ -f "$LSSAR_BEST" ]; then
-    echo "Evaluating LSSAR model..."
-    python3 -c "
-import sys, json
-sys.path.insert(0, '/home/user')
-from eval.evaluate_model import evaluate_model
-results = evaluate_model(
-    checkpoint_path='$LSSAR_BEST',
-    model_type='lssar',
-    model_size='gpt2-s',
-    p=15.0,
-    seq_len=1024,
-    max_batches=30,
-    n_passkey_trials=100,
-)
-with open('/home/user/scoring/scores_lssar.json', 'w') as f:
-    json.dump(results, f, indent=2)
-print('LSSAR results:', json.dumps(results, indent=2))
-" 2>&1 | tee "$LSSAR_CKPT_DIR/eval.log"
-fi
-
-if [ -n "$SOFTMAX_BEST" ] && [ -f "$SOFTMAX_BEST" ]; then
-    echo "Evaluating Softmax model..."
-    python3 -c "
-import sys, json
-sys.path.insert(0, '/home/user')
-from eval.evaluate_model import evaluate_model
-results = evaluate_model(
-    checkpoint_path='$SOFTMAX_BEST',
-    model_type='softmax',
-    model_size='gpt2-s',
-    p=15.0,
-    seq_len=1024,
-    max_batches=30,
-    n_passkey_trials=100,
-)
-with open('/home/user/scoring/scores_softmax.json', 'w') as f:
-    json.dump(results, f, indent=2)
-print('Softmax results:', json.dumps(results, indent=2))
-" 2>&1 | tee "$SOFTMAX_CKPT_DIR/eval.log"
-fi
+python3 /home/user/scripts/run_eval.py \
+    --lssar_ckpt="$LSSAR_BEST" \
+    --softmax_ckpt="$SOFTMAX_BEST" \
+    --output=/home/user/scoring/scores.json \
+    --lssar_scores=/home/user/scoring/scores_lssar.json \
+    --softmax_scores=/home/user/scoring/scores_softmax.json \
+    2>&1 | tee /home/user/logs/evaluation.log
 
 echo ""
 echo "=== All Complete ==="

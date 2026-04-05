@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "First LSSAR training run on GPU. Trains GPT-2-small with LSSAR attention (p=15) on Falcon-RefinedWeb at 1K seq_len for 1500 steps, evaluates length extrapolation (1K/2K/4K/8K) and passkey retrieval. Target: paper's method executes end-to-end without errors."
+notes: "Train LSSAR + Softmax on synthetic n-gram data. GPT2-s (6L, 384d, 6H) ~30M params, 1500 steps each, batch=8, seq_len=1024. Evaluates length extrapolation at 1K/2K/4K/8K and passkey retrieval. Synthetic data: 50K sequences from n-gram LM (~3B tokens)."
