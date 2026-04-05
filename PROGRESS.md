@@ -3,47 +3,40 @@
 ## What Works
 
 ### Paper Analysis
-- Thoroughly read and analyzed the paper "Softplus Attention with Re-weighting Boosts Length Extrapolation in Large Language Models" (LSSAR)
-- Identified core contribution: two-stage attention mechanism for length extrapolation
-- Mapped all experimental results and hyperparameters
+- Read and analyzed paper 2501.13428 "Softplus Attention with Re-weighting Boosts Length Extrapolation in LLMs"
+- Core contribution: two-stage attention (LSSA + Sharpening) for length extrapolation
+- Key claim: LSSAR maintains nearly constant validation loss at 16x training sequence length
 
 ### Implementation
-1. **LSSAR Attention** (`method/lssar_attention.py`): Complete implementation of the two-stage attention:
+1. **LSSAR Attention** (`method/lssar_attention.py`): Full two-stage attention:
    - Stage 1 (LSSA): l2-norm Q/K, Softplus activation, (log d · log N) scale, causal mask, l1-norm
-   - Stage 2 (Sharpening): Scale by N, subtract offset O, ReLU^p, l1-norm
-2. **GPT Model** (`method/gpt_lssar.py`): GPT-2 architecture with RoPE + LSSAR, including Softmax baseline
-3. **Training** (`method/train.py`): Full training loop with HuggingFace datasets streaming + synthetic data fallback
-4. **Synthetic Data** (`method/synthetic_data.py`): N-gram based text generator for offline training
-5. **Evaluation** (`method/evaluate.py`, `eval/evaluate_model.py`): Length extrapolation and passkey retrieval
+   - Stage 2 (Sharpening): Scale by N, subtract offset O, ReLU^p (p=15), l1-norm
+2. **GPT Model** (`method/gpt_lssar.py`): GPT-2 with RoPE + LSSAR, Softmax baseline
+3. **Training** (`method/train.py`): Full training loop with synthetic data
+4. **Synthetic Data** (`data/generate_synthetic_data.py`): N-gram based text generator producing 50K long sequences (~3B tokens)
+5. **Evaluation** (`eval/evaluate_model.py`): Length extrapolation + passkey retrieval
 
 ### Environment
-- Container definition: CUDA 12.1 runtime base
-- Setup script: PyTorch, transformers, tokenizers, datasets, etc.
-- GPT-2 tokenizer and model weights downloaded to `/home/user/data/`
-
-### Data
-- GPT-2 tokenizer files downloaded
-- GPT-2 model (safetensors format) downloaded
-- HuggingFace datasets streaming configured for FineWeb/Falcon-RefinedWeb
+- Container: CUDA 12.1 runtime base
+- Packages: PyTorch, transformers, tokenizers, numpy, tqdm
+- GPT-2 tokenizer and model downloaded to `/home/user/data/`
 
 ## Results
-*(Not yet available - pending GPU training)*
+*(Pending GPU training)*
 
 ## Remaining
-- Train LSSAR model on GPU (planned: 1500 steps on GPT-2-small)
+- Submit training job: train LSSAR + Softmax on synthetic data
 - Evaluate length extrapolation (1K → 8K)
-- Run passkey retrieval evaluation
 - Compare with Softmax baseline
+- Update scoring/scores.json
 
 ## Issues
-- Login node has limited disk space (root filesystem full), but GPFS has sufficient space
-- Compute nodes have internet and proper GPU environment
-- PyTorch installation had disk-space-related corruption, resolved by cleaning and reinstalling
-- HF_HOME GPFS cache had no space (0 bytes free), resolved by redirecting to local /home/user/data/hf_cache
-- Synthetic text data generator added as fallback when HuggingFace hub is unavailable
+- GPFS HF_HOME cache has no space → using pre-tokenized synthetic data instead of HF streaming
+- HF hub unavailable on compute nodes → all data pre-generated locally
+- Synthetic data approach: 50K sequences × 8K-10K words each (~3B tokens), n-gram generation
 
 ## Deviations from Paper
-- Using GPT-2-small (45M params) instead of GPT-2-medium (124M) for faster iteration
-- Training for 1500 steps instead of full FineWeb training (limited GPU budget)
-- Using Falcon-RefinedWeb dataset instead of FineWeb-10B (similar dataset, publicly available)
-- Scaled-down training to fit within GPU budget
+- Using GPT-2-small (30M params, gpt2-s config: 6 layers, 6 heads, 384 dim) instead of GPT-2-124M
+- Training 1500 steps instead of full FineWeb-10B training
+- Synthetic n-gram data instead of FineWeb-10B text
+- Smaller model + synthetic data to fit within GPU budget and avoid data access issues

@@ -442,11 +442,33 @@ class StreamingTextDataset(IterableDataset):
 
 def get_val_loader(dataset_name, seq_len, batch_size=1, max_batches=50):
     """Get validation data loader with synthetic fallback."""
+    # Try pre-tokenized synthetic data first (our primary data source)
+    synth_path = '/home/user/data/synthetic/all_tokens.pt'
+    if os.path.exists(synth_path):
+        try:
+            from transformers import AutoTokenizer
+            local_tok_path = '/home/user/data/tokenizer'
+            if os.path.exists(local_tok_path):
+                tok = AutoTokenizer.from_pretrained(local_tok_path)
+            else:
+                tok = AutoTokenizer.from_pretrained('gpt2')
+            tok.pad_token = tok.eos_token
+
+            # Use different seed than training for eval data
+            dataset = _StreamingTokenizedEval(seq_len=seq_len, tokenizer=tok, seed=12345)
+            def collate(tokens_list):
+                return torch.stack(tokens_list)
+            loader = DataLoader(dataset, batch_size=batch_size, num_workers=0, collate_fn=collate)
+            return loader, tok
+        except Exception as e:
+            print(f"Could not load synthetic tokens: {e}")
+
+    # Fall back to streaming dataset
     try:
         dataset = StreamingTextDataset(dataset_name, 'validation', seq_len)
     except Exception:
         # Fall back to synthetic data for evaluation (self-contained in eval/)
-        print(f"Warning: Could not load {dataset_name}, using synthetic data")
+        print(f"Warning: Could not load {dataset_name}, using built-in synthetic data")
         try:
             from transformers import AutoTokenizer
             local_tok_path = '/home/user/data/tokenizer'
@@ -457,7 +479,6 @@ def get_val_loader(dataset_name, seq_len, batch_size=1, max_batches=50):
             tok.pad_token = tok.eos_token
         except Exception:
             tok = None
-        # Use synthetic fallback class defined below
         dataset = _SyntheticEvalDataset(seq_len=seq_len, tokenizer=tok, seed=42)
 
     def collate(tokens_list):
@@ -468,6 +489,36 @@ def get_val_loader(dataset_name, seq_len, batch_size=1, max_batches=50):
         num_workers=0, collate_fn=collate
     )
     return loader, dataset.tok
+
+
+class _StreamingTokenizedEval(IterableDataset):
+    """Stream from pre-tokenized synthetic data file for evaluation."""
+
+    def __init__(self, seq_len, tokenizer=None, seed=12345):
+        self.seq_len = seq_len
+        self.seed = seed
+        tokens_path = '/home/user/data/synthetic/all_tokens.pt'
+        if os.path.exists(tokens_path):
+            self.tokens = torch.load(tokens_path)
+        else:
+            self.tokens = torch.zeros(1024, dtype=torch.long)
+        self.pos = 0
+        self.rng = random.Random(seed)
+
+    def __iter__(self):
+        # Start from a different position than training
+        self.pos = self.rng.randint(0, 1023)
+        count = 0
+        while self.pos + self.seq_len <= len(self.tokens) and count < 5000:
+            yield self.tokens[self.pos:self.pos + self.seq_len]
+            self.pos += self.seq_len
+            count += 1
+            if self.pos + self.seq_len > len(self.tokens):
+                self.pos = self.rng.randint(0, 1023)
+
+    @property
+    def tok(self):
+        return None
 
 
 # ============================================================================

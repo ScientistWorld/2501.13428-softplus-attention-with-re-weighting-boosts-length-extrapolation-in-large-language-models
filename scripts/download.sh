@@ -1,17 +1,17 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Estimated total download size: ~1 GB for tokenizer and GPT-2 model weights.
+# Estimated total download size: ~500MB for tokenizer and GPT-2 model weights.
 # This script runs on a node with internet access.
 #
-# Note: The FineWeb dataset is NOT downloaded here - it is streamed during
-# training via HuggingFace datasets API on the compute node.
+# Note: Training data is generated synthetically via generate_synthetic_data.py.
+# FineWeb dataset is NOT used since HF hub cache is unavailable on compute nodes.
 
 set -e
 
-HF_HOME="${HF_HOME:-/scratch/HF_HOME}"
-export HF_HOME
-export HF_HUB_DISABLE_SYMLINKS=1
+# Use local storage to avoid GPFS space issues
+export HF_HOME="/home/user/data/hf_cache"
+mkdir -p "$HF_HOME"
 
 DATA_DIR="/home/user/data"
 TOKENIZER_DIR="$DATA_DIR/tokenizer"
@@ -23,34 +23,31 @@ echo "=== Downloading GPT-2 tokenizer and model ==="
 
 # Download tokenizer
 echo "Downloading tokenizer..."
-python3 -c "
-from huggingface_hub import hf_hub_download, snapshot_download
-# Download tokenizer components
-for fname in ['vocab.json', 'merges.txt', 'tokenizer_config.json']:
-    try:
-        path = hf_hub_download('gpt2', fname, local_dir='$TOKENIZER_DIR')
-        print(f'  Downloaded: {fname}')
-    except Exception as e:
-        print(f'  Failed {fname}: {e}')
-# Download tokenizer.json
-try:
-    path = hf_hub_download('gpt2', 'tokenizer.json', local_dir='$TOKENIZER_DIR')
-    print(f'  Downloaded: tokenizer.json')
-except Exception as e:
-    print(f'  Failed tokenizer.json: {e}')
-"
+for fname in vocab.json merges.txt tokenizer_config.json tokenizer.json; do
+    if [ ! -f "$TOKENIZER_DIR/$fname" ]; then
+        python3 -c "
+from huggingface_hub import hf_hub_download
+path = hf_hub_download('gpt2', '$fname', local_dir='$TOKENIZER_DIR')
+print(f'  Downloaded: $fname')
+" || echo "  Failed: $fname"
+    else
+        echo "  Already exists: $fname"
+    fi
+done
 
 # Download model files
 echo "Downloading GPT-2 model..."
-python3 -c "
+for fname in model.safetensors config.json generation_config.json; do
+    if [ ! -f "$MODEL_DIR/$fname" ]; then
+        python3 -c "
 from huggingface_hub import hf_hub_download
-for fname in ['model.safetensors', 'config.json', 'generation_config.json']:
-    try:
-        path = hf_hub_download('gpt2', fname, local_dir='$MODEL_DIR')
-        print(f'  Downloaded: {fname}')
-    except Exception as e:
-        print(f'  Failed {fname}: {e}')
-"
+path = hf_hub_download('gpt2', '$fname', local_dir='$MODEL_DIR')
+print(f'  Downloaded: $fname')
+" || echo "  Failed: $fname"
+    else
+        echo "  Already exists: $fname"
+    fi
+done
 
 echo ""
 echo "=== Download Summary ==="

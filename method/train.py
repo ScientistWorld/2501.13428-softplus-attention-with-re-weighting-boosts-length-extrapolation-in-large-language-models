@@ -13,14 +13,9 @@ import random
 import argparse
 from pathlib import Path
 
-# Use local HF cache to avoid GPFS space issues
-os.environ.setdefault('HF_HOME', '/home/user/data/hf_cache')
-os.environ.setdefault('HF_DATASETS_CACHE', '/home/user/data/hf_cache/datasets')
-
 import torch
 import torch.nn.functional as F
 from torch.utils.data import IterableDataset, DataLoader
-from datasets import load_dataset, IterableDataset as HFIterableDataset
 import numpy as np
 from tqdm import tqdm
 
@@ -30,84 +25,78 @@ sys.path.insert(0, str(Path(__file__).parent))
 from gpt_lssar import create_model, MODEL_CONFIGS
 
 
-class TextDataset(IterableDataset):
-    """Streaming text dataset for language modeling."""
+def get_tokenizer():
+    """Load GPT-2 tokenizer from local path."""
+    local_path = '/home/user/data/tokenizer'
+    if os.path.exists(local_path):
+        from transformers import AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(local_path)
+    else:
+        from transformers import GPT2Tokenizer
+        tok = GPT2Tokenizer.from_pretrained('gpt2')
+    tok.pad_token = tok.eos_token
+    return tok
 
-    def __init__(self, dataset_name: str, split: str, seq_len: int, tokenizer=None,
-                 text_column: str = 'text', overwrite_cache: bool = False):
+
+class StreamingTokenizedDataset(IterableDataset):
+    """Stream pre-tokenized sequences from a binary tensor file."""
+
+    def __init__(self, tokens_path: str, seq_len: int, stride: int = None,
+                 seed: int = 42, tokenizer=None):
         self.seq_len = seq_len
-        self.tokenizer_name = dataset_name
+        self.stride = stride or seq_len
+        self.seed = seed
+        self.tok = tokenizer or get_tokenizer()
 
-        cache_dir = Path(f"/home/user/data/cache/{dataset_name.replace('/', '_')}")
-        cache_dir.mkdir(parents=True, exist_ok=True)
+        tokens_file = Path(tokens_path)
+        if not tokens_file.exists():
+            raise FileNotFoundError(f"Token file not found: {tokens_path}")
 
-        # Load dataset in streaming mode
-        self.dataset = load_dataset(
-            dataset_name, split=split, streaming=True,
-            trust_remote_code=True
-        )
-        self.text_column = text_column
-
-        # Try to get a tokenizer
-        if tokenizer:
-            self.tok = tokenizer
-        else:
-            # Use locally downloaded tokenizer to avoid HF hub cache issues
-            local_tokenizer_path = '/home/user/data/tokenizer'
-            if os.path.exists(local_tokenizer_path):
-                from transformers import AutoTokenizer
-                self.tok = AutoTokenizer.from_pretrained(local_tokenizer_path)
-            else:
-                from transformers import GPT2Tokenizer
-                try:
-                    self.tok = GPT2Tokenizer.from_pretrained('gpt2')
-                except Exception:
-                    from transformers import AutoTokenizer
-                    self.tok = AutoTokenizer.from_pretrained('gpt2')
-            self.tok.pad_token = self.tok.eos_token
-
-        self.eos_id = self.tok.eos_token_id
+        self.tokens = torch.load(tokens_file)
+        self.total_len = len(self.tokens)
+        self.pos = 0
+        self.rng = random.Random(seed)
 
     def __iter__(self):
-        """Yield tokenized sequences of length seq_len."""
-        buffer = []
-        for item in self.dataset:
-            text = item.get(self.text_column, item.get('text', ''))
-            if not text:
-                continue
+        self.pos = self.rng.randint(0, self.stride - 1) % self.total_len
+        count = 0
+        while self.pos + self.seq_len <= self.total_len and count < 10000000:
+            seq = self.tokens[self.pos:self.pos + self.seq_len]
+            yield seq
+            self.pos += self.stride
+            count += 1
+            if self.pos + self.seq_len > self.total_len:
+                self.pos = self.rng.randint(0, self.stride - 1) % self.total_len
 
-            try:
-                tokens = self.tok.encode(text, add_special_tokens=False)
-                buffer.extend(tokens)
-
-                while len(buffer) >= self.seq_len:
-                    seq = buffer[:self.seq_len]
-                    yield torch.tensor(seq, dtype=torch.long)
-                    buffer = buffer[self.seq_len:]
-            except Exception:
-                continue
+    @property
+    def vocab_size(self):
+        return self.tok.vocab_size
 
 
-def pack_sequences(dataset_iter, seq_len: int, batch_size: int):
-    """Pack sequences into batches."""
-    batch = []
-    for tokens in dataset_iter:
-        batch.append(tokens)
-        if len(batch) >= batch_size:
-            yield torch.stack(batch)
-            batch = []
-    if batch:
-        yield torch.stack(batch)
+def get_data_loader(seq_len: int, batch_size: int, num_workers: int = 0,
+                    tokens_path: str = None, split: str = 'train', seed: int = 42):
+    """Create a data loader from pre-tokenized synthetic data."""
+    if tokens_path is None:
+        tokens_path = f'/home/user/data/synthetic/all_tokens.pt'
 
+    tok = get_tokenizer()
+    dataset = StreamingTokenizedDataset(
+        tokens_path=tokens_path,
+        seq_len=seq_len,
+        stride=seq_len,  # non-overlapping
+        seed=seed,
+        tokenizer=tok,
+    )
 
-def get_data_loader(dataset_name: str, split: str, seq_len: int,
-                    batch_size: int, num_workers: int = 0,
-                    use_synthetic_fallback: bool = True):
-    """Create a data loader with optional synthetic data fallback."""
-    try:
-        dataset = TextDataset(dataset_name, split, seq_len)
-    except Exception as e:
-        if not use_synthetic_fallback:
+    def collate(tokens_list):
+        return torch.stack(tokens_list)
+
+    loader = DataLoader(
+        dataset, batch_size=batch_size,
+        num_workers=num_workers, collate_fn=collate,
+        pin_memory=True,
+    )
+    return loader, tok
             raise
         print(f"Warning: Could not load dataset '{dataset_name}': {e}")
         print("Falling back to synthetic text data...")
@@ -139,12 +128,7 @@ def get_data_loader(dataset_name: str, split: str, seq_len: int,
 
 def count_tokens_in_iterable(ds_name: str, split: str, max_samples: int = 1000) -> int:
     """Estimate tokens per sample from a small sample."""
-    from transformers import AutoTokenizer
-    local_tokenizer_path = '/home/user/data/tokenizer'
-    if os.path.exists(local_tokenizer_path):
-        tok = AutoTokenizer.from_pretrained(local_tokenizer_path)
-    else:
-        tok = AutoTokenizer.from_pretrained('gpt2')
+    tok = get_tokenizer()
     tok.pad_token = tok.eos_token
 
     ds = load_dataset(ds_name, split=split, streaming=True, trust_remote_code=True)
@@ -241,7 +225,8 @@ def main():
     parser.add_argument('--model_type', type=str, default='lssar', choices=['lssar', 'softmax'])
     parser.add_argument('--model_size', type=str, default='gpt2', choices=['gpt2-s', 'gpt2', 'gpt2-xl'])
     parser.add_argument('--p', type=float, default=15.0, help='Power parameter for LSSAR sharpening')
-    parser.add_argument('--data', type=str, default='tiiuae/falcon-refinedweb')
+    parser.add_argument('--tokens_path', type=str, default='/home/user/data/synthetic/all_tokens.pt',
+                        help='Path to pre-tokenized token file')
     parser.add_argument('--seq_len', type=int, default=1024, help='Training sequence length')
     parser.add_argument('--batch_size', type=int, default=4)
     parser.add_argument('--grad_accum', type=int, default=1)
@@ -271,7 +256,7 @@ def main():
     print(f"=" * 60)
     print(f"Training: {args.model_type} | Size: {args.model_size} | p={args.p}")
     print(f"Device: {device} | Seq Len: {args.seq_len} | Batch: {args.batch_size}")
-    print(f"Data: {args.data}")
+    print(f"Data: {args.tokens_path}")
     print(f"=" * 60)
 
     # Create output directories
@@ -299,8 +284,12 @@ def main():
     if args.model_type == 'softmax' and args.resume is None:
         print("Attempting to load pretrained GPT-2 weights for baseline...")
         try:
+            local_model = '/home/user/data/gpt2_model'
             from transformers import GPT2Model
-            pretrained = GPT2Model.from_pretrained('gpt2')
+            if os.path.exists(local_model):
+                pretrained = GPT2Model.from_pretrained(local_model)
+            else:
+                pretrained = GPT2Model.from_pretrained('gpt2')
             # Copy weights (note: positional embeddings won't match since we use RoPE)
             with torch.no_grad():
                 for (name, param), (pt_name, pt_param) in zip(model.named_parameters(), pretrained.named_parameters()):
@@ -327,19 +316,26 @@ def main():
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
 
     # Data loaders
-    print(f"Loading data from {args.data}...")
+    tokens_path = args.tokens_path
+    print(f"Loading data from {tokens_path}...")
     try:
         train_loader, tokenizer = get_data_loader(
-            args.data, 'train', args.seq_len, args.batch_size,
-            use_synthetic_fallback=True
+            seq_len=args.seq_len,
+            batch_size=args.batch_size,
+            tokens_path=tokens_path,
+            split='train',
+            seed=args.seed,
         )
         val_loader, _ = get_data_loader(
-            args.data, 'validation', args.seq_len, args.batch_size,
-            use_synthetic_fallback=True
+            seq_len=args.seq_len,
+            batch_size=args.batch_size,
+            tokens_path=tokens_path,
+            split='validation',
+            seed=args.seed + 1,
         )
     except Exception as e:
         print(f"Error loading data: {e}")
-        print("FATAL: Could not load data. Please check HF_HOME settings and network access.")
+        print("FATAL: Could not load data. Please generate synthetic data first.")
         sys.exit(1)
 
     print(f"Tokenizer: {type(tokenizer).__name__}")
