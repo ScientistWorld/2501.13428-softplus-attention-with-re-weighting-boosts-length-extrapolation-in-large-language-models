@@ -24,7 +24,7 @@ echo ""
 echo "=== Step 1: Generate Synthetic Data ==="
 if [ ! -f /home/user/data/synthetic/all_tokens.pt ]; then
     mkdir -p /home/user/data/synthetic
-    python3 /home/user/data/generate_synthetic_data.py \
+    python3 /home/user/scripts/generate_synthetic_data.py \
         --output_dir=/home/user/data/synthetic \
         --num_sequences=50000 \
         --min_words=8000 \
