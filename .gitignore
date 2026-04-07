@@ -14,6 +14,9 @@ environment/container.sif
 environment/overlay.img
 environment/.setup_wrapper.sh
 environment/.overlay.log
+environment/*.tar.xz
+environment/*.tar.gz
+environment/*.rootfs*
 
 # Swarm/worker artifacts
 trajectory/

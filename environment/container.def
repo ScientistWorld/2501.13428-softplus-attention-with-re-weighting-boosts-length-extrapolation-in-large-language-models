@@ -1,5 +1,5 @@
-Bootstrap: localimage
-From: /home/user/data/ubuntu-22.04-rootfs.tar.xz
+Bootstrap: docker-archive
+From: ubuntu-22.04-rootfs.tar.xz
 
 %post
     # Install Python 3.10 and basic tools
