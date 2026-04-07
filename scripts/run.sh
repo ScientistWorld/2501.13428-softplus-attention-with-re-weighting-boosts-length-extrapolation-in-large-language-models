@@ -97,26 +97,39 @@ from eval.evaluate_model import evaluate_model
 import json
 import os
 
-results = {}
+# Scores must match reference.json structure: experiments -> results -> method -> metrics
+scores = {
+    'length_extrapolation': {'results': {}},
+    'passkey_retrieval': {'results': {}},
+}
 
 # Evaluate LSSAR
 if '$LSSAR_BEST' and os.path.exists('$LSSAR_BEST'):
     print('Evaluating LSSAR...')
     r = evaluate_model('$LSSAR_BEST', model_type='lssar', model_size='gpt2-s', p=15.0, seq_len=1024, n_passkey_trials=100)
-    results['lssar'] = r
+    method_name = 'lssar_p15'
+    if 'length_extrapolation' in r:
+        scores['length_extrapolation']['results'][method_name] = r['length_extrapolation']
+    if 'passkey_retrieval' in r:
+        scores['passkey_retrieval']['results'][method_name] = r['passkey_retrieval']
     print('LSSAR results:', json.dumps(r, indent=2))
 
 # Evaluate Softmax
 if '$SOFTMAX_BEST' and os.path.exists('$SOFTMAX_BEST'):
     print('Evaluating Softmax...')
     r = evaluate_model('$SOFTMAX_BEST', model_type='softmax', model_size='gpt2-s', p=15.0, seq_len=1024, n_passkey_trials=100)
-    results['softmax'] = r
+    method_name = 'softmax'
+    if 'length_extrapolation' in r:
+        scores['length_extrapolation']['results'][method_name] = r['length_extrapolation']
+    if 'passkey_retrieval' in r:
+        scores['passkey_retrieval']['results'][method_name] = r['passkey_retrieval']
     print('Softmax results:', json.dumps(r, indent=2))
 
-# Write combined results
+# Write combined results matching reference.json structure
 with open('/home/user/scoring/scores.json', 'w') as f:
-    json.dump(results, f, indent=2)
+    json.dump(scores, f, indent=2)
 print('Scores written to /home/user/scoring/scores.json')
+print(json.dumps(scores, indent=2))
 " 2>&1 | tee /home/user/logs/evaluation.log
 
 echo ""
