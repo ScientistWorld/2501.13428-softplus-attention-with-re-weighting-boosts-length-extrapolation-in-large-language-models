@@ -1,5 +1,5 @@
-Bootstrap: docker
-From: ubuntu:22.04@sha256:4fff072216d2d3d6accc8bc09b57c33e474edd726f3f65fbadbb05647ab15fa5
+Bootstrap: https
+From: https://cloud-images.ubuntu.com/releases/jammy/release/ubuntu-22.04-server-cloudimg-amd64-root.tar.xz
 
 %post
     # Install Python 3.10 and basic tools
@@ -9,7 +9,7 @@ From: ubuntu:22.04@sha256:4fff072216d2d3d6accc8bc09b57c33e474edd726f3f65fbadbb05
         rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb /var/cache/apt/archives/*.dpkg && \
         find /usr -name "*.pyc" -delete && find /usr -name "__pycache__" -type d -delete
 
-    # Install uv (fast Python package manager, pre-installed in Apptainer base but ensure available)
+    # Install uv (fast Python package manager)
     curl -LsSf https://astral.sh/uv/install.sh | sh
     export PATH="/root/.local/bin:$PATH"
     echo 'export PATH="/root/.local/bin:$PATH"' >> /root/.bashrc
