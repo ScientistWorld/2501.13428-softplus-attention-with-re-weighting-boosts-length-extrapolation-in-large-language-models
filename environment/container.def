@@ -1,5 +1,5 @@
 Bootstrap: docker
-From: mirror.gcr.io/library/ubuntu:22.04
+From: ubuntu:22.04
 
 %post
     # Install Python 3.10 and basic tools
