@@ -19,6 +19,19 @@ echo "Python version: $(python3 --version)"
 echo "Wheels directory: $WHEELS_DIR"
 ls -la "$WHEELS_DIR/" || echo "Wheels dir not found"
 
+echo "=== Setting up CUDA environment ==="
+# GPU drivers are on the host. Find CUDA installation
+if [ -d /usr/local/cuda ]; then
+    export CUDA_HOME=/usr/local/cuda
+elif [ -d /cuda ]; then
+    export CUDA_HOME=/cuda
+fi
+export LD_LIBRARY_PATH="${CUDA_HOME}/lib64:${LD_LIBRARY_PATH}"
+export PATH="${CUDA_HOME}/bin:${PATH}"
+echo "CUDA_HOME=$CUDA_HOME"
+ls "${CUDA_HOME}/lib64/libcuda.so"* 2>/dev/null || echo "No CUDA libs found"
+nvidia-smi 2>&1 | head -5 || echo "nvidia-smi not available"
+
 echo ""
 echo "=== Installing wheels ==="
 cd "$WHEELS_DIR"

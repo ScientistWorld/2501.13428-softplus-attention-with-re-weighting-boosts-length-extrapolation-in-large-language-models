@@ -23,5 +23,3 @@ From: ubuntu:22.04
     export PATH="/root/.local/bin:$PATH"
     export HF_HOME=/home/user/shared/models/hf_cache
     export TRANSFORMERS_CACHE=/home/user/shared/models/hf_cache
-    export CUDA_HOME=/usr/local/cuda
-    export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
