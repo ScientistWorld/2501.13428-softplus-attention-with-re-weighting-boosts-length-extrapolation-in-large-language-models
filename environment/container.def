@@ -1,5 +1,5 @@
-Bootstrap: docker-archive
-From: https://github.com/TaiMingLu/container-base/releases/download/ubuntu2204-v1/ubuntu-22.04-docker-archive.tar
+Bootstrap: docker
+From: ubuntu:22.04
 
 %post
     # Install Python 3.10 and basic tools
