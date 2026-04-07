@@ -17,7 +17,6 @@ from pathlib import Path
 
 # Use shared HF cache to avoid GPFS space issues
 os.environ.setdefault('HF_HOME', '/home/user/shared/models/hf_cache')
-os.environ.setdefault('HF_DATASETS_CACHE', '/home/user/shared/models/hf_cache/datasets')
 
 import torch
 import torch.nn as nn
@@ -405,44 +404,13 @@ class _SyntheticEvalDataset(IterableDataset):
 
 
 class StreamingTextDataset(IterableDataset):
-    """Streaming text dataset for evaluation."""
-
-    def __init__(self, dataset_name, split, seq_len, text_column='text'):
-        self.seq_len = seq_len
-        self.text_column = text_column
-
-        from datasets import load_dataset
-        self.dataset = load_dataset(
-            dataset_name, split=split, streaming=True, trust_remote_code=True
-        )
-
-        from transformers import AutoTokenizer
-        local_tok_path = '/home/user/data/tokenizer'
-        if os.path.exists(local_tok_path):
-            self.tok = AutoTokenizer.from_pretrained(local_tok_path)
-        else:
-            self.tok = AutoTokenizer.from_pretrained('gpt2')
-        self.tok.pad_token = self.tok.eos_token
-
-    def __iter__(self):
-        buffer = []
-        for item in self.dataset:
-            text = item.get(self.text_column, '')
-            if not text:
-                continue
-            try:
-                tokens = self.tok.encode(text, add_special_tokens=False)
-                buffer.extend(tokens)
-                while len(buffer) >= self.seq_len:
-                    yield torch.tensor(buffer[:self.seq_len], dtype=torch.long)
-                    buffer = buffer[self.seq_len:]
-            except Exception:
-                continue
+    """Removed - HF hub unavailable, using synthetic data only."""
+    pass
 
 
 def get_val_loader(dataset_name, seq_len, batch_size=1, max_batches=50):
     """Get validation data loader with synthetic fallback."""
-    # Try pre-tokenized synthetic data first (our primary data source)
+    # Always use pre-tokenized synthetic data (our primary data source)
     synth_path = '/home/user/data/synthetic/all_tokens.pt'
     if os.path.exists(synth_path):
         try:
@@ -454,7 +422,6 @@ def get_val_loader(dataset_name, seq_len, batch_size=1, max_batches=50):
                 tok = AutoTokenizer.from_pretrained('gpt2')
             tok.pad_token = tok.eos_token
 
-            # Use different seed than training for eval data
             dataset = _StreamingTokenizedEval(seq_len=seq_len, tokenizer=tok, seed=12345)
             def collate(tokens_list):
                 return torch.stack(tokens_list)
@@ -463,23 +430,19 @@ def get_val_loader(dataset_name, seq_len, batch_size=1, max_batches=50):
         except Exception as e:
             print(f"Could not load synthetic tokens: {e}")
 
-    # Fall back to streaming dataset
+    # Fall back to built-in synthetic data (self-contained in eval/)
+    print(f"Warning: Could not load {dataset_name}, using built-in synthetic data")
     try:
-        dataset = StreamingTextDataset(dataset_name, 'validation', seq_len)
+        from transformers import AutoTokenizer
+        local_tok_path = '/home/user/data/tokenizer'
+        if os.path.exists(local_tok_path):
+            tok = AutoTokenizer.from_pretrained(local_tok_path)
+        else:
+            tok = AutoTokenizer.from_pretrained('gpt2')
+        tok.pad_token = tok.eos_token
     except Exception:
-        # Fall back to synthetic data for evaluation (self-contained in eval/)
-        print(f"Warning: Could not load {dataset_name}, using built-in synthetic data")
-        try:
-            from transformers import AutoTokenizer
-            local_tok_path = '/home/user/data/tokenizer'
-            if os.path.exists(local_tok_path):
-                tok = AutoTokenizer.from_pretrained(local_tok_path)
-            else:
-                tok = AutoTokenizer.from_pretrained('gpt2')
-            tok.pad_token = tok.eos_token
-        except Exception:
-            tok = None
-        dataset = _SyntheticEvalDataset(seq_len=seq_len, tokenizer=tok, seed=42)
+        tok = None
+    dataset = _SyntheticEvalDataset(seq_len=seq_len, tokenizer=tok, seed=42)
 
     def collate(tokens_list):
         return torch.stack(tokens_list)

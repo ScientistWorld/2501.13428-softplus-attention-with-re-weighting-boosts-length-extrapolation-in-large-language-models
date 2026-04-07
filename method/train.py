@@ -16,7 +16,6 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 from torch.utils.data import IterableDataset, DataLoader
-from datasets import load_dataset
 import numpy as np
 from tqdm import tqdm
 
@@ -98,29 +97,6 @@ def get_data_loader(seq_len: int, batch_size: int, num_workers: int = 0,
         pin_memory=True,
     )
     return loader, tok
-
-
-def count_tokens_in_iterable(ds_name: str, split: str, max_samples: int = 1000) -> int:
-    """Estimate tokens per sample from a small sample."""
-    tok = get_tokenizer()
-    tok.pad_token = tok.eos_token
-
-    try:
-        ds = load_dataset(ds_name, split=split, streaming=True, trust_remote_code=True)
-        total = 0
-        count = 0
-        for item in ds:
-            if count >= max_samples:
-                break
-            text = item.get('text', '')
-            if text:
-                total += len(tok.encode(text))
-                count += 1
-        if count == 0:
-            return 1024  # default
-        return total // count
-    except Exception:
-        return 1024  # default for synthetic data
 
 
 def validate(model, val_loader, device, seq_len_eval=None):
@@ -214,7 +190,9 @@ def main():
     parser.add_argument('--checkpoint_dir', type=str, default='/home/user/checkpoints')
     parser.add_argument('--output_dir', type=str, default='/home/user/output')
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--num_sequences', type=int, default=10000, help='Number of sequences for synthetic data gen')
     parser.add_argument('--resume', type=str, default=None, help='Resume from checkpoint')
+    parser.add_argument('--gen_data', action='store_true', help='Generate synthetic data before training')
     parser.add_argument('--device', type=str, default=None)
     args = parser.parse_args()
 
@@ -291,7 +269,55 @@ def main():
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
 
     # Data loaders
+    # Optionally generate synthetic data inline
     tokens_path = args.tokens_path
+    if (args.gen_data or not Path(tokens_path).exists()):
+        print(f"Generating synthetic data (if not already present)...")
+        try:
+            from transformers import AutoTokenizer
+            tok_path = '/home/user/data/tokenizer'
+            if os.path.exists(tok_path):
+                tok = AutoTokenizer.from_pretrained(tok_path)
+            else:
+                tok = AutoTokenizer.from_pretrained('gpt2')
+            tok.pad_token = tok.eos_token
+        except Exception as e:
+            print(f"Could not load tokenizer: {e}")
+            sys.exit(1)
+        # Use small seed corpus for synthetic text generation
+        _SG_CORPUS = "the quick brown fox jumps over the lazy dog and the cat runs in the garden the sun rises in the east and sets in the west with beautiful colors of orange and red a child plays in the park while birds sing on the trees and flowers bloom in spring the mountain stands tall with snow on its peak and rivers flow through the valley below the ocean waves crash against the rocks and the lighthouse shines bright through the night a scientist works in the laboratory studying the properties of matter and energy the artist paints a masterpiece on the canvas using vibrant colors and careful brushstrokes the musician plays a symphony in the concert hall while the audience listens in silence the chef prepares a delicious meal in the kitchen using fresh ingredients and spices the engineer designs a bridge across the river to connect two towns on opposite sides the doctor examines the patient in the hospital and prescribes medicine for the illness the teacher explains the lesson to the students who take notes and ask questions the farmer works in the field planting seeds and harvesting crops in the golden wheat the writer writes a story about adventure and mystery in a distant land across the sea the explorer travels to uncharted territories discovering new species and ancient ruins the philosopher thinks deeply about the meaning of life and the nature of reality itself the mathematician solves a complex equation that has puzzled scholars for centuries the astronomer observes the stars through the telescope studying galaxies far beyond our own the historian researches ancient civilizations examining artifacts and written records the architect designs a tall building with glass windows reflecting the clouds in the sky the dancer moves gracefully across the stage performing a beautiful ballet for the audience the poet writes verses about love and loss and the changing of the seasons through time the lawyer argues in the courtroom defending the rights of the client with evidence the pilot flies the airplane through the clouds landing safely at the destination airport the carpenter builds a wooden table in the workshop using tools and precision craftsmanship the gardener tends to the flowers removing weeds and watering the plants every morning the journalist writes an article about current events reporting facts and interviewing sources the psychologist helps patients understand their thoughts and feelings through conversation the biologist studies living organisms examining cells and genes under the microscope the geologist analyzes rock formations determining the age and history of the earth the economist studies the market trends predicting the future of the global economy the translator converts text from one language to another preserving the original meaning the photographer captures moments in time freezing images that tell stories without words the athlete trains hard every day improving strength and endurance for the competition the librarian organizes books on the shelves helping visitors find information they seek the courier delivers packages across the city navigating streets and traffic patterns the barber cuts hair giving customers a fresh look for job interviews and special occasions the baker wakes up early to prepare fresh bread and pastries for the morning customers the mechanic repairs the car engine fixing problems that keep vehicles running smoothly the plumber fixes leaky pipes installing new fixtures in bathrooms and kitchens the electrician wires the house installing outlets and switches for lights and appliances the florist arranges beautiful bouquets for weddings and birthdays and anniversaries the jeweler polishes precious gems setting them into rings and necklaces and bracelets the watchmaker repairs antique timepieces carefully adjusting gears and springs inside the tailor stitches custom clothing making alterations for a perfect fit every time the winemaker crushes grapes fermenting them into wine stored in barrels for aging the beekeeper tends to the hives collecting honey from flowers in the meadow nearby the shepherd guides the flock across the pasture protecting them from wolves and danger the sailor navigates by the stars steering the ship through storms on the open ocean the astronaut orbits the earth conducting experiments in the microgravity environment the referee enforces the rules of the game making calls that some agree and others dispute the trainer develops workout routines helping clients achieve fitness goals and health the recruiter screens candidates matching skills to job openings and company culture the auditor examines financial records ensuring accuracy and compliance with regulations the surveyor measures land plots creating maps for construction and property boundaries the translator interprets spoken language at international conferences facilitating dialogue the editor revises manuscripts correcting grammar and style for publication readiness the reviewer critiques films assessing cinematography and storytelling merit and impact the curator manages museum collections preserving artifacts for future generations the coder programs software applications writing functions and classes and algorithms the analyst interprets data building models to predict outcomes and inform decisions the strategist plans military operations coordinating forces and resources for victory the diplomat negotiates treaties between nations promoting peace and cooperation the mentor guides apprentices sharing wisdom and experience accumulated over years the volunteer serves the community helping those in need without expectation of reward the innovator creates new products solving problems with creative design and engineering the entrepreneur starts businesses taking risks investing capital for potential returns the regulator enforces rules protecting consumers and the environment and workers the campaigner advocates for causes raising awareness and mobilizing public support the inventor patents discoveries protecting intellectual property for commercial development the critic evaluates literature examining themes and narrative technique and language the navigator charts courses across oceans using maps and compasses and modern gps the planner designs cities organizing streets and districts and transportation networks the forecaster predicts weather patterns analyzing data to warn of storms and floods the inspector checks buildings ensuring safety standards are met for occupancy permits the classifier categorizes documents organizing information for retrieval and analysis the annotator labels data training machine learning models for pattern recognition the validator checks systems ensuring correct behavior under various conditions the monitor tracks metrics observing trends and anomalies in real time dashboards the investigator uncovers evidence reconstructing events through careful analysis the archivist preserves records maintaining archives for historical research access the modeler sculpts figures from clay and plaster creating statues and busts and reliefs the animator brings drawings to life frame by frame for film and television and games the conductor directs orchestras coordinating musicians for harmonious performances the composer writes music creating melodies and harmonies and arrangements the lyricist writes words for songs capturing emotions and stories in verses the vocalist sings melodies expressing feelings through tone and timing and phrasing the producer oversees recordings guiding artistic vision and technical execution the engineer mixes tracks balancing levels and frequencies for polished sound the dj creates sets blending tracks seamlessly for dance floors and parties and clubs the comedian tells jokes making audiences laugh with timing and observation and wit the storyteller captivates listeners weaving narratives with suspense and emotion the lecturer educates crowds presenting information with clarity and engagement the activist protests injustice rallying support for causes and demanding change the fundraiser solicits donations supporting charities and nonprofit organizations the social worker supports families providing counseling and resources and referrals the counselor offers therapy helping clients process trauma and develop coping skills the surgeon operates performing procedures to repair injuries and remove diseased tissue the dietitian plans nutrition creating meal plans for health and performance the trainer develops fitness programs building strength and endurance and flexibility the meditation calms the mind focusing on breath and presence and awareness the prayer speaks to the divine requesting guidance and blessings and protection the ecosystem sustains interdependent species and organisms maintaining balance the habitat provides shelter and food for species within specific environments the food chain transfers energy from plants through herbivores to carnivores and decomposers the energy pyramid shows energy decreasing at each trophic level from sun to apex predator the biodiversity hotspot maintains exceptional concentrations of endemic species the endangered species faces extinction requiring conservation and protection efforts the evolution shapes life over generations through natural selection and genetic drift the predator hunts prey controlling population sizes and removing weak individuals the scavenger consumes dead organisms recycling nutrients back into the ecosystem the producer synthesizes organic compounds through photosynthesis capturing solar energy the consumer eats other organisms transferring energy up the food chain the decomposer breaks down dead matter returning nutrients to soil and atmosphere"
+        _sg_ngram = {}
+        words = _SG_CORPUS.split()
+        for i in range(len(words) - 3):
+            key = tuple(words[i:i+3])
+            nxt = words[i+3]
+            if key not in _sg_ngram:
+                _sg_ngram[key] = []
+            _sg_ngram[key].append(nxt)
+        n_sequences = args.num_sequences
+        all_tokens = []
+        for i in range(n_sequences):
+            n_words = random.randint(8000, 10000)
+            g_words = list(_sg_ngram.keys())[0][:3] if _sg_ngram else ['the', 'quick', 'brown']
+            g_text = []
+            for _ in range(n_words):
+                key = tuple(g_words[-3:])
+                if key in _sg_ngram:
+                    nxt = random.choice(_sg_ngram[key])
+                    g_words.append(nxt)
+                    g_text.append(nxt)
+                else:
+                    g_words.extend(list(random.choice(list(_sg_ngram.keys()))))
+            text = ' '.join(g_text)
+            tokens = tok.encode(text, add_special_tokens=False)
+            all_tokens.extend(tokens)
+            if (i + 1) % 5000 == 0:
+                print(f"  Generated {i+1}/{n_sequences} sequences, {len(all_tokens)/1e6:.1f}M tokens")
+        tokens_tensor = torch.tensor(all_tokens, dtype=torch.long)
+        Path(tokens_path).parent.mkdir(parents=True, exist_ok=True)
+        torch.save(tokens_tensor, tokens_path)
+        print(f"Saved {len(all_tokens)/1e6:.1f}M tokens to {tokens_path}")
+
     print(f"Loading data from {tokens_path}...")
     try:
         train_loader, tokenizer = get_data_loader(

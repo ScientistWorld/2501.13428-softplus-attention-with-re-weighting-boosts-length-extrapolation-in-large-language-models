@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Train LSSAR + Softmax on synthetic n-gram data. GPT2-s (6L, 384d, 6H) ~30M params, 1500 steps each, batch=8, seq_len=1024. Evaluates length extrapolation at 1K/2K/4K/8K and passkey retrieval. Synthetic data: 50K sequences from n-gram LM (~3B tokens)."
+notes: "GPU job: build container from /home/user/environment/container.def (nvidia/cuda:12.1.0-runtime-ubuntu22.04), then run /home/user/scripts/run.sh. Pipeline: (1) generate synthetic n-gram data, (2) train LSSAR gpt2-s p=15 @1K seq for 1500 steps, (3) train Softmax baseline, (4) evaluate both on length extrapolation + passkey retrieval. Fixed eval/evaluate_model.py syntax error. Verified: all Python files pass AST checks, workspace validator passes."

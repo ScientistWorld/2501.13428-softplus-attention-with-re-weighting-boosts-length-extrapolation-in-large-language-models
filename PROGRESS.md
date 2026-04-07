@@ -1,5 +1,8 @@
 # Progress
 
+## Current Status
+GPU job submitted. Waiting for results. Pipeline: generate synthetic data → train LSSAR (gpt2-s, p=15, 1K seq, 1500 steps) → train Softmax baseline → evaluate both models (length extrapolation + passkey retrieval).
+
 ## What Works
 
 ### Paper Analysis

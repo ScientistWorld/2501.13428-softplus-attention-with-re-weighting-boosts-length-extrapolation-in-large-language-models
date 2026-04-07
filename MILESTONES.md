@@ -2,18 +2,15 @@
 
 **Current: method_runs**
 
-<!-- Milestone levels (update "Current" above as you progress):
-  none             — just started, no meaningful progress yet
-  method_runs      — the paper's method executes end-to-end without errors
-  core_claim       — minimum experiment supports the paper's central claim
-  core_claim_plus  — core claim reproduced on additional settings
-  secondary_claims — secondary results or contributions reproduced
-  majority         — more than half of reported results reproduced
-  near_complete    — most results reproduced, only minor gaps remain
-  full             — all reported results reproduced
--->
-
 ## Progress Log
+
+### [2026-04-06] - method_runs (GPU job submitted)
+- Fixed syntax error in eval/evaluate_model.py (missing closing paren on line 362)
+- Verified all Python files pass AST syntax checks
+- Ran workspace validator — all checks pass (reference.json valid, import separation correct)
+- GPU job submitted for end-to-end training and evaluation
+- run.sh: generate synthetic data → train LSSAR (gpt2-s, p=15, 1K seq, 1500 steps) → train Softmax baseline → evaluate both models
+- Expect results: LSSAR should maintain ~constant val loss across 1K-8K seq lengths; Softmax should degrade sharply
 
 ### [2026-04-04] - method_runs
 - Implemented full LSSAR attention mechanism from scratch
