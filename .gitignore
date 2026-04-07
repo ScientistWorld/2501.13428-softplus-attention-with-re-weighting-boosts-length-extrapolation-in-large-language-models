@@ -17,6 +17,9 @@ environment/.overlay.log
 environment/*.tar.xz
 environment/*.tar.gz
 environment/*.rootfs*
+*.tar.xz
+*.tar.gz
+*.rootfs*
 
 # Swarm/worker artifacts
 trajectory/
