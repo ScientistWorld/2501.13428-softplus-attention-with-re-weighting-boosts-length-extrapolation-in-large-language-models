@@ -7,13 +7,10 @@
 ### [2026-04-07] - method_runs (fixing container build registry issues)
 - CRITICAL FIX: setup.sh used internet access (pip --index-url to PyTorch/CUDA index). Compute nodes have NO network.
 - Fixed: Downloaded all wheels locally to /home/user/data/wheels/ (torch 2.5.1+cu124, transformers 4.40.0, tokenizers 0.19.1, numpy 2.2.6, scipy, tqdm, huggingface_hub, sympy, networkx, jinja2, ~980MB total)
-- Updated container.def: install uv from astral.sh for fast package install
 - Updated setup.sh: install from local wheels (--no-index --find-links), use --no-deps for torch
 - Updated evaluate.sh: fixed argument parsing bugs
-- Updated action.yaml notes with fix details
-- GPU job ready to run with offline package installation
-- Registry failures: nvidia/cuda:12.1.0 → "invalid character", 12.4.0 → "invalid character", 12.3.0 → TOOMANYREQUESTS rate limit
-- Current approach: ubuntu:22.04 base (~80MB) + setup.sh installs PyTorch from local wheels; GPU drivers come from host at /usr/local/cuda
+- Registry failures: nvidia/cuda:12.1.0/12.3.0/12.4.0 → TOOMANYREQUESTS or "invalid character"; mirror.gcr.io → "invalid character"; Bootstrap:https → "invalid build source"; docker-archive → tarball not in environment/ dir
+- SOLUTION: Downloaded Ubuntu cloud rootfs tarball (403MB) to /home/user/environment/ubuntu-22.04-rootfs.tar.xz. container.def uses Bootstrap: docker-archive with local tarball — NO registry involved. GPU drivers from host at /usr/local/cuda.
 
 ### [2026-04-06] - method_runs (GPU job submitted)
 - Fixed syntax error in eval/evaluate_model.py (missing closing paren on line 362)
