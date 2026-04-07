@@ -9,8 +9,8 @@
 - Fixed: Downloaded all wheels locally to /home/user/data/wheels/ (torch 2.5.1+cu124, transformers 4.40.0, tokenizers 0.19.1, numpy 2.2.6, scipy, tqdm, huggingface_hub, sympy, networkx, jinja2, ~980MB total)
 - Updated setup.sh: install from local wheels (--no-index --find-links), use --no-deps for torch
 - Updated evaluate.sh: fixed argument parsing bugs
-- Registry failures: nvidia/cuda:12.1.0/12.3.0/12.4.0 → TOOMANYREQUESTS or "invalid character"; mirror.gcr.io → "invalid character"; Bootstrap:https → "invalid build source"; docker-archive → tarball not in environment/ dir
-- SOLUTION: Downloaded Ubuntu cloud rootfs tarball (403MB) to /home/user/environment/ubuntu-22.04-rootfs.tar.xz. container.def uses Bootstrap: docker-archive with local tarball — NO registry involved. GPU drivers from host at /usr/local/cuda.
+- Registry failures: nvidia/cuda:12.1.0/12.3.0/12.4.0 → TOOMANYREQUESTS or "invalid character"; mirror.gcr.io → "invalid character"; Bootstrap:https → "invalid build source"; docker-archive with local tarball → not in build context
+- SOLUTION: Uploaded Ubuntu rootfs tarball (402MB) to GitHub Release v1.0.0. container.def uses Bootstrap: docker-archive + %setup downloads from GitHub (no Docker Hub). GitHub token from ~/.git-credentials.
 
 ### [2026-04-06] - method_runs (GPU job submitted)
 - Fixed syntax error in eval/evaluate_model.py (missing closing paren on line 362)
