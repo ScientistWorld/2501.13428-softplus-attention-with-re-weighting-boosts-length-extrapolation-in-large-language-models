@@ -18,9 +18,9 @@ environment/*.tar.xz
 environment/*.tar.gz
 environment/*.tar
 environment/*.rootfs*
+environment/*.tar.part_*
 *.tar.xz
 *.tar.gz
-*.tar
 *.rootfs*
 
 # Swarm/worker artifacts
