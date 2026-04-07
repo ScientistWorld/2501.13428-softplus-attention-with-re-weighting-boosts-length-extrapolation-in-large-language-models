@@ -1,12 +1,5 @@
-Bootstrap: docker-archive
-From: /tmp/ubuntu-22.04-rootfs.tar.xz
-
-%setup
-    # Download Ubuntu rootfs tarball from GitHub Release (bypasses Docker Hub rate limits)
-    if [ ! -f /tmp/ubuntu-22.04-rootfs.tar.xz ]; then
-        curl -sL "https://github.com/ScientistWorld/2501.13428-softplus-attention-with-re-weighting-boosts-length-extrapolation-in-large-language-models/releases/download/v1.0.0/ubuntu-22.04-rootfs.tar.xz" \
-            -o /tmp/ubuntu-22.04-rootfs.tar.xz
-    fi
+Bootstrap: docker
+From: mirror.gcr.io/library/ubuntu:22.04
 
 %post
     # Install Python 3.10 and basic tools
