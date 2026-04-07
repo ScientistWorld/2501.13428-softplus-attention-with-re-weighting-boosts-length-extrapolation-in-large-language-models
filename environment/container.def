@@ -1,5 +1,5 @@
-Bootstrap: docker
-From: mirror.gcr.io/library/ubuntu:22.04
+Bootstrap: localimage
+From: /home/user/data/ubuntu-22.04-rootfs.tar.xz
 
 %post
     # Install Python 3.10 and basic tools
