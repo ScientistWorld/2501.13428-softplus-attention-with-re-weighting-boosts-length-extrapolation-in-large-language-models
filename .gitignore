@@ -16,9 +16,11 @@ environment/.setup_wrapper.sh
 environment/.overlay.log
 environment/*.tar.xz
 environment/*.tar.gz
+environment/*.tar
 environment/*.rootfs*
 *.tar.xz
 *.tar.gz
+*.tar
 *.rootfs*
 
 # Swarm/worker artifacts
