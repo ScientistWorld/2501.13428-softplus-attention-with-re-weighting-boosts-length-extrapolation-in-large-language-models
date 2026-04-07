@@ -9,8 +9,9 @@
 - Fixed: Downloaded all wheels locally to /home/user/data/wheels/ (torch 2.5.1+cu124, transformers 4.40.0, tokenizers 0.19.1, numpy 2.2.6, scipy, tqdm, huggingface_hub, sympy, networkx, jinja2, ~980MB total)
 - Updated setup.sh: install from local wheels (--no-index --find-links), use --no-deps for torch
 - Updated evaluate.sh: fixed argument parsing bugs
-- Registry failures: nvidia/cuda:12.1.0/12.3.0/12.4.0 → TOOMANYREQUESTS or "invalid character"; mirror.gcr.io → "invalid character"; Bootstrap:https → "invalid build source"; docker-archive with local tarball → not in build context
-- SOLUTION: Uploaded Ubuntu rootfs tarball (402MB) to GitHub Release v1.0.0. container.def uses Bootstrap: docker-archive + %setup downloads from GitHub (no Docker Hub). GitHub token from ~/.git-credentials.
+- Registry failures: nvidia/cuda:12.1.0/12.3.0/12.4.0 → TOOMANYREQUESTS or "invalid character"; mirror.gcr.io → OCI Image Index (Apptainer docker bootstrap can't parse); Bootstrap:https → "invalid build source"; docker-archive with local tarball → scheduler build context doesn't include /home/user/ filesystem
+- Root filesystem was 100% full (cleared /tmp/apptainer.deb)
+- CURRENT APPROACH: Docker Hub returns OCI Image Index format, rate limit exhausted (0 remaining). Trying mirror.gcr.io (Google's Docker Hub mirror, also OCI format). Will try docker bootstrap with OCI registry.
 
 ### [2026-04-06] - method_runs (GPU job submitted)
 - Fixed syntax error in eval/evaluate_model.py (missing closing paren on line 362)
