@@ -4,10 +4,12 @@
 
 ## Progress Log
 
-### [2026-04-07] - method_runs (container build resolved — docker-archive)
+### [2026-04-07] - method_runs (container build resolved — localimage + LFS)
 - SOLUTION: Converted rootfs tarball to Docker archive format using scripts/convert_to_docker_archive.py
 - Created /home/user/environment/ubuntu-22.04-docker-archive.tar (1.15GB) with proper Docker save format: manifest.json + config.json + layer.tar
-- container.def updated: Bootstrap: docker-archive + From: ubuntu-22.04-docker-archive.tar
+- Docker archive tarball tracked via git LFS (24 chunks x 50MB) — LFS push succeeded
+- container.def: Bootstrap: localimage + From: ubuntu-22.04-docker-archive.tar
+- git LFS tracked chunks at: environment/ubuntu-22.04-docker-archive.tar.part_* (24 files)
 - This approach bypasses Docker Hub entirely — no rate limiting, no OCI format issues
 - setup.sh fixed: offline pip install of torch 2.5.1+cu124 + transformers/tokenizers/numpy/scipy/tqdm from /home/user/data/wheels/
 - (Previous attempts: Docker Hub rate limit exhausted, mirror.gcr.io returns OCI Image Index, Bootstrap:https blocked)
