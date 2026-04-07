@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "GPU job: container.def uses Bootstrap: docker-archive + ubuntu-22.04-docker-archive.tar (1.15GB, rootfs converted to Docker save format with manifest.json+config.json+layer.tar). This avoids Docker Hub rate limits entirely. setup.sh: install torch 2.5.1+cu124 + transformers/tokenizers/numpy/scipy/tqdm from local wheels at /home/user/data/wheels/. Pipeline: gen synthetic n-gram data → train LSSAR gpt2-s p=15 @1K seq 1500 steps → train Softmax baseline → evaluate on length extrapolation + passkey retrieval."
+notes: "GPU job: container.def uses Bootstrap: docker + ubuntu:22.04 (Docker Hub). Docker archive tarball (1.15GB) with Ubuntu 22.04 rootfs is in git-lfs chunks (24x50MB) at environment/ubuntu-22.04-docker-archive.tar.part_*. Reassembly script: environment/reassemble.sh. setup.sh: install torch 2.5.1+cu124 + transformers/tokenizers/numpy/scipy/tqdm from local wheels at /home/user/data/wheels/. Pipeline: gen synthetic n-gram data → train LSSAR gpt2-s p=15 @1K seq 1500 steps → train Softmax baseline → evaluate on length extrapolation + passkey retrieval."
