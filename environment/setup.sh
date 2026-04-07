@@ -17,18 +17,22 @@ WHEELS_DIR="/home/user/data/wheels"
 echo "=== Environment Setup ==="
 echo "Python version: $(python3 --version)"
 echo "Wheels directory: $WHEELS_DIR"
-ls -la "$WHEELS_DIR/"
+ls -la "$WHEELS_DIR/" || echo "Wheels dir not found"
 
 echo ""
 echo "=== Installing wheels ==="
 cd "$WHEELS_DIR"
 
-# Install torch first (needs extra index for nvidia-* deps, use --find-links as fallback)
-# Use --no-deps first to install torch without checking nvidia-* deps (they're in the wheel)
-python3 -m pip install --break-system-packages --no-deps --find-links="$WHEELS_DIR" torch*.whl 2>&1 | tail -5
+# Install torch first (--no-deps to avoid checking nvidia-* deps, they ship in the wheel)
+TORCH_WHL=$(ls torch-*.whl 2>/dev/null | head -1)
+if [ -n "$TORCH_WHL" ]; then
+    echo "Installing torch from: $TORCH_WHL"
+    python3 -m pip install --break-system-packages --no-deps "$TORCH_WHL" 2>&1 | tail -5
+fi
 
-# Install remaining packages (these don't have problematic deps)
-python3 -m pip install --break-system-packages --no-index --find-links="$WHEELS_DIR" *.whl 2>&1 | tail -10
+# Install remaining packages from local wheels
+python3 -m pip install --break-system-packages --no-index --find-links="$WHEELS_DIR" \
+    transformers tokenizers numpy scipy tqdm huggingface_hub 2>&1 | tail -10
 
 echo ""
 echo "=== Verifying installations ==="
