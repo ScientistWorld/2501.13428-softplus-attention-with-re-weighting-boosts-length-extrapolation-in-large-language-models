@@ -3,6 +3,8 @@
 ## Current Status
 GPU job submitted. Waiting for results. Pipeline: generate synthetic data → train LSSAR (gpt2-s, p=15, 1K seq, 1500 steps) → train Softmax baseline → evaluate both models (length extrapolation + passkey retrieval).
 
+**Last Fix**: Critical: setup.sh used internet access (--index-url to PyTorch). Fixed to use local wheels from /home/user/data/wheels/. All packages downloaded: torch 2.5.1+cu124, transformers 4.40.0, tokenizers 0.19.1, numpy 2.2.6, scipy, tqdm, huggingface_hub, sympy, networkx, jinja2, etc. (~980MB total). Updated container.def to install uv. Updated evaluate.sh argument parsing.
+
 ## What Works
 
 ### Paper Analysis

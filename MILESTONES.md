@@ -4,6 +4,15 @@
 
 ## Progress Log
 
+### [2026-04-07] - method_runs (fixing critical setup.sh issue)
+- CRITICAL FIX: setup.sh used internet access (pip --index-url to PyTorch/CUDA index). Compute nodes have NO network.
+- Fixed: Downloaded all wheels locally to /home/user/data/wheels/ (torch 2.5.1+cu124, transformers 4.40.0, tokenizers 0.19.1, numpy 2.2.6, scipy, tqdm, huggingface_hub, sympy, networkx, jinja2, ~980MB total)
+- Updated container.def: install uv from astral.sh for fast package install
+- Updated setup.sh: install from local wheels (--no-index --find-links), use --no-deps for torch
+- Updated evaluate.sh: fixed argument parsing bugs
+- Updated action.yaml notes with fix details
+- GPU job ready to run with offline package installation
+
 ### [2026-04-06] - method_runs (GPU job submitted)
 - Fixed syntax error in eval/evaluate_model.py (missing closing paren on line 362)
 - Verified all Python files pass AST syntax checks

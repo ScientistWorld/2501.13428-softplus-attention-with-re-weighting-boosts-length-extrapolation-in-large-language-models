@@ -21,9 +21,9 @@ set -e
 
 cd /home/user
 
-CHECKPOINT="${1:-$2}"
-MODEL_TYPE="${3:-$2}"
-OUTPUT="${4:-/home/user/scoring/scores.json}"
+CHECKPOINT="${1:-/home/user/checkpoints/lssar_gpt2_s/lssar_best.pt}"
+MODEL_TYPE="${2:-lssar}"
+OUTPUT="${3:-/home/user/scoring/scores.json}"
 
 if [ -z "$CHECKPOINT" ]; then
     echo "Usage: $0 <checkpoint_path> <model_type> <output_path>"
