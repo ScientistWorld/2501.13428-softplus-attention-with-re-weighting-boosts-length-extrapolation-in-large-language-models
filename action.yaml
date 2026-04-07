@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "GPU job: build container from /home/user/environment/container.def (nvidia/cuda:12.3.0-runtime-ubuntu22.04@sha256:digest, using digest to bypass tag manifest lookup). Fixes: Docker Hub rate limit (TOOMANYREQUESTS). setup.sh installs from local wheels at /home/user/data/wheels/. Pipeline: gen data → train LSSAR p=15 @1K seq 1500 steps → train Softmax → evaluate."
+notes: "GPU job: build container from /home/user/environment/container.def (ubuntu:22.04 base, lightweight ~80MB vs 1.4GB for nvidia/cuda). GPU drivers come from host. setup.sh installs from local wheels at /home/user/data/wheels/ (no internet on compute nodes). Wheels: torch 2.5.1+cu124, transformers 4.40.0, etc. Pipeline: gen synthetic n-gram data → train LSSAR gpt2-s p=15 @1K seq 1500 steps → train Softmax baseline → evaluate both on length extrapolation + passkey retrieval."
