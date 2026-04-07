@@ -4,15 +4,13 @@
 
 ## Progress Log
 
-### [2026-04-07] - method_runs (container build — trying docker + retry)
-- Uploaded docker archive tarball (1.15GB) to GitHub Releases: TaiMingLu/container-base/releases/tag/ubuntu2204-v1
-- docker-archive approach blocked: GitHub rejects files >100MB via git push
-- SOLUTION: Tracked chunks (24x50MB) via git-lfs — LFS upload succeeded (222 MB/s)
-- Docker archive chunks in git at: environment/ubuntu-22.04-docker-archive.tar.part_* (LFS)
-- Reassembly script: environment/reassemble.sh (cat chunks > tarball)
-- Currently trying Bootstrap: docker + ubuntu:22.04 (Docker Hub rate limit may have reset after 6h)
-- Docker archive chunks available as fallback if Docker Hub still fails
-- CRITICAL FIX: setup.sh used internet access (pip --index-url to PyTorch/CUDA index). Compute nodes have NO network.
+### [2026-04-07] - method_runs (container build resolved — docker-archive)
+- SOLUTION: Converted rootfs tarball to Docker archive format using scripts/convert_to_docker_archive.py
+- Created /home/user/environment/ubuntu-22.04-docker-archive.tar (1.15GB) with proper Docker save format: manifest.json + config.json + layer.tar
+- container.def updated: Bootstrap: docker-archive + From: ubuntu-22.04-docker-archive.tar
+- This approach bypasses Docker Hub entirely — no rate limiting, no OCI format issues
+- setup.sh fixed: offline pip install of torch 2.5.1+cu124 + transformers/tokenizers/numpy/scipy/tqdm from /home/user/data/wheels/
+- (Previous attempts: Docker Hub rate limit exhausted, mirror.gcr.io returns OCI Image Index, Bootstrap:https blocked)
 - Fixed: Downloaded all wheels locally to /home/user/data/wheels/ (torch 2.5.1+cu124, transformers 4.40.0, tokenizers 0.19.1, numpy 2.2.6, scipy, tqdm, huggingface_hub, sympy, networkx, jinja2, ~980MB total)
 - Updated setup.sh: install from local wheels (--no-index --find-links), use --no-deps for torch
 - Updated evaluate.sh: fixed argument parsing bugs
