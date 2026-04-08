@@ -4,7 +4,11 @@
 
 ## Progress Log
 
-### [2026-04-08] - method_runs (container build — docker-archive with git LFS)
+### [2026-04-08] - method_runs (container build — docker-archive with git LFS, 3rd attempt)
+- SOLUTION: Added ubuntu-22.04-docker-archive.tar to git LFS properly
+- Key: committed .gitattributes (with *.tar LFS) FIRST, then tarball, then `git lfs push --all`, then `git push`
+- container.def: Bootstrap: docker-archive + From: environment/ubuntu-22.04-docker-archive.tar
+- (Previous docker-archive attempts failed because: no gitattributes LFS entry = git rejects >100MB blob directly; scheduler didn't have git-lfs to smudge LFS pointers)
 - SOLUTION: Added ubuntu-22.04-docker-archive.tar to git LFS (1.2GB uncompressed, 25 LFS objects)
 - container.def: Bootstrap: docker-archive + From: environment/ubuntu-22.04-docker-archive.tar
 - Previous attempts that failed: localimage (build namespace isolation), docker-archive+https URL (not supported by Apptainer), chunks approach (complex)
