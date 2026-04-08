@@ -1,13 +1,12 @@
-Bootstrap: docker
-From: ubuntu:22.04
+Bootstrap: localimage
+From: /home/user/environment/ubuntu-22.04-rootfs.tar.xz
 
 %post
-    # Install Python 3.10 and basic tools
+    # Install Python and basic tools
     apt-get update && apt-get install -y --no-install-recommends \
         python3 python3-pip python3-dev curl git && \
         apt-get clean && \
-        rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb /var/cache/apt/archives/*.dpkg && \
-        find /usr -name "*.pyc" -delete && find /usr -name "__pycache__" -type d -delete
+        rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
 
     # Install uv (fast Python package manager)
     curl -LsSf https://astral.sh/uv/install.sh | sh
