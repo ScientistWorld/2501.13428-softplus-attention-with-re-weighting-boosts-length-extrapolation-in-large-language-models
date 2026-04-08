@@ -1,5 +1,5 @@
-Bootstrap: docker-archive
-From: environment/ubuntu-22.04-docker-archive.tar
+Bootstrap: docker
+From: ubuntu:22.04
 
 %post
     # Install Python 3.10 and basic tools
