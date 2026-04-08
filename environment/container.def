@@ -1,10 +1,6 @@
 Bootstrap: docker-archive
 From: environment/ubuntu-22.04-docker-archive.tar
 
-# Use Docker Hub with authentication to avoid rate limits
-# The REGISTRY_AUTH_HELPER configures anonymous token refresh
-# Apptainer reads ~/.docker/containers-auth.json for registry credentials
-
 %post
     # Install Python and basic tools
     apt-get update && apt-get install -y --no-install-recommends \
