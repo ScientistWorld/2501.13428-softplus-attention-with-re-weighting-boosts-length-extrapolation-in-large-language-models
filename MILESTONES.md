@@ -4,6 +4,15 @@
 
 ## Progress Log
 
+### [2026-04-08 23:30] - method_runs (pending GPU execution)
+- Fixed RoPE application in LSSAR attention (was missing, now added to both method/ and eval/)
+- Fixed n-gram data generation bug in train.py (tuple vs list issue with first key)
+- Updated container.def: localimage bootstrap with SIF (docker archive tar)
+- Fixed run.sh: inline data generation (2K sequences), 1000 training steps
+- Fixed git push issue: used shallow clone to push only recent small-file commits
+- Changes committed and pushed: a0bb569
+- GPU job submitted: inline data gen + train LSSAR + train Softmax + evaluate
+
 ### [2026-04-08] - method_runs (container build — docker-archive with git LFS, 3rd attempt)
 - SOLUTION: Added ubuntu-22.04-docker-archive.tar to git LFS properly
 - Key: committed .gitattributes (with *.tar LFS) FIRST, then tarball, then `git lfs push --all`, then `git push`
@@ -20,13 +29,6 @@
 - container.def: Bootstrap: localimage + From: ubuntu-22.04-docker-archive.tar
 - git LFS tracked chunks at: environment/ubuntu-22.04-docker-archive.tar.part_* (24 files)
 - This approach bypasses Docker Hub entirely — no rate limiting, no OCI format issues
-- setup.sh fixed: offline pip install of torch 2.5.1+cu124 + transformers/tokenizers/numpy/scipy/tqdm from /home/user/data/wheels/
-- (Previous attempts: Docker Hub rate limit exhausted, mirror.gcr.io returns OCI Image Index, Bootstrap:https blocked)
-- Fixed: Downloaded all wheels locally to /home/user/data/wheels/ (torch 2.5.1+cu124, transformers 4.40.0, tokenizers 0.19.1, numpy 2.2.6, scipy, tqdm, huggingface_hub, sympy, networkx, jinja2, ~980MB total)
-- Updated setup.sh: install from local wheels (--no-index --find-links), use --no-deps for torch
-- Updated evaluate.sh: fixed argument parsing bugs
-- Registry failures: nvidia/cuda:12.1.0/12.3.0/12.4.0 → TOOMANYREQUESTS or "invalid character"; mirror.gcr.io → OCI Image Index (Apptainer docker bootstrap can't parse); Bootstrap:https → "invalid build source"; docker-archive with local tarball → scheduler build context doesn't include /home/user/ filesystem
-- Root filesystem was 100% full (cleared /tmp/apptainer.deb)
 - Docker Hub rate limit exhausted (0 remaining). Docker Hub returns OCI Image Index format, not Docker Manifest V2.
 - SOLUTION FOUND: Uploaded Ubuntu cloud rootfs tarball (403MB) to public GitHub Release: github.com/TaiMingLu/container-base/releases/download/ubuntu2204-v1/ubuntu-22.04-rootfs.tar.xz
 - Docker Hub rate limit is per-IP. Build node may have different IP with remaining quota. Submitting with Bootstrap: docker + ubuntu:22.04.
@@ -50,12 +52,3 @@
 - All scripts updated: run.sh, reproduce.sh, evaluate.sh, baseline.sh, method.sh
 - Code validated: import separation (eval/ doesn't import from method/), syntax checks pass
 - Ready for GPU training and evaluation
-
-### [2026-04-05] - method_runs (pending GPU run)
-- Fixed container.def for Python 3.12 (deadsnakes PPA)
-- Pre-downloaded all Python wheels to /home/user/data/wheels/ (torch 2.6.0+cu124, transformers, tokenizers, datasets, accelerate, numpy, scipy, tqdm)
-- Updated setup.sh to install from local wheels (no network needed on compute node)
-- Fixed HF_HOME to use /home/user/shared/models/hf_cache
-- Fixed data loading pipeline for synthetic data
-- Updated run.sh for complete pipeline: data gen → LSSAR train → softmax train → evaluation
-- Updated evaluate_model.py with proper HF cache path
