@@ -298,7 +298,9 @@ def main():
         all_tokens = []
         for i in range(n_sequences):
             n_words = random.randint(8000, 10000)
-            g_words = list(_sg_ngram.keys())[0][:3] if _sg_ngram else ['the', 'quick', 'brown']
+            # FIXED: _sg_ngram keys are tuples; convert first key to list for mutation
+            first_key = list(_sg_ngram.keys())[0]
+            g_words = list(first_key)[:3]
             g_text = []
             for _ in range(n_words):
                 key = tuple(g_words[-3:])
@@ -307,7 +309,8 @@ def main():
                     g_words.append(nxt)
                     g_text.append(nxt)
                 else:
-                    g_words.extend(list(random.choice(list(_sg_ngram.keys()))))
+                    fallback = list(random.choice(list(_sg_ngram.keys())))
+                    g_words.extend(fallback)
             text = ' '.join(g_text)
             tokens = tok.encode(text, add_special_tokens=False)
             all_tokens.extend(tokens)

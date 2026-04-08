@@ -245,6 +245,7 @@ class LSSARAttentionFallback(nn.Module):
         # These will be set during first forward pass
         self._n_matrix = None
         self._offset_matrix = None
+        self._rope_cache = None  # Set by the parent model before forward()
 
     def _update_buffers(self, L: int):
         """Update N and offset matrices if sequence length changed."""
@@ -288,30 +289,46 @@ class LSSARAttentionFallback(nn.Module):
     def _lssa_stage(self, Q: torch.Tensor, K: torch.Tensor, L: int) -> torch.Tensor:
         B, H, _, D = Q.shape
 
-        # l2-normalize Q and K
+        # l2-normalize Q and K (cosine similarity)
         Q_norm = F.normalize(Q, p=2, dim=-1)
         K_norm = F.normalize(K, p=2, dim=-1)
 
-        # Compute scores with dynamic scale
+        # Apply RoPE rotation (paper uses RoPE instead of absolute positional embeddings)
+        if self._rope_cache is not None:
+            cos, sin = self._rope_cache
+            Q_norm = self._apply_rope(Q_norm, cos, sin)
+            K_norm = self._apply_rope(K_norm, cos, sin)
+
+        # Dynamic scale factor: log d * log N
         log_d = math.log(self.head_dim)
         log_N = torch.log(self._n_matrix.float() + 1e-8)
-        scale = (log_d * log_N).to(Q.dtype)  # (L, L)
+        scale = (log_d * log_N).to(Q_norm.dtype)  # (L, L)
 
+        # Compute attention scores
         scores = torch.matmul(Q_norm, K_norm.transpose(-2, -1))  # (B, H, L, L)
         scores = scores * scale.unsqueeze(0).unsqueeze(0)
 
         # Softplus activation
         A = F.softplus(scores)
 
-        # Causal mask
+        # Causal mask (zeros above diagonal)
         if self.causal:
             causal = torch.triu(torch.ones(L, L, device=Q.device, dtype=Q.dtype), diagonal=0)
             A = A * causal
 
-        # l1-normalize
+        # l1-normalize rows
         A = F.normalize(A, p=1, dim=-1)
 
         return A
+
+    @staticmethod
+    def _apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+        """Apply rotary position embedding to x. x shape: (B, H, L, D)."""
+        # RoPE pairs adjacent dimensions: [d0, d1, d2, d3, ...] -> [-d3, d2, -d1, d0]
+        x1 = x[..., : x.shape[-1] // 2]  # first half
+        x2 = x[..., x.shape[-1] // 2:]  # second half
+        rot_x = torch.cat([-x2, x1], dim=-1)
+        return x * cos.unsqueeze(0).unsqueeze(0) + rot_x * sin.unsqueeze(0).unsqueeze(0)
 
     def _sharpen_stage(self, A: torch.Tensor, L: int) -> torch.Tensor:
         B, H, _, _ = A.shape

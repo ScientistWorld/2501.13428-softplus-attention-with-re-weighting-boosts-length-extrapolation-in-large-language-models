@@ -86,6 +86,7 @@ class LSSARAttention(nn.Module):
 
         self._n_matrix = None
         self._offset_matrix = None
+        self._rope_cache = None
 
     def _update_buffers(self, L):
         if self._n_matrix is None or self._n_matrix.shape[-1] != L:
@@ -98,6 +99,14 @@ class LSSARAttention(nn.Module):
             row_indices_0 = torch.arange(L, device=device, dtype=dtype)
             O = (row_indices_0 > 2).to(dtype)
             self._offset_matrix = O.unsqueeze(1).expand(L, L)
+
+    @staticmethod
+    def _apply_rope(x, cos, sin):
+        """Apply rotary position embedding. x: (B, H, L, D)"""
+        x1 = x[..., : x.shape[-1] // 2]
+        x2 = x[..., x.shape[-1] // 2:]
+        rot_x = torch.cat([-x2, x1], dim=-1)
+        return x * cos.unsqueeze(0).unsqueeze(0) + rot_x * sin.unsqueeze(0).unsqueeze(0)
 
     def forward(self, x, attention_mask=None):
         B, L, _ = x.shape
@@ -128,9 +137,15 @@ class LSSARAttention(nn.Module):
         Q_norm = F.normalize(Q, p=2, dim=-1)
         K_norm = F.normalize(K, p=2, dim=-1)
 
+        # Apply RoPE
+        if self._rope_cache is not None:
+            cos, sin = self._rope_cache
+            Q_norm = self._apply_rope(Q_norm, cos, sin)
+            K_norm = self._apply_rope(K_norm, cos, sin)
+
         log_d = math.log(self.head_dim)
         log_N = torch.log(self._n_matrix.float() + 1e-8)
-        scale = (log_d * log_N).to(Q.dtype)
+        scale = (log_d * log_N).to(Q_norm.dtype)
 
         scores = torch.matmul(Q_norm, K_norm.transpose(-2, -1))
         scores = scores * scale.unsqueeze(0).unsqueeze(0)
