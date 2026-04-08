@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "GPU job: container.def uses Bootstrap: localimage + ubuntu-22.04-docker-archive.tar (1.15GB Docker save format). Docker archive tarball is in environment/ directory. No Docker Hub needed. setup.sh: install torch 2.5.1+cu124 + transformers/tokenizers/numpy/scipy/tqdm from local wheels at /home/user/data/wheels/. Pipeline: gen synthetic n-gram data → train LSSAR gpt2-s p=15 @1K seq 1500 steps → train Softmax baseline → evaluate on length extrapolation + passkey retrieval."
+notes: "GPU job: container.def uses Bootstrap: docker-archive + GitHub Release URL (bypasses local path entirely). setup.sh: install torch 2.5.1+cu124 + transformers/tokenizers/numpy/scipy/tqdm from local wheels at /home/user/data/wheels/. Pipeline: gen synthetic n-gram data → train LSSAR gpt2-s p=15 @1K seq 1500 steps → train Softmax baseline → evaluate on length extrapolation + passkey retrieval."
