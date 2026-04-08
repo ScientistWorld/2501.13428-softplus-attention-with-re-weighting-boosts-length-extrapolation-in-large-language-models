@@ -1,5 +1,5 @@
-Bootstrap: https
-From: https://github.com/TaiMingLu/container-base/releases/download/ubuntu2204-v1/ubuntu-22.04-docker-archive.tar#from-docker-archive
+Bootstrap: docker
+From: ubuntu@sha256:4fff072216d2d3d6accc8bc09b57c33e474edd726f3f65fbadbb05647ab15fa5
 
 %post
     # Install Python and basic tools
