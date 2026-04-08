@@ -4,7 +4,12 @@
 
 ## Progress Log
 
-### [2026-04-07] - method_runs (container build resolved — localimage + LFS)
+### [2026-04-08] - method_runs (container build — docker-archive with git LFS)
+- SOLUTION: Added ubuntu-22.04-docker-archive.tar to git LFS (1.2GB uncompressed, 25 LFS objects)
+- container.def: Bootstrap: docker-archive + From: environment/ubuntu-22.04-docker-archive.tar
+- Previous attempts that failed: localimage (build namespace isolation), docker-archive+https URL (not supported by Apptainer), chunks approach (complex)
+- Docker archive tarball at: github.com/TaiMingLu/container-base/releases/download/ubuntu2204-v1/ubuntu-22.04-docker-archive.tar (GitHub Release, ~1.15GB)
+- setup.sh: offline pip install from /home/user/data/wheels/
 - SOLUTION: Converted rootfs tarball to Docker archive format using scripts/convert_to_docker_archive.py
 - Created /home/user/environment/ubuntu-22.04-docker-archive.tar (1.15GB) with proper Docker save format: manifest.json + config.json + layer.tar
 - Docker archive tarball tracked via git LFS (24 chunks x 50MB) — LFS push succeeded
