@@ -51,3 +51,15 @@ claude_code/
 protocol.md
 AGENTS.md
 CLAUDE.md
+
+# Auto-added by swarm
+pylib/
+site-packages/
+*.egg-info
+node_modules/
+*.so
+build/
+dist/
+*.whl
+wandb/
+.wandb/
