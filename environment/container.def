@@ -1,5 +1,5 @@
-Bootstrap: localimage
-From: /home/user/environment/ubuntu-22.04-rootfs.tar.xz
+Bootstrap: docker-archive
+From: environment/ubuntu-22.04-docker-archive.tar
 
 %post
     # Install Python and basic tools
