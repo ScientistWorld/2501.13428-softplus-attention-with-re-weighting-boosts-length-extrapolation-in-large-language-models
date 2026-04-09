@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Resume the interrupted 1-GPU GPT-2 full-data 5000-step LSSAR run after the previous job was killed with exit code -9 during the LSSAR stage around step 560. The run script now defaults to a resumable lssar_only stage and saves optimizer-bearing step checkpoints for future continuation."
+notes: "Resume the interrupted 1-GPU GPT-2 full-data 5000-step LSSAR run from the latest optimizer-bearing step checkpoint at step1600. The script now prefers step checkpoints over model-only best checkpoints, keeps only the newest resumable checkpoint on disk, and reduces eval/checkpoint frequency to limit checkpoint churn before the softmax and eval stages."

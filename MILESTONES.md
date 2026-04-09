@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-09 13:18] - method_runs
+- Reviewed completed job `e61cb012-d5a`, which was killed with exit code `-9` again but successfully resumed the `5000`-step GPT-2 full-data LSSAR stage from the prior partial checkpoint.
+- The run materially advanced the longest real LSSAR training trace in the workspace: `logs/lssar_train_fullwt103_steps5000.log` now reaches at least `step=1736`, with a recorded validation point at `step=1680 val_loss=6.4326`.
+- The checkpoint directory now contains optimizer-bearing resumable checkpoints at `step800`, `step1200`, and `step1600`, so the next continuation no longer needs to fall back to a model-only resume.
+- Updated `scripts/run.sh` and `method/train.py` so the next job resumes from the latest `*_step*.pt`, keeps only the newest step checkpoint on disk, and lowers eval/checkpoint frequency to reduce checkpoint churn.
+
 ### [2026-04-09 13:05] - method_runs
 - Reviewed completed job `598c9340-788`, which was killed with exit code `-9` during the `5000`-step GPT-2 full-data LSSAR stage before the softmax or evaluation stages started.
 - The run still produced partial evidence: `logs/lssar_train_fullwt103_steps5000.log` reaches at least `step=560`, and `checkpoints/lssar_gpt2_p15_fullwt103_steps5000/lssar_best.pt` exists, so the longer training attempt does not need to restart from scratch.

@@ -145,6 +145,12 @@ def main() -> None:
         action="store_true",
         help="Include optimizer and scheduler state in saved checkpoints for resumable runs.",
     )
+    parser.add_argument(
+        "--keep_last_step_checkpoints",
+        type=int,
+        default=1,
+        help="How many periodic step checkpoints to keep on disk. Older ones are deleted after each save.",
+    )
     args = parser.parse_args()
 
     if args.tokens_path:
@@ -306,6 +312,7 @@ def main() -> None:
 
         should_save_step = args.save_every > 0 and (step % args.save_every == 0 or step == args.max_steps)
         if should_save_step:
+            step_path = ckpt_dir / f"{args.model_type}_step{step}.pt"
             torch.save(
                 build_checkpoint(
                     model=model,
@@ -317,8 +324,16 @@ def main() -> None:
                     args=args,
                     include_optimizer_state=args.save_optimizer_state,
                 ),
-                ckpt_dir / f"{args.model_type}_step{step}.pt",
+                step_path,
             )
+            if args.keep_last_step_checkpoints >= 0:
+                step_paths = sorted(
+                    ckpt_dir.glob(f"{args.model_type}_step*.pt"),
+                    key=lambda path: path.stat().st_mtime,
+                    reverse=True,
+                )
+                for old_path in step_paths[args.keep_last_step_checkpoints :]:
+                    old_path.unlink(missing_ok=True)
 
     pbar.close()
 

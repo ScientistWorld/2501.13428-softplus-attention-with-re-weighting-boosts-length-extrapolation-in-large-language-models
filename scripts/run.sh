@@ -74,16 +74,17 @@ fi
 PASSKEY_TRIALS="${PASSKEY_TRIALS:-100}"
 EVAL_BATCHES="${EVAL_BATCHES:-8}"
 SAVE_EVERY="${SAVE_EVERY:-0}"
+KEEP_LAST_STEP_CHECKPOINTS="${KEEP_LAST_STEP_CHECKPOINTS:-1}"
 SAVE_OPTIMIZER_STATE="${SAVE_OPTIMIZER_STATE:-0}"
 if [ -z "${EVAL_EVERY:-}" ]; then
   if [ "$MAX_STEPS" -ge 5000 ]; then
-    EVAL_EVERY=80
+    EVAL_EVERY=160
   else
     EVAL_EVERY=40
   fi
 fi
 if [ "$RUN_MODE" = "lssar_only" ] && [ "$SAVE_EVERY" = "0" ]; then
-  SAVE_EVERY=400
+  SAVE_EVERY=800
   SAVE_OPTIMIZER_STATE=1
 fi
 
@@ -119,6 +120,7 @@ echo "MAX_STEPS=$MAX_STEPS"
 echo "EVAL_EVERY=$EVAL_EVERY"
 echo "RUN_MODE=$RUN_MODE"
 echo "SAVE_EVERY=$SAVE_EVERY"
+echo "KEEP_LAST_STEP_CHECKPOINTS=$KEEP_LAST_STEP_CHECKPOINTS"
 echo "SAVE_OPTIMIZER_STATE=$SAVE_OPTIMIZER_STATE"
 echo "MODEL_SIZE=$MODEL_SIZE"
 echo "LSSAR_LOG=$LSSAR_LOG"
@@ -146,11 +148,21 @@ SOFTMAX_CKPT_DIR="/home/user/checkpoints/softmax_${MODEL_SIZE}_${RUN_TAG}"
 mkdir -p "$SOFTMAX_CKPT_DIR"
 LSSAR_RESUME="${LSSAR_RESUME:-}"
 SOFTMAX_RESUME="${SOFTMAX_RESUME:-}"
-if [ -z "$LSSAR_RESUME" ] && [ -f "$LSSAR_CKPT_DIR/lssar_best.pt" ]; then
-  LSSAR_RESUME="$LSSAR_CKPT_DIR/lssar_best.pt"
+if [ -z "$LSSAR_RESUME" ]; then
+  LSSAR_RESUME="$(ls -t "$LSSAR_CKPT_DIR"/lssar_step*.pt 2>/dev/null | head -1)"
+  if [ -z "$LSSAR_RESUME" ]; then
+    if [ -f "$LSSAR_CKPT_DIR/lssar_best.pt" ]; then
+      LSSAR_RESUME="$LSSAR_CKPT_DIR/lssar_best.pt"
+    fi
+  fi
 fi
-if [ -z "$SOFTMAX_RESUME" ] && [ -f "$SOFTMAX_CKPT_DIR/softmax_best.pt" ]; then
-  SOFTMAX_RESUME="$SOFTMAX_CKPT_DIR/softmax_best.pt"
+if [ -z "$SOFTMAX_RESUME" ]; then
+  SOFTMAX_RESUME="$(ls -t "$SOFTMAX_CKPT_DIR"/softmax_step*.pt 2>/dev/null | head -1)"
+  if [ -z "$SOFTMAX_RESUME" ]; then
+    if [ -f "$SOFTMAX_CKPT_DIR/softmax_best.pt" ]; then
+      SOFTMAX_RESUME="$SOFTMAX_CKPT_DIR/softmax_best.pt"
+    fi
+  fi
 fi
 
 run_train() {
@@ -178,6 +190,7 @@ run_train() {
     --max_steps "$MAX_STEPS" \
     --eval_every "$EVAL_EVERY" \
     --save_every "$SAVE_EVERY" \
+    --keep_last_step_checkpoints "$KEEP_LAST_STEP_CHECKPOINTS" \
     --eval_batches "$EVAL_BATCHES" \
     --lr 1e-4 \
     --warmup_steps 20 \
