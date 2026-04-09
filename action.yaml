@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after teaching bootstrap_python.sh to provision pip with ensurepip when the runtime container lacks python -m pip, while keeping the offline wheelhouse install path unchanged."
+notes: "Retry the 1-GPU smoke run after replacing installer-based offline bootstrap with pure Python wheel extraction and deleting the extracted torch/_C stub package so torch imports from the compiled extension on the compute node."

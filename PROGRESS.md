@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job showed that the runtime bootstrap now reaches its package installation step, but the compute container lacks `pip` at runtime even though Python itself is present. The bootstrap script now provisions `pip` with `ensurepip` when necessary and only falls back to `uv` if `ensurepip` is unavailable.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job showed that the runtime bootstrap reaches the dependency stage on the compute node, but the container exposes neither `pip`, `ensurepip`, nor `uv`, so installer-based offline bootstrapping is not viable there. The bootstrap path now uses pure Python wheel extraction again, with a torch-specific `_C` cleanup step to avoid the raw-extraction import trap.
 
 ## What Works
 
@@ -82,7 +82,9 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - The bootstrap path now uses offline `pip install --target` instead of raw wheel extraction, because raw extraction of the torch wheel leaves an invalid `torch/_C` layout.
 - A local import check on the login node is not a faithful validation for this bootstrap path because the login node uses Python 3.12 while the compute container uses Python 3.10; the wheelhouse is intentionally cp310.
 - Job `caeedeb2-cdc` showed that the compute container does not expose `pip` by default at runtime, so the offline bootstrap failed before it could install the local wheels.
-- `scripts/bootstrap_python.sh` now bootstraps the installer itself: it tries `python3 -m pip`, then `python3 -m ensurepip --upgrade`, and only then falls back to `uv` if needed.
+- Job `a0a97a0a-032` showed that the compute container exposes none of `python3 -m pip`, `python3 -m ensurepip`, or `uv`, so installer-based offline bootstrapping is impossible in that runtime.
+- `scripts/bootstrap_python.sh` now uses pure Python wheel extraction again, because that is the only bootstrap path that does not rely on unavailable installer tooling in the compute container.
+- Raw torch wheel extraction needs one torch-specific cleanup step: the extracted `torch/_C/` stub package must be removed so Python imports the compiled `torch/_C*.so` extension instead of the stub directory.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

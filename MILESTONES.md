@@ -78,4 +78,9 @@
 - The next concrete blocker is environment-local rather than method-local: `/usr/bin/python3` exists, but `pip` is absent inside the runtime container.
 - Updated `scripts/bootstrap_python.sh` to provision `pip` with `python3 -m ensurepip --upgrade` when needed, while keeping `uv` as a secondary fallback if `ensurepip` is unavailable.
 
+### [2026-04-09 10:31] - method_runs
+- Reviewed completed job `a0a97a0a-032` and confirmed that the runtime container exposes neither `pip`, nor `ensurepip`, nor `uv`, so installer-based offline bootstrap cannot work there.
+- Reverted `scripts/bootstrap_python.sh` to a pure Python wheel-extraction path that is independent of runtime installer availability.
+- Added a torch-specific cleanup step that removes the extracted `torch/_C/` stub package after extraction so the compiled `torch/_C*.so` extension can import correctly on the compute node.
+
 ## Stop Justification

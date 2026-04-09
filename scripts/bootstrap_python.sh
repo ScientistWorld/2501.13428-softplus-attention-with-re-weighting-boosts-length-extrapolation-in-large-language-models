@@ -64,62 +64,73 @@ echo "Bootstrapping Python packages from ${WHEELHOUSE}"
 
 rm -rf "${PYTHON_TARGET}"
 mkdir -p "${PYTHON_TARGET}"
-mkdir -p /home/user/tmp/pip
-export TMPDIR="${TMPDIR:-/home/user/tmp/pip}"
-export PIP_CACHE_DIR="${PIP_CACHE_DIR:-/home/user/tmp/pip-cache}"
-mkdir -p "${PIP_CACHE_DIR}"
+python3 - <<'PY'
+import os
+import shutil
+import zipfile
+from pathlib import Path
 
-if python3 -m pip --version >/dev/null 2>&1; then
-    PIP_INSTALL=(python3 -m pip install)
-else
-    if python3 -m ensurepip --upgrade >/dev/null 2>&1; then
-        PIP_INSTALL=(python3 -m pip install)
-    elif command -v uv >/dev/null 2>&1; then
-        PIP_INSTALL=(uv pip install)
-    else
-        echo "Neither pip nor uv is available for offline bootstrap." >&2
-        exit 1
-    fi
-fi
+wheelhouse = Path(os.environ["WHEELHOUSE"])
+target = Path(os.environ["PYTHON_TARGET"])
 
-"${PIP_INSTALL[@]}" --no-index --find-links "${WHEELHOUSE}" --target "${PYTHON_TARGET}" --upgrade --no-deps \
-    typing_extensions==4.15.0 \
-    filelock==3.25.2 \
-    fsspec==2026.3.0 \
-    jinja2==3.1.6 \
-    markupsafe==3.0.3 \
-    mpmath==1.4.1 \
-    networkx==3.4.2 \
-    sympy==1.14.0 \
-    numpy==2.2.6 \
-    scipy==1.15.3 \
-    tqdm==4.67.3 \
-    certifi==2026.2.25 \
-    charset_normalizer==3.4.7 \
-    idna==3.11 \
-    urllib3==2.6.3 \
-    requests==2.33.1 \
-    packaging==26.0 \
-    pyyaml==6.0.3 \
-    regex==2026.4.4 \
-    safetensors==0.7.0 \
-    hf_xet==1.4.3 \
-    huggingface_hub==0.36.2 \
-    tokenizers==0.19.1 \
-    transformers==4.40.0 \
-    nvidia-cublas-cu12==12.4.5.8 \
-    nvidia-cuda-cupti-cu12==12.4.127 \
-    nvidia-cuda-nvrtc-cu12==12.4.127 \
-    nvidia-cuda-runtime-cu12==12.4.127 \
-    nvidia-cudnn-cu12==9.1.0.70 \
-    nvidia-cufft-cu12==11.2.1.3 \
-    nvidia-curand-cu12==10.3.5.147 \
-    nvidia-cusolver-cu12==11.6.1.9 \
-    nvidia-cusparse-cu12==12.3.1.170 \
-    nvidia-nccl-cu12==2.21.5 \
-    nvidia-nvjitlink-cu12==12.4.127 \
-    nvidia-nvtx-cu12==12.4.127 \
-    torch==2.5.1+cu124
+wheel_names = [
+    "typing_extensions-4.15.0-py3-none-any.whl",
+    "filelock-3.25.2-py3-none-any.whl",
+    "fsspec-2026.3.0-py3-none-any.whl",
+    "jinja2-3.1.6-py3-none-any.whl",
+    "markupsafe-3.0.3-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "mpmath-1.4.1-py3-none-any.whl",
+    "networkx-3.4.2-py3-none-any.whl",
+    "sympy-1.14.0-py3-none-any.whl",
+    "numpy-2.2.6-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "scipy-1.15.3-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "tqdm-4.67.3-py3-none-any.whl",
+    "certifi-2026.2.25-py3-none-any.whl",
+    "charset_normalizer-3.4.7-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "idna-3.11-py3-none-any.whl",
+    "urllib3-2.6.3-py3-none-any.whl",
+    "requests-2.33.1-py3-none-any.whl",
+    "packaging-26.0-py3-none-any.whl",
+    "pyyaml-6.0.3-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "regex-2026.4.4-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "safetensors-0.7.0-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "hf_xet-1.4.3-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "huggingface_hub-0.36.2-py3-none-any.whl",
+    "tokenizers-0.19.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "transformers-4.40.0-py3-none-any.whl",
+    "nvidia_cublas_cu12-12.4.5.8-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_cuda_cupti_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_cuda_nvrtc_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_cuda_runtime_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_curand_cu12-10.3.5.147-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_nccl_cu12-2.21.5-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_nvjitlink_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "nvidia_nvtx_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "torch-2.5.1+cu124-cp310-cp310-linux_x86_64.whl",
+]
+
+missing = [name for name in wheel_names if not (wheelhouse / name).exists()]
+if missing:
+    raise SystemExit(f"Missing required wheels: {missing}")
+
+for path in target.glob("*.dist-info"):
+    shutil.rmtree(path, ignore_errors=True)
+
+for wheel_name in wheel_names:
+    wheel_path = wheelhouse / wheel_name
+    print(f"Extracting {wheel_path.name}")
+    with zipfile.ZipFile(wheel_path) as zf:
+        zf.extractall(target)
+
+# Torch ships both the compiled extension `torch/_C*.so` and a stub-only
+# `torch/_C/` package. Raw extraction leaves that stub package ahead of the
+# extension import path, so remove it explicitly.
+shutil.rmtree(target / "torch" / "_C", ignore_errors=True)
+PY
 
 touch "${MARKER}"
 
