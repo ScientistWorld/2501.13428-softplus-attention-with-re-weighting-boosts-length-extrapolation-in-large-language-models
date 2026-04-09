@@ -1,21 +1,16 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
-#
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"length_extrapolation": {"val_loss_1k": 3.19, "val_loss_2k": 3.21, ...}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
+# Self-contained evaluation entrypoint using only eval/.
 #
 # Usage:
-#   ./evaluate.sh <checkpoint_path> <model_type> <output_path>
-#     checkpoint_path: Path to model checkpoint
-#     model_type: 'lssar' or 'softmax'
-#     output_path: Where to write scoring/scores.json
+#   ./scripts/evaluate.sh <checkpoint_path> <model_type> <output_path> [model_size]
+#
+# The output is written in scoring/reference.json-compatible structure:
+# {
+#   "experiments": {
+#     "length_extrapolation": {"results": {"softmax": {...}}},
+#     "passkey_retrieval": {"results": {"softmax": {...}}}
+#   }
+# }
 
 set -e
 
@@ -24,6 +19,9 @@ cd /home/user
 CHECKPOINT="${1:-/home/user/checkpoints/lssar_gpt2_s/lssar_best.pt}"
 MODEL_TYPE="${2:-lssar}"
 OUTPUT="${3:-/home/user/scoring/scores.json}"
+MODEL_SIZE="${4:-gpt2-s}"
+LSSAR_P="${LSSAR_P:-15.0}"
+SEQ_LEN="${SEQ_LEN:-1024}"
 
 if [ -z "$CHECKPOINT" ]; then
     echo "Usage: $0 <checkpoint_path> <model_type> <output_path>"
@@ -40,27 +38,42 @@ echo "  Output: $OUTPUT"
 
 mkdir -p /home/user/scoring
 
-python3 -c "
-import sys
+python3 - <<PY
 import json
 import os
-sys.path.insert(0, '/home/user')
+import sys
 
-# Import evaluation code from eval/ (NOT method/)
+sys.path.insert(0, "/home/user")
 from eval.evaluate_model import evaluate_model
 
-results = evaluate_model(
-    checkpoint_path='$CHECKPOINT',
-    model_type='$MODEL_TYPE',
-    seq_len=1024,
-    device=None  # auto-detect
+method_name = "lssar_p15" if "${MODEL_TYPE}" == "lssar" else "softmax"
+raw = evaluate_model(
+    checkpoint_path="${CHECKPOINT}",
+    model_type="${MODEL_TYPE}",
+    model_size="${MODEL_SIZE}",
+    p=float("${LSSAR_P}"),
+    seq_len=int("${SEQ_LEN}"),
+    device=None,
 )
+wrapped = {
+    "experiments": {
+        "length_extrapolation": {
+            "results": {
+                method_name: raw["length_extrapolation"],
+            }
+        },
+        "passkey_retrieval": {
+            "results": {
+                method_name: raw["passkey_retrieval"],
+            }
+        },
+    }
+}
 
-# Write results
-os.makedirs(os.path.dirname('$OUTPUT') if os.path.dirname('$OUTPUT') else '.', exist_ok=True)
-with open('$OUTPUT', 'w') as f:
-    json.dump(results, f, indent=2)
+os.makedirs(os.path.dirname("${OUTPUT}") if os.path.dirname("${OUTPUT}") else ".", exist_ok=True)
+with open("${OUTPUT}", "w", encoding="utf-8") as handle:
+    json.dump(wrapped, handle, indent=2)
 
-print(f'Results written to $OUTPUT')
-print(json.dumps(results, indent=2))
-"
+print(f"Results written to ${OUTPUT}")
+print(json.dumps(wrapped, indent=2))
+PY

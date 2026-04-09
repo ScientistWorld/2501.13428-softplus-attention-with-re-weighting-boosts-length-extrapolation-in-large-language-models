@@ -14,13 +14,23 @@ MODEL_TYPE="lssar"
 MODEL_SIZE="gpt2-s"  # Use smaller model for faster iteration
 P=15.0
 SEQ_LEN=1024
-BATCH_SIZE=4
-MAX_STEPS=2000
+BATCH_SIZE="${BATCH_SIZE:-4}"
+EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-2}"
+MAX_STEPS="${MAX_STEPS:-400}"
 EVAL_EVERY=200
 SAVE_EVERY=500
 LR=1e-4
-DATA="tiiuae/falcon-refinedweb"
 SEED=42
+DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
+DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
+if [ ! -f "$DEFAULT_TRAIN_TOKENS" ]; then
+    DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103-smoke/train_tokens.pt"
+fi
+if [ ! -f "$DEFAULT_VAL_TOKENS" ]; then
+    DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103-smoke/valid_tokens.pt"
+fi
+TRAIN_TOKENS="${TRAIN_TOKENS:-$DEFAULT_TRAIN_TOKENS}"
+VAL_TOKENS="${VAL_TOKENS:-$DEFAULT_VAL_TOKENS}"
 
 CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p${P}"
 mkdir -p "$CKPT_DIR"
@@ -31,7 +41,9 @@ echo "=========================================="
 echo "Model: $MODEL_TYPE / $MODEL_SIZE"
 echo "p: $P, seq_len: $SEQ_LEN"
 echo "batch_size: $BATCH_SIZE, max_steps: $MAX_STEPS"
-echo "lr: $LR, data: $DATA"
+echo "lr: $LR"
+echo "train_tokens: $TRAIN_TOKENS"
+echo "val_tokens: $VAL_TOKENS"
 echo "checkpoint_dir: $CKPT_DIR"
 echo "=========================================="
 
@@ -42,12 +54,14 @@ python3 -m method.train \
     --p="$P" \
     --seq_len="$SEQ_LEN" \
     --batch_size="$BATCH_SIZE" \
+    --eval_batch_size="$EVAL_BATCH_SIZE" \
     --max_steps="$MAX_STEPS" \
     --eval_every="$EVAL_EVERY" \
     --save_every="$SAVE_EVERY" \
     --lr="$LR" \
-    --data="$DATA" \
     --seed="$SEED" \
+    --train_tokens="$TRAIN_TOKENS" \
+    --val_tokens="$VAL_TOKENS" \
     --checkpoint_dir="$CKPT_DIR" \
     --output_dir="$CKPT_DIR"
 
@@ -63,7 +77,7 @@ echo "Best checkpoint: $BEST_CKPT"
 # Evaluate
 if [ -n "$BEST_CKPT" ]; then
     echo "Running evaluation..."
-    bash scripts/evaluate.sh "$BEST_CKPT" "$MODEL_TYPE" "/home/user/scoring/scores_lssar.json"
+    bash scripts/evaluate.sh "$BEST_CKPT" "$MODEL_TYPE" "/home/user/scoring/scores_lssar.json" "$MODEL_SIZE"
 fi
 
 echo ""

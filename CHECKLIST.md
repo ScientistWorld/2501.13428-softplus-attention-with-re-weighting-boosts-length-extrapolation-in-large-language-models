@@ -33,11 +33,12 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `environment/container.def` + `environment/setup.sh`
 
 ## Data
-- [x] Dataset acquired (shared dir or `data/`) — GPT-2 tokenizer downloaded to /home/user/data/tokenizer
-- [x] Pretrained models downloaded if needed — GPT-2 model to /home/user/data/gpt2_model
+- [x] Tokenizer acquired in `data/`
+- [x] Tokenized training/validation corpus prepared for offline jobs
+- [ ] Pretrained models downloaded if needed
 
 ## Milestones
-- [x] `method_runs` — code ready, pending GPU execution
+- [x] `method_runs` — code path repaired and ready for GPU execution
 - [ ] `core_claim` — minimum experiment supports central claim
 - [ ] `core_claim_plus` — additional settings
 - [ ] `secondary_claims`

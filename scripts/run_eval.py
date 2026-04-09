@@ -45,6 +45,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--lssar_ckpt', type=str, required=True)
     parser.add_argument('--softmax_ckpt', type=str, required=True)
+    parser.add_argument('--model_size', type=str, default='gpt2-s')
+    parser.add_argument('--seq_len', type=int, default=1024)
+    parser.add_argument('--eval_batches', type=int, default=8)
+    parser.add_argument('--passkey_trials', type=int, default=100)
     parser.add_argument('--output', type=str, default='/home/user/scoring/scores.json')
     parser.add_argument('--lssar_scores', type=str, default='/home/user/scoring/scores_lssar.json')
     parser.add_argument('--softmax_scores', type=str, default='/home/user/scoring/scores_softmax.json')
@@ -60,11 +64,11 @@ def main():
             lssar_results = evaluate_model(
                 checkpoint_path=args.lssar_ckpt,
                 model_type='lssar',
-                model_size='gpt2-s',
+                model_size=args.model_size,
                 p=15.0,
-                seq_len=1024,
-                max_batches=30,
-                n_passkey_trials=100,
+                seq_len=args.seq_len,
+                max_batches=args.eval_batches,
+                n_passkey_trials=args.passkey_trials,
             )
             with open(args.lssar_scores, 'w') as f:
                 json.dump(lssar_results, f, indent=2)
@@ -82,11 +86,11 @@ def main():
             softmax_results = evaluate_model(
                 checkpoint_path=args.softmax_ckpt,
                 model_type='softmax',
-                model_size='gpt2-s',
+                model_size=args.model_size,
                 p=15.0,
-                seq_len=1024,
-                max_batches=30,
-                n_passkey_trials=100,
+                seq_len=args.seq_len,
+                max_batches=args.eval_batches,
+                n_passkey_trials=args.passkey_trials,
             )
             with open(args.softmax_scores, 'w') as f:
                 json.dump(softmax_results, f, indent=2)

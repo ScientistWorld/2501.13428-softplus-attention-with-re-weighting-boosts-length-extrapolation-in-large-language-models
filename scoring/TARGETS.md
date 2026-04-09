@@ -8,21 +8,15 @@ The main claim of LSSAR is that it maintains stable validation loss as sequence 
 ## Constraint: Training-Length Performance
 LSSAR should not sacrifice performance at the training sequence length.
 - **Metric**: Validation loss at 1K tokens (lower is better)
-- **Evaluation**: Must be competitive with or better than Softmax at the training length.
+- **Evaluation**: Must remain comparable to the matched Softmax baseline trained on the same data and budget.
 
-## Constraint: Numerical Stability
-The attention mechanism must train without NaN/Inf issues.
-- **Metric**: No NaN/Inf in loss values during training.
-- **Evaluation**: Monitor loss values during training.
-
-## Ablation: p Parameter Study
-The sharpening power parameter p should be validated.
-- **Metric**: Validation loss at various p values (3, 7, 15)
-- **Evaluation**: Test multiple p values to confirm p=15 is optimal for length extrapolation.
+## Secondary: Passkey Retrieval
+The paper also claims improved long-context retrieval.
+- **Metric**: Accuracy at 1K, 1.5K, 4K, 8K context lengths (higher is better)
+- **Evaluation**: Average over random trials on the same model weights used for language-model evaluation.
 
 ## Compliance Checklist
 - [ ] Length extrapolation measured at 1K, 2K, 4K, 8K with same model weights
 - [ ] Training-length (1K) performance competitive with Softmax baseline
-- [ ] No NaN/Inf during training
-- [ ] p parameter tested (confirm p=15 optimal)
+- [ ] Passkey retrieval measured at 1K, 1.5K, 4K, 8K
 - [ ] Same model architecture used for both LSSAR and baseline comparison

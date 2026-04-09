@@ -1,56 +1,59 @@
 # Progress
 
 ## Current Status
-GPU job submitted. Waiting for results. Pipeline: inline data gen (2K seq) → train LSSAR (gpt2-s, p=15, 1K seq, 1000 steps) → train Softmax baseline → evaluate both models (length extrapolation + passkey retrieval).
+Reworked the workspace from a broken synthetic-data pipeline into a real-text Wikitext-103 reproduction path. A local offline smoke subset is now prepared; the next step is a GPU smoke-test job that trains matched LSSAR and Softmax models and evaluates length extrapolation plus passkey retrieval.
 
 ## What Works
 
 ### Paper Analysis
-- Read and analyzed paper 2501.13428 "Softplus Attention with Re-weighting Boosts Length Extrapolation in LLMs"
-- Core contribution: two-stage attention (LSSA + Sharpening) for length extrapolation
-- Key claim: LSSAR maintains nearly constant validation loss at 16x training sequence length
+- Read and analyzed paper `2501.13428`.
+- Confirmed the core method is the paper's two-stage attention:
+  - LSSA: RoPE + `l2`-normalized `Q,K` + `(log d * log N)` scaling + `Softplus` + causal mask + rowwise `l1` normalization
+  - LSSAR: LSSA followed by `ReLU(A * N - O)^p` and a second rowwise `l1` normalization
+- Confirmed the public GitHub repo exists but currently contains no usable implementation, so the workspace implementation must stand on the paper text.
 
 ### Implementation
-1. **LSSAR Attention** (`method/lssar_attention.py`): Full two-stage attention:
-   - Stage 1 (LSSA): l2-norm Q/K, Softplus activation, (log d · log N) scale, causal mask, l1-norm, RoPE
-   - Stage 2 (Sharpening): Scale by N, subtract offset O, ReLU^p (p=15), l1-norm
-2. **GPT Model** (`method/gpt_lssar.py`): GPT-2 with RoPE + LSSAR, Softmax baseline
-3. **Training** (`method/train.py`): Full training loop with inline synthetic data generation
-4. **Synthetic Data** (`data/generate_synthetic_data.py`): N-gram based text generator
-5. **Evaluation** (`eval/evaluate_model.py`): Length extrapolation + passkey retrieval
+1. `method/lssar_attention.py`
+   - Active `LSSARAttentionFallback` matches the paper's computation.
+2. `method/gpt_lssar.py`
+   - GPT-style decoder with RoPE and either LSSAR or Softmax attention.
+3. `method/train.py`
+   - Fixed import path so `python -m method.train` works.
+   - Added backward-compatible `--tokens_path` alias while keeping explicit `--train_tokens` and `--val_tokens`.
+4. `eval/evaluate_model.py`
+   - Evaluates only from `eval/`, not `method/`.
+   - Measures two experiments we can honestly reproduce here: `length_extrapolation` and `passkey_retrieval`.
+5. `scripts/download.sh`
+   - Replaced the broken S3-based Wikitext flow with a working Hugging Face parquet download and local conversion to raw text plus token tensors.
+   - Falls back to workspace-local data because `/home/user/shared/datasets` is read-only in this environment.
+   - Prepared a compact offline subset in `data/wikitext-103-smoke/` for the first GPU validation run.
+6. `scripts/run.sh`
+   - Rewritten into a coherent offline job: train LSSAR, train Softmax baseline, run evaluation, write `scoring/scores.json`.
+7. `scripts/method.sh`, `scripts/baseline.sh`, `scripts/evaluate.sh`, `scripts/reproduce.sh`, `scripts/run_eval.py`
+   - Updated to use the same tokenized dataset and scoring format.
 
-### Environment
-- Container: localimage bootstrap with SIF (Docker archive tar of Ubuntu 22.04)
-- pip installed via get-pip.py in %post
-- Wheels installed from /home/user/data/wheels/: torch 2.5.1+cu124, transformers, tokenizers, numpy, scipy, tqdm, huggingface_hub
-- GPT-2 tokenizer at /home/user/data/tokenizer (local)
-- HF cache at /home/user/shared/models/hf_cache
+## Results Achieved
+- No valid reproduced metrics yet.
+- The previous workspace claim was not trustworthy because the old `run.sh` used arguments that did not match `method/train.py`, so that pipeline could not have completed as written.
 
-## Results
-*(Pending GPU training run)*
+## What Remains
+1. Run a GPU smoke test on the repaired pipeline.
+2. Inspect `scoring/scores.json` and determine whether the run reaches `method_runs` only or supports `core_claim`.
+3. If the smoke test passes, scale training steps up within budget and resubmit.
+4. Finish full-corpus tokenization only if the smoke run indicates the training path is stable enough to justify it.
 
-## Pipeline
-1. Container build → setup.sh installs packages
-2. Generate synthetic data inline (2K sequences, ~2M tokens)
-3. Train LSSAR (gpt2-s, p=15.0, seq_len=1024, 1000 steps)
-4. Train Softmax baseline (gpt2-s, seq_len=1024, 1000 steps)
-5. Evaluate both models: length extrapolation (1K→8K) + passkey retrieval
-6. Write scoring/scores.json
+## Issues Encountered
+- `scripts/run.sh` was broken: it passed `--tokens_path` to `method.train`, while `train.py` required `--train_tokens` and `--val_tokens`.
+- `method/train.py` imported `gpt_lssar` from the wrong module path for `python -m method.train`.
+- The original `scripts/download.sh` tried to write to `/home/user/shared/datasets`, which is read-only here.
+- The old download path used an S3 URL that now returns an unusable redirect.
+- The official code repo is effectively empty, so the paper text is the only reliable algorithm reference.
+- Full-train tokenization on the login node is unnecessary for the first validation step and risks wasting turn time, so the first submitted job uses the prepared smoke subset instead.
 
-## Remaining
-- Wait for GPU training results
-- Evaluate length extrapolation (1K → 8K)
-- Compare with Softmax baseline
-- Update scoring/scores.json
-
-## Issues Fixed This Session
-- RoPE was not being applied in LSSAR attention (fixed: added _rope_cache and _apply_rope to LSSARAttentionFallback)
-- N-gram data generation bug: `list(_sg_ngram.keys())[0][:3]` creates tuple not list (fixed: explicit list conversion)
-- Container build: localimage bootstrap with SIF (docker archive tar) - use get-pip.py for pip installation
-- Git push failed for large files: used shallow clone approach to push only recent small-file commits
-
-## Deviations from Paper
-- Using GPT-2-small (gpt2-s: 6 layers, 6 heads, 384 dim, ~45M params) instead of GPT-2-124M
-- Training 1000 steps instead of full FineWeb-10B training (18K steps)
-- Synthetic n-gram data instead of FineWeb-10B text
-- Smaller model + synthetic data to fit within GPU budget and avoid data access issues
+## Deviations From Paper
+- Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
+- Model scale: `gpt2-s` (~45M) instead of GPT-2 124M for the first validation run, to keep the comparison within budget.
+- Evaluation scope for the current milestone target is narrowed to the paper's central claim:
+  - `length_extrapolation`
+  - `passkey_retrieval`
+- Downstream task and symbolic-regression experiments are not yet part of the active target for this turn.
