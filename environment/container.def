@@ -1,4 +1,4 @@
-Bootstrap: docker-archive
+Bootstrap: localimage
 From: /home/user/data/ubuntu-22.04-rootfs.tar
 
 %post
