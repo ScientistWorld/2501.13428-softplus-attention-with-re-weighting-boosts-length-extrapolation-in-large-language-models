@@ -21,7 +21,7 @@ export TRANSFORMERS_OFFLINE=1
 export HF_HUB_DISABLE_TELEMETRY=1
 mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 
-bash /home/user/scripts/bootstrap_python.sh
+source /home/user/scripts/bootstrap_python.sh
 
 MODEL_TYPE="lssar"
 MODEL_SIZE="gpt2-s"  # Use smaller model for faster iteration

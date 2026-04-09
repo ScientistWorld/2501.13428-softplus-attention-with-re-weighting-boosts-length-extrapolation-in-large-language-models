@@ -63,4 +63,14 @@
 - Relaxed `environment/setup.sh` so a missing wheelhouse during setup is informational rather than fatal.
 - Kept the real dependency path unchanged: the submitted job will still bootstrap packages from the workspace-local wheelhouse at runtime before training starts.
 
+### [2026-04-09 10:02] - method_runs
+- Reviewed completed job `2fb1cbe1-776` and confirmed that the offline runtime bootstrap finally executes on the compute node.
+- The new failure is deeper in the stack and therefore useful: `torch` now imports from the unpacked wheel tree but aborts while loading CUDA shared libraries because the wheelhouse lacked the required cu124 `nvidia-*` dependency wheels.
+- Downloaded the missing CUDA dependency wheels into `data/wheels`, updated `scripts/bootstrap_python.sh` to unpack them, and switched all wrappers to `source` that script so its `LD_LIBRARY_PATH` exports persist into the training and evaluation processes.
+
+### [2026-04-09 10:14] - method_runs
+- Refined the runtime bootstrap further after inspecting the local torch wheel layout: raw extraction is not a valid installation method for this wheel because it leaves the `torch/_C` stub tree in an import-broken state.
+- Replaced the extraction step in `scripts/bootstrap_python.sh` with an offline `pip install --target` from the local wheelhouse, while keeping the cu124 `nvidia-*` wheels in the dependency set and the CUDA library directories on `LD_LIBRARY_PATH`.
+- Skipped using the login-node import result as a blocker because that node runs Python 3.12, whereas the compute container and wheelhouse are pinned to Python 3.10.
+
 ## Stop Justification

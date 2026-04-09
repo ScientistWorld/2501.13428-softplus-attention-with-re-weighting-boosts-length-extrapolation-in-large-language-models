@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest environment failure showed that `setup.sh` cannot assume the workspace wheelhouse is mounted at `/home/user/data/wheels` during the setup phase. The environment now treats `setup.sh` as fully non-fatal when that wheelhouse is absent and keeps all real dependency installation in the job-side offline bootstrap.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job finally executed the offline wheel bootstrap and failed at a real runtime dependency boundary: the local torch wheel imported, but its CUDA shared-library dependencies were missing from the wheelhouse and therefore from `LD_LIBRARY_PATH`. The wheelhouse now includes the cu124 `nvidia-*` runtime wheels, and the bootstrap script has been upgraded to unpack them and export their library directories before any Python imports.
 
 ## What Works
 
@@ -77,6 +77,10 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - The current fix is to stop installing Python packages in `setup.sh` entirely and instead unpack the predownloaded local wheelhouse inside the job via `scripts/bootstrap_python.sh` before any training or evaluation code runs.
 - The next environment build still failed because `setup.sh` treated a missing `/home/user/data/wheels` as fatal, but that path is not guaranteed to exist during setup even though it is available at runtime inside the submitted job.
 - `setup.sh` now exits successfully when the wheelhouse is unavailable and defers all dependency materialization to the runtime bootstrap path where the workspace bind mount is present.
+- Job `2fb1cbe1-776` proved that the runtime bootstrap executes and can unpack the local wheelhouse, but `torch` still failed to import because the wheelhouse was missing the separate cu124 `nvidia-*` dependency wheels.
+- The local wheelhouse now includes those CUDA dependency wheels, and `scripts/bootstrap_python.sh` exports the extracted `nvidia/*/lib` directories into `LD_LIBRARY_PATH` so `torch` can resolve `libcudart`, `libcublas`, and the rest at runtime.
+- The bootstrap path now uses offline `pip install --target` instead of raw wheel extraction, because raw extraction of the torch wheel leaves an invalid `torch/_C` layout.
+- A local import check on the login node is not a faithful validation for this bootstrap path because the login node uses Python 3.12 while the compute container uses Python 3.10; the wheelhouse is intentionally cp310.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

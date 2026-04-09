@@ -27,7 +27,7 @@ export TRANSFORMERS_OFFLINE=1
 export HF_HUB_DISABLE_TELEMETRY=1
 mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 
-bash /home/user/scripts/bootstrap_python.sh
+source /home/user/scripts/bootstrap_python.sh
 
 CHECKPOINT="${1:-/home/user/checkpoints/lssar_gpt2_s/lssar_best.pt}"
 MODEL_TYPE="${2:-lssar}"

@@ -22,7 +22,7 @@ export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_DISABLE_TELEMETRY=1
 
-bash /home/user/scripts/bootstrap_python.sh
+source /home/user/scripts/bootstrap_python.sh
 
 MAX_STEPS="${MAX_STEPS:-120}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
