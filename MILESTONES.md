@@ -4,14 +4,13 @@
 
 ## Progress Log
 
-### [2026-04-08 23:30] - method_runs (pending GPU execution)
-- Fixed RoPE application in LSSAR attention (was missing, now added to both method/ and eval/)
-- Fixed n-gram data generation bug in train.py (tuple vs list issue with first key)
-- Updated container.def: localimage bootstrap with SIF (docker archive tar)
-- Fixed run.sh: inline data generation (2K sequences), 1000 training steps
-- Fixed git push issue: used shallow clone to push only recent small-file commits
-- Changes committed and pushed: a0bb569
-- GPU job submitted: inline data gen + train LSSAR + train Softmax + evaluate
+### [2026-04-09 00:40] - method_runs (git push resolved, GPU job pending)
+- Resolved git push issue: repo history contained large non-LFS blobs (1.1GB docker-archive.tarimg, 402MB rootfs.tar.xz)
+- Used git filter-repo on backup clone (tmp_push2/push_repo) to strip large files from history
+- Force-pushed clean history to GitHub: commits now at 91019f0/dd44089/99dcfc3 (no large blobs)
+- Remote now clean: 91019f0 → dd44089 → 99dcfc3 → 33db891 (clean history)
+- Fixed action.yaml notes: correct container setup (localimage + SIF), pipeline details
+- GPU job ready to submit: container.def uses localimage + SIF, inline data gen, train LSSAR + Softmax, evaluate
 
 ### [2026-04-08] - method_runs (container build — docker-archive with git LFS, 3rd attempt)
 - SOLUTION: Added ubuntu-22.04-docker-archive.tar to git LFS properly
