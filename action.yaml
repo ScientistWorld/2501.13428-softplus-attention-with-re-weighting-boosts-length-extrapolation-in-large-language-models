@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Resume the interrupted 1-GPU GPT-2 full-data 5000-step LSSAR run from the latest optimizer-bearing step checkpoint at step1600. The script now prefers step checkpoints over model-only best checkpoints, keeps only the newest resumable checkpoint on disk, and reduces eval/checkpoint frequency to limit checkpoint churn before the softmax and eval stages."
+notes: "Retry the resumable 1-GPU GPT-2 full-data 5000-step LSSAR stage from the latest optimizer-bearing step checkpoint at step1600 after fixing the staged-run shell bug in scripts/run.sh: empty softmax checkpoint discovery no longer aborts the lssar_only job under set -euo pipefail."

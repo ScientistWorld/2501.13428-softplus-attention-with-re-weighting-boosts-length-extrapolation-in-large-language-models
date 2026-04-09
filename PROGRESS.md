@@ -3,6 +3,7 @@
 ## Current Status
 The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed GPT-2 124M full-data comparison is a real scored run at `3000` steps on full WikiText-103, and the recent stability patch held throughout the entire schedule: LSSAR trained cleanly end to end without `nan`s. However, the workspace still does not support `core_claim`: even after this longer run, the best LSSAR checkpoint remains worse than the softmax baseline at `1k`, `2k`, and `4k`, while only nearly matching it at `8k`, and passkey retrieval remains `0.0` for both methods.
 The next step is therefore still a paper-faithful scale-up in the same GPT-2 full-corpus regime rather than an algorithm change. The resumable `5000`-step LSSAR continuation was also killed with exit code `-9`, but it pushed the frontier materially further to at least `step=1736` and wrote optimizer-bearing step checkpoints through `step1600`. The run script now resumes from the latest step checkpoint instead of the model-only best checkpoint, keeps only the newest resumable checkpoint on disk, and reduces eval/checkpoint frequency so the next continuation spends more of its budget on training.
+The newest normal-queue retry (`7e171040-0d9`) still did not add scientific evidence: it exited with code `2` before rolling the workspace logs forward. The concrete shell bug is now identified and fixed locally: with `set -euo pipefail`, the old `ls ... | head -1` command substitutions in `scripts/run.sh` abort the whole job when the softmax checkpoint directory is empty, which is exactly the current staged `lssar_only` state for the `steps5000` run.
 
 ## What Works
 
@@ -51,11 +52,11 @@ The next step is therefore still a paper-faithful scale-up in the same GPT-2 ful
 - The ongoing `5000`-step follow-up has now produced stronger partial evidence before repeated `-9` kills:
   - `logs/lssar_train_fullwt103_steps5000.log` reaches at least `step=1736`.
   - The latest recorded validation point is `step=1680 val_loss=6.4326` with extrapolation losses `6.4182 / 6.4095 / 6.2806 / 6.3656`.
-  - `checkpoints/lssar_gpt2_p15_fullwt103_steps5000/` now contains resumable optimizer-bearing checkpoints at `step800`, `step1200`, and `step1600`, plus a refreshed `lssar_best.pt`.
+  - `checkpoints/lssar_gpt2_p15_fullwt103_steps5000/` now contains the latest resumable optimizer-bearing checkpoint at `step1600` plus a refreshed `lssar_best.pt`.
   - The job still never reached the softmax or evaluation stages, so it does not change the latest trustworthy comparison result.
 
 ## What Remains
-1. Resume the interrupted `5000`-step LSSAR GPT-2 full-corpus run from the latest optimizer-bearing step checkpoint (`step1600`) instead of the model-only best checkpoint.
+1. Retry the interrupted `5000`-step LSSAR GPT-2 full-corpus run from the latest optimizer-bearing step checkpoint (`step1600`) now that staged runs no longer abort on an empty softmax checkpoint directory.
 2. After LSSAR finishes, run the matching softmax stage and evaluation as separate stages in the same tagged directory layout.
 3. Check whether the completed `5000`-step comparison closes or reverses the remaining `1k / 2k / 4k` loss gap.
 4. If the completed `5000`-step comparison is still below `core_claim`, stop rather than distort the method: the workspace will then honestly contain a stable negative reproduction attempt with reusable infrastructure and scored comparisons.
@@ -115,6 +116,7 @@ The next step is therefore still a paper-faithful scale-up in the same GPT-2 ful
 - The latest completed GPT-2 run confirms that the numerical-stability issue is fixed, but it also shows a remaining scientific gap rather than an engineering failure: LSSAR still underperforms the softmax baseline at all measured extrapolation lengths even after stable 1500-step training.
 - Earlier failed GPT-2 runs left oversized `*_step*.pt` artifacts in the checkpoint directories; `scripts/run.sh` now deletes those stale step/final snapshots before each training stage so the next result is easier to audit and compare.
 - Job `bdc3cdd1-616` exited with `-9` and left no `steps3000` artifacts in `checkpoints/`, `logs/`, or `scoring/`, which means the previous generic `logs/*.log` files remained stale from the earlier 1500-step run. `scripts/run.sh` now writes run-tagged log files (`lssar_train_${RUN_TAG}.log`, `softmax_train_${RUN_TAG}.log`, `eval_${RUN_TAG}.log`) and then copies them to the generic names for convenience.
+- Job `7e171040-0d9` exited with code `2` before producing any new `steps5000` artifacts. The root cause was a wrapper bug in `scripts/run.sh`: in staged `lssar_only` mode, the script still resolved `SOFTMAX_BEST` with `ls ... | head -1` under `set -euo pipefail`, and an empty softmax checkpoint directory is enough to terminate the whole job. Checkpoint discovery is now nullglob-safe and evaluation-only.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

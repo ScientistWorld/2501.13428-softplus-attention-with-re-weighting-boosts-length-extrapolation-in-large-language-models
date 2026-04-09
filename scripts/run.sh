@@ -146,23 +146,29 @@ LSSAR_CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p15_${RUN_TAG}"
 mkdir -p "$LSSAR_CKPT_DIR"
 SOFTMAX_CKPT_DIR="/home/user/checkpoints/softmax_${MODEL_SIZE}_${RUN_TAG}"
 mkdir -p "$SOFTMAX_CKPT_DIR"
+
+latest_checkpoint() {
+  local ckpt_dir="$1"
+  local prefix="$2"
+  local latest=""
+  shopt -s nullglob
+  local step_paths=("$ckpt_dir"/"${prefix}"_step*.pt)
+  if [ ${#step_paths[@]} -gt 0 ]; then
+    latest="$(printf '%s\n' "${step_paths[@]}" | xargs -r ls -t | head -1)"
+  elif [ -f "$ckpt_dir/${prefix}_best.pt" ]; then
+    latest="$ckpt_dir/${prefix}_best.pt"
+  fi
+  shopt -u nullglob
+  printf '%s' "$latest"
+}
+
 LSSAR_RESUME="${LSSAR_RESUME:-}"
 SOFTMAX_RESUME="${SOFTMAX_RESUME:-}"
 if [ -z "$LSSAR_RESUME" ]; then
-  LSSAR_RESUME="$(ls -t "$LSSAR_CKPT_DIR"/lssar_step*.pt 2>/dev/null | head -1)"
-  if [ -z "$LSSAR_RESUME" ]; then
-    if [ -f "$LSSAR_CKPT_DIR/lssar_best.pt" ]; then
-      LSSAR_RESUME="$LSSAR_CKPT_DIR/lssar_best.pt"
-    fi
-  fi
+  LSSAR_RESUME="$(latest_checkpoint "$LSSAR_CKPT_DIR" "lssar")"
 fi
 if [ -z "$SOFTMAX_RESUME" ]; then
-  SOFTMAX_RESUME="$(ls -t "$SOFTMAX_CKPT_DIR"/softmax_step*.pt 2>/dev/null | head -1)"
-  if [ -z "$SOFTMAX_RESUME" ]; then
-    if [ -f "$SOFTMAX_CKPT_DIR/softmax_best.pt" ]; then
-      SOFTMAX_RESUME="$SOFTMAX_CKPT_DIR/softmax_best.pt"
-    fi
-  fi
+  SOFTMAX_RESUME="$(latest_checkpoint "$SOFTMAX_CKPT_DIR" "softmax")"
 fi
 
 run_train() {
@@ -215,13 +221,15 @@ if [ "$RUN_MODE" = "full" ] || [ "$RUN_MODE" = "softmax_only" ]; then
   cp "$SOFTMAX_LOG" /home/user/logs/softmax_train.log
 fi
 
-LSSAR_BEST="$(ls -t "$LSSAR_CKPT_DIR"/*_best.pt "$LSSAR_CKPT_DIR"/*.pt 2>/dev/null | head -1)"
-SOFTMAX_BEST="$(ls -t "$SOFTMAX_CKPT_DIR"/*_best.pt "$SOFTMAX_CKPT_DIR"/*.pt 2>/dev/null | head -1)"
-
-echo "LSSAR checkpoint: $LSSAR_BEST"
-echo "Softmax checkpoint: $SOFTMAX_BEST"
-
 if [ "$RUN_MODE" = "full" ] || [ "$RUN_MODE" = "eval_only" ]; then
+  LSSAR_BEST="$(latest_checkpoint "$LSSAR_CKPT_DIR" "lssar")"
+  SOFTMAX_BEST="$(latest_checkpoint "$SOFTMAX_CKPT_DIR" "softmax")"
+  if [ -z "$LSSAR_BEST" ] || [ -z "$SOFTMAX_BEST" ]; then
+    echo "Evaluation requires both checkpoints, got LSSAR='$LSSAR_BEST' SOFTMAX='$SOFTMAX_BEST'" >&2
+    exit 1
+  fi
+  echo "LSSAR checkpoint: $LSSAR_BEST"
+  echo "Softmax checkpoint: $SOFTMAX_BEST"
   echo "=== Evaluate Both Models ==="
   python3 /home/user/scripts/run_eval.py \
     --lssar_ckpt "$LSSAR_BEST" \

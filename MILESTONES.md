@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 12:33] - method_runs
+- Reviewed completed job `7e171040-0d9`, which exited with code `2` before producing any new `steps5000` artifacts or rolling the workspace logs forward.
+- Reproduced the wrapper failure locally: under `set -euo pipefail`, the staged `lssar_only` script still evaluated `ls ... | head -1` for the empty softmax checkpoint directory, and that empty match is enough to terminate the whole job.
+- Patched `scripts/run.sh` so checkpoint discovery is nullglob-safe, resume lookup no longer depends on failing `ls` command substitutions, and evaluation-only checkpoint resolution now runs only in `full` or `eval_only` modes.
+
 ### [2026-04-09 13:18] - method_runs
 - Reviewed completed job `e61cb012-d5a`, which was killed with exit code `-9` again but successfully resumed the `5000`-step GPT-2 full-data LSSAR stage from the prior partial checkpoint.
 - The run materially advanced the longest real LSSAR training trace in the workspace: `logs/lssar_train_fullwt103_steps5000.log` now reaches at least `step=1736`, with a recorded validation point at `step=1680 val_loss=6.4326`.
