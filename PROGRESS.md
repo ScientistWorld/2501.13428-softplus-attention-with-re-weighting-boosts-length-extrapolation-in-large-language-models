@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job proved that the runtime wrapper and workspace-local `PYTHONPATH` are correct, yet the site-packages directory still does not exist on the node, which means setup-time installs are not being persisted in any reliable location. The environment now treats `setup.sh` as a lightweight verifier only, while the actual runtime dependencies are bootstrapped offline from the predownloaded wheelhouse into `/home/user/environment/python/site-packages` at job start.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest environment failure showed that `setup.sh` cannot assume the workspace wheelhouse is mounted at `/home/user/data/wheels` during the setup phase. The environment now treats `setup.sh` as fully non-fatal when that wheelhouse is absent and keeps all real dependency installation in the job-side offline bootstrap.
 
 ## What Works
 
@@ -44,7 +44,7 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
   - `logs/container_build.log` now completes successfully with the local rootfs-based container path.
 - The previous `/home/user/.local` import-shadowing issue is fixed.
 - The wrapper-side runtime path export is also fixed and was validated by the latest job log.
-- The next retry will build the environment without pip installation side effects, then `scripts/run.sh` and the other entrypoints will call `scripts/bootstrap_python.sh` to unpack the wheelhouse into `/home/user/environment/python/site-packages` before any imports.
+- The next retry will build the environment without any dependency install side effects, then `scripts/run.sh` and the other entrypoints will call `scripts/bootstrap_python.sh` to unpack the wheelhouse into `/home/user/environment/python/site-packages` before any imports.
 
 ## What Remains
 1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
@@ -75,6 +75,8 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - The environment now targets `/home/user/environment/python/site-packages`, using the mounted workspace as the persistence layer for installed packages instead of relying on overlay-writable container paths.
 - Job `c9f1c610-11a` showed that the workspace-local runtime path is visible on the compute node, but the directory itself still does not exist there, so setup-time installs into that path are also not persisting.
 - The current fix is to stop installing Python packages in `setup.sh` entirely and instead unpack the predownloaded local wheelhouse inside the job via `scripts/bootstrap_python.sh` before any training or evaluation code runs.
+- The next environment build still failed because `setup.sh` treated a missing `/home/user/data/wheels` as fatal, but that path is not guaranteed to exist during setup even though it is available at runtime inside the submitted job.
+- `setup.sh` now exits successfully when the wheelhouse is unavailable and defers all dependency materialization to the runtime bootstrap path where the workspace bind mount is present.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

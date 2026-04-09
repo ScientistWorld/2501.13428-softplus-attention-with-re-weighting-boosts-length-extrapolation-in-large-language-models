@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after switching from setup-time installs to an offline job-side wheel bootstrap that unpacks the local wheelhouse into /home/user/environment/python/site-packages before training starts."
+notes: "Retry the 1-GPU smoke run after making setup.sh tolerant of the missing wheelhouse during environment build; the job itself still bootstraps dependencies offline from /home/user/data/wheels at runtime."

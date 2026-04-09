@@ -58,4 +58,9 @@
 - Reworked `environment/setup.sh` into a wheelhouse verifier instead of a package installer, eliminating the environment-build failure mode caused by trying to persist Python packages during setup.
 - Added `scripts/bootstrap_python.sh` and wired every runtime entrypoint to unpack the predownloaded offline wheels into `/home/user/environment/python/site-packages` before importing `torch` or any other Python dependency.
 
+### [2026-04-09 09:47] - method_runs
+- The following environment build still failed before job submission because `setup.sh` expected `/home/user/data/wheels` to exist during setup, but that path is not guaranteed until the runtime workspace bind mount is active.
+- Relaxed `environment/setup.sh` so a missing wheelhouse during setup is informational rather than fatal.
+- Kept the real dependency path unchanged: the submitted job will still bootstrap packages from the workspace-local wheelhouse at runtime before training starts.
+
 ## Stop Justification
