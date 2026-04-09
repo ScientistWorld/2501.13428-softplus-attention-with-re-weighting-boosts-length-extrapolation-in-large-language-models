@@ -1,12 +1,11 @@
 Bootstrap: docker
-From: registry.fedoraproject.org/fedora-minimal:39
+From: python:3.10-slim
 
 %post
-    # Install minimal dependencies
-    microdnf install -y python3 python3-pip git 2>&1 || true
-
-    # Install pip if not present
-    python3 -m ensurepip --default-pip 2>&1 || true
+    # Install git and basic tools
+    apt-get update && apt-get install -y --no-install-recommends git curl 2>&1 || true
+    apt-get clean || true
+    rm -rf /var/lib/apt/lists/* || true
 
     # Set up directories
     mkdir -p /home/user
