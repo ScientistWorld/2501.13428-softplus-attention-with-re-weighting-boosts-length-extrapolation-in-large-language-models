@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_1k": 8.544287204742432,
+          "val_loss_2k": 8.443405270576477,
+          "val_loss_4k": 8.4548499584198,
+          "val_loss_8k": 8.491297483444214
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_p15": {
+          "accuracy_1k": 0.0,
+          "accuracy_1k5": 0.0,
+          "accuracy_4k": 0.0,
+          "accuracy_8k": 0.0
+        }
+      }
+    }
+  }
+}
