@@ -6,7 +6,8 @@ set -euo pipefail
 export TMPDIR="${TMPDIR:-/dev/shm}"
 export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
 export TRANSFORMERS_CACHE="$HF_HOME"
-export PATH="/root/.local/bin:$PATH"
+export PYTHONUSERBASE="${PYTHONUSERBASE:-/home/user/.local}"
+export PATH="${PYTHONUSERBASE}/bin:$PATH"
 export CUDA_HOME="${CUDA_HOME:-}"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
 
@@ -30,11 +31,7 @@ fi
 nvidia-smi 2>&1 | head -5 || echo "nvidia-smi not available"
 
 install_cmd() {
-    if command -v uv >/dev/null 2>&1; then
-        uv pip install --system "$@"
-    else
-        python3 -m pip install --break-system-packages "$@"
-    fi
+    python3 -m pip install --user "$@"
 }
 
 echo ""
