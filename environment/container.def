@@ -1,21 +1,12 @@
 Bootstrap: docker
-From: registry.access.redhat.com/ubi9/ubi:latest
+From: registry.fedoraproject.org/fedora:41
 
 %post
     set -e
-    # Install Python 3.11 from Red Hat Software Collections
-    dnf install -y --setopt=install_weak_deps=False \
-        python3.11 python3.11-pip python3.11-devel gcc make curl git && \
+    # Fedora 41 has Python 3.13 by default, install pip
+    dnf install -y --setopt=install_weak_deps=False python3-pip && \
         dnf clean all && \
-        rm -rf /var/cache/dnf /var/cache/yum
-
-    # Create python symlinks
-    ln -sf /usr/bin/python3.11 /usr/bin/python3
-    update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 1 || true
-
-    # Install pip via get-pip.py
-    curl -sS --retry 3 --retry-delay 5 https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && \
-        python3 /tmp/get-pip.py 2>&1 | tail -3 || true
+        rm -rf /var/cache/dnf
 
     mkdir -p /home/user
     chmod 755 /home/user
