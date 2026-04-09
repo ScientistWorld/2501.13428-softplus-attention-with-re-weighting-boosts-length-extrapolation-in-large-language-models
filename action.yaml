@@ -1,8 +1,9 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
+# only after your turn ends. Sleeping blocks the your pipeline.
+# Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Using Fedora minimal base image for more reliable container build"
+milestone: core_claim
+notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using Fedora minimal base image."
