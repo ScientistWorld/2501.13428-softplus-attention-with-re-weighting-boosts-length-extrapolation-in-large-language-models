@@ -1,8 +1,8 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed full-data 2000-step comparison still does not support `core_claim`: on fully tokenized WikiText-103, LSSAR remained worse than the softmax baseline on every measured length-extrapolation loss and both models scored `0.0` on passkey retrieval. The next step is therefore not another small-model repeat; it is a paper-closer run at GPT-2 124M scale on the same full corpus.
-To keep that next comparison auditable, `scripts/run.sh` archives tag-specific score files alongside the canonical `scoring/scores.json`, auto-tokenizes the already-downloaded full WikiText-103 raw text on the compute node if needed, and now defaults to the larger `gpt2` model with conservative batch sizing.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed GPT-2 124M full-data comparison is a real scored run, but it still does not support `core_claim`: the best LSSAR checkpoint is worse than the softmax baseline at every measured extrapolation length, passkey retrieval remains `0.0` for both methods, and the LSSAR training path becomes numerically unstable around step 179 before recovering only via checkpoint selection.
+The next step is therefore not another scale change. It is a method-faithful stability fix in the active sharpening path: preserve `ReLU(A * N - O)^p`, but compute the high-power weighting and row normalization in a numerically stable float32 form before rerunning the same GPT-2 full-corpus comparison.
 
 ## What Works
 
@@ -99,6 +99,12 @@ To keep that next comparison auditable, `scripts/run.sh` archives tag-specific s
 - Job `58e9a1cc-37a` finally exercised the GPT-2-scale full-data path and got well into LSSAR training (`step=120 val_loss=7.4281`) before aborting with exit code `135`.
 - That run left only a single `1.4G` `lssar_best.pt` in `checkpoints/lssar_gpt2_p15_fullwt103_steps1500/` and never reached the softmax stage, which points to checkpoint payload size or checkpoint serialization pressure rather than a modeling bug in the paper method.
 - `method/train.py` now saves compact model-only best checkpoints by default and disables periodic/final step checkpoints unless explicitly requested for resumable runs. The job entrypoints now pass `--save_every 0` so evaluation jobs do not write duplicate full snapshots.
+- Job `beba2b0b-d0f` completed the full GPT-2 comparison and wrote `scoring/scores.json` plus tagged score files.
+  - LSSAR best-checkpoint extrapolation losses: `7.3455 / 7.1598 / 7.1822 / 7.2320` at `1k / 2k / 4k / 8k`
+  - Softmax best-checkpoint extrapolation losses: `6.4873 / 6.3253 / 6.3766 / 6.5096`
+  - Passkey retrieval stayed `0.0` for both models at all tested lengths.
+- The same GPT-2 run exposed the current method-side blocker clearly: `logs/lssar_train.log` stays finite through `step=160 val_loss=7.3237`, then the training loss turns `nan` at step 179 and every later validation is `nan`. The best checkpoint is therefore taken from the pre-divergence phase instead of the full run.
+- `method/lssar_attention.py` now computes the sharpening stage in a stable equivalent form: `ReLU(A * N - O)^p` is evaluated in float32 log-space before the required rowwise `l1` normalization, which preserves the algorithm while avoiding overflow in the intermediate `pow`.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
@@ -109,3 +115,4 @@ To keep that next comparison auditable, `scripts/run.sh` archives tag-specific s
 - Downstream task and symbolic-regression experiments are not yet part of the active target for this turn.
 - Training scale is still substantially below the paper: the completed scored run used only 120 update steps on a smoke subset. The next submitted job raises the default comparison to 800 steps to test whether the claimed extrapolation gap emerges once the models are less undertrained.
 - The current GPT-2-scale retry still uses `1500` steps on one test-node GPU rather than the paper's larger-scale budget, but now removes resumability-oriented checkpoint overhead so the comparison can finish within the environment constraints.
+- The current GPT-2-scale retry still uses `1500` steps on one test-node GPU rather than the paper's larger-scale budget, but it now also includes a numerically stable implementation of the paper's sharpening stage so the comparison can complete without the mid-run NaN failure seen in the last GPT-2 attempt.

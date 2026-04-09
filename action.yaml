@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU GPT-2-scale full-data comparison after slimming checkpoints: best checkpoints are now model-only and periodic/final step checkpoints are disabled, reducing serialization and storage pressure that likely aborted the previous GPT-2 run before the softmax stage."
+notes: "Retry the 1-GPU GPT-2-scale full-data comparison after stabilizing the paper's sharpening stage: the last full GPT-2 run completed but LSSAR turned NaN around step 179, so ReLU(A*N-O)^p is now computed in stable float32/log-space before rowwise l1 normalization."

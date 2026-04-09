@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-09 10:59] - method_runs
+- Reviewed completed job `beba2b0b-d0f`, which is the first honest GPT-2-scale full-data scored comparison in the workspace.
+- The result is still below `core_claim`: the best LSSAR checkpoint is worse than the softmax baseline at every measured extrapolation length, and both models remain at `0.0` passkey retrieval accuracy.
+- Identified the concrete method-side blocker from `logs/lssar_train.log`: LSSAR training becomes `nan` around step 179 even though softmax remains stable through the full 1500-step run.
+- Patched `method/lssar_attention.py` so the paper's `ReLU(A * N - O)^p` sharpening stage is computed in a numerically stable float32/log-space form before rowwise `l1` normalization, then queued the same GPT-2 full-data comparison as the next validation run.
+
 ### [2026-04-09 06:35] - method_runs
 - Audited the existing workspace against the paper and found the core LSSAR computation was present but the execution pipeline was broken.
 - Fixed the training entrypoint so `python -m method.train` resolves the model module correctly.

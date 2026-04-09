@@ -15,8 +15,31 @@ import torch.nn.functional as F
 
 
 def _row_l1_normalize(x: torch.Tensor, eps: float = 1e-12) -> torch.Tensor:
-    denom = x.sum(dim=-1, keepdim=True).clamp_min(eps)
-    return x / denom
+    original_dtype = x.dtype
+    x_float = x.float()
+    denom = x_float.sum(dim=-1, keepdim=True).clamp_min(eps)
+    return (x_float / denom).to(original_dtype)
+
+
+def _stable_relu_power(x: torch.Tensor, p: float, eps: float = 1e-12) -> torch.Tensor:
+    """
+    Compute ReLU(x)^p in a numerically stable way.
+
+    This preserves the paper's sharpening rule while avoiding overflow from
+    directly materializing large positive values before the row-wise l1
+    normalization that immediately follows.
+    """
+    x_pos = F.relu(x.float())
+    positive = x_pos > 0
+    log_weights = torch.where(
+        positive,
+        p * torch.log(x_pos.clamp_min(eps)),
+        torch.full_like(x_pos, float("-inf")),
+    )
+    row_max = torch.amax(log_weights, dim=-1, keepdim=True)
+    row_max = torch.where(torch.isfinite(row_max), row_max, torch.zeros_like(row_max))
+    weights = torch.exp(log_weights - row_max)
+    return torch.where(positive, weights, torch.zeros_like(weights)).to(x.dtype)
 
 
 class LSSARAttention(nn.Module):
@@ -209,9 +232,9 @@ class LSSARAttention(nn.Module):
         # Shift and scale: A ⊗ N - O
         A_scaled = A * N.unsqueeze(0).unsqueeze(0) - O.unsqueeze(0).unsqueeze(0)
 
-        # ReLU^p (power p sharpening)
-        A_relu = F.relu(A_scaled)
-        A_sharpened = torch.pow(A_relu, self.p)
+        # ReLU^p sharpening. Use a stable formulation because the row-wise
+        # l1 normalization only depends on relative magnitudes.
+        A_sharpened = _stable_relu_power(A_scaled, self.p)
 
         # l1-normalize rows
         A_sharpened = _row_l1_normalize(A_sharpened)
@@ -344,9 +367,8 @@ class LSSARAttentionFallback(nn.Module):
         # Scale by N, subtract offset
         A_scaled = A * self._n_matrix.unsqueeze(0).unsqueeze(0) - self._offset_matrix.unsqueeze(0).unsqueeze(0)
 
-        # ReLU^p sharpening
-        A_relu = F.relu(A_scaled)
-        A_sharpened = torch.pow(A_relu, self.p)
+        # ReLU^p sharpening. Compute in a stable form before l1 normalization.
+        A_sharpened = _stable_relu_power(A_scaled, self.p)
 
         # l1-normalize
         A_sharpened = _row_l1_normalize(A_sharpened)
