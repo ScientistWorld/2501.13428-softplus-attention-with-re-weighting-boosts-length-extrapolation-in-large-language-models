@@ -6,4 +6,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using Debian 12-slim with digest pin."
+notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using Ubuntu 22.04 docker bootstrap with retry logic."
