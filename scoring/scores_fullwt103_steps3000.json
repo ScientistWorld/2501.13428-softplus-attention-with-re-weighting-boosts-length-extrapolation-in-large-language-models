@@ -1,0 +1,36 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_1k": 6.36349356174469,
+          "val_loss_2k": 6.2013866901397705,
+          "val_loss_4k": 6.237166106700897,
+          "val_loss_8k": 6.297558963298798
+        },
+        "softmax": {
+          "val_loss_1k": 6.19935941696167,
+          "val_loss_2k": 6.054974436759949,
+          "val_loss_4k": 6.129042088985443,
+          "val_loss_8k": 6.2986180782318115
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_p15": {
+          "accuracy_1k": 0.0,
+          "accuracy_1k5": 0.0,
+          "accuracy_4k": 0.0,
+          "accuracy_8k": 0.0
+        },
+        "softmax": {
+          "accuracy_1k": 0.0,
+          "accuracy_1k5": 0.0,
+          "accuracy_4k": 0.0,
+          "accuracy_8k": 0.0
+        }
+      }
+    }
+  }
+}
