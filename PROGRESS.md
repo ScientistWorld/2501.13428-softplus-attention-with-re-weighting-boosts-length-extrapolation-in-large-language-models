@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest substantive cluster job already established that the paper method itself trains end to end on GPU and emits concrete validation metrics, so `method_runs` is now strongly confirmed by compute evidence rather than only local smoke tests. The new blocker after fixing the softmax RoPE device issue was a wrapper control-flow bug: `run.sh` sources `bootstrap_python.sh`, and the bootstrap script used `exit 0` for its warm-start fast path, which terminated the entire job before training/evaluation could resume.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed comparison job finally wrote real scored outputs to `scoring/`, but it still does not support `core_claim`: on the 120-step smoke regime, LSSAR produced valid length-extrapolation metrics yet did not beat the softmax baseline, and the LSSAR passkey score remained zero. The next step is therefore not packaging or wrap-up; it is a longer fair comparison run after fixing the remaining baseline-evaluation schema drift.
 
 ## What Works
 
@@ -90,6 +90,11 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - Job `1f7de60d-541` is the first real cluster execution of the reproduction pipeline: the offline bootstrap succeeded, tokenizer loading succeeded, and the LSSAR smoke run completed all 120 GPU training steps and wrote validation results with `final_val_loss=8.4504`.
 - That same job failed only when starting the softmax baseline. The error is a concrete code bug in `method/gpt_lssar.py`: the softmax model instantiated a fresh `RoPE(...)` inside `forward()`, leaving its buffer on CPU and causing `RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!`.
 - Job `3d2d2b01-3de` exited with code 0 but produced only the Hive header in stdout/stderr and no new checkpoints or scores. Root cause: once the workspace-local Python tree already existed, the sourced `scripts/bootstrap_python.sh` fast path hit `exit 0`, which exited the parent `scripts/run.sh` before any training or evaluation commands ran.
+- Job `05dcfb69-ed7` completed end to end and wrote `scoring/scores.json`. It produced real LSSAR metrics:
+  - `val_loss_1k=8.5443`, `val_loss_2k=8.4434`, `val_loss_4k=8.4548`, `val_loss_8k=8.4913`
+  - passkey retrieval remained `0.0` at every tested length in this tiny smoke regime.
+- The same run also trained the softmax baseline and saved its checkpoint/results under `checkpoints/softmax_gpt2-s/`, but standalone evaluation failed because `eval/evaluate_model.py` did not yet include the new `blocks.*.attn.rope.inv_freq` buffers introduced by the baseline RoPE fix.
+- The training-time softmax baseline results already show that the current 120-step smoke setup does not support the paper's claim yet: `softmax_results.json` reports lower validation loss than LSSAR at every tested length. That means the workspace is still below `core_claim`, not that the method is invalid; the regime is simply too undertrained to be persuasive.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
@@ -98,3 +103,4 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
   - `length_extrapolation`
   - `passkey_retrieval`
 - Downstream task and symbolic-regression experiments are not yet part of the active target for this turn.
+- Training scale is still substantially below the paper: the completed scored run used only 120 update steps on a smoke subset. The next submitted job raises the default comparison to 800 steps to test whether the claimed extrapolation gap emerges once the models are less undertrained.

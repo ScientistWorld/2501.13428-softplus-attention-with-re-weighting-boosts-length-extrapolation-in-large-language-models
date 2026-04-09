@@ -24,9 +24,10 @@ export HF_HUB_DISABLE_TELEMETRY=1
 
 source /home/user/scripts/bootstrap_python.sh
 
-MAX_STEPS="${MAX_STEPS:-120}"
+MAX_STEPS="${MAX_STEPS:-800}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-2}"
+RUN_TAG="${RUN_TAG:-steps${MAX_STEPS}}"
 DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
 DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
 if [ ! -f "$DEFAULT_TRAIN_TOKENS" ]; then
@@ -39,7 +40,7 @@ TRAIN_TOKENS="${TRAIN_TOKENS:-$DEFAULT_TRAIN_TOKENS}"
 VAL_TOKENS="${VAL_TOKENS:-$DEFAULT_VAL_TOKENS}"
 SEQ_LEN="${SEQ_LEN:-1024}"
 MODEL_SIZE="${MODEL_SIZE:-gpt2-s}"
-PASSKEY_TRIALS="${PASSKEY_TRIALS:-25}"
+PASSKEY_TRIALS="${PASSKEY_TRIALS:-50}"
 EVAL_BATCHES="${EVAL_BATCHES:-8}"
 
 mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
@@ -81,7 +82,7 @@ print("Tokenizer OK:", tok.__class__.__name__, "vocab", tok.vocab_size)
 PY
 
 echo "=== Train LSSAR ==="
-LSSAR_CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p15"
+LSSAR_CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p15_${RUN_TAG}"
 mkdir -p "$LSSAR_CKPT_DIR"
 python3 -m method.train \
   --model_type lssar \
@@ -104,7 +105,7 @@ python3 -m method.train \
   2>&1 | tee /home/user/logs/lssar_train.log
 
 echo "=== Train Softmax Baseline ==="
-SOFTMAX_CKPT_DIR="/home/user/checkpoints/softmax_${MODEL_SIZE}"
+SOFTMAX_CKPT_DIR="/home/user/checkpoints/softmax_${MODEL_SIZE}_${RUN_TAG}"
 mkdir -p "$SOFTMAX_CKPT_DIR"
 python3 -m method.train \
   --model_type softmax \

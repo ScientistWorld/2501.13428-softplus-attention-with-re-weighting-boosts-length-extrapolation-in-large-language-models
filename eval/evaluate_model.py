@@ -132,6 +132,7 @@ class StandardAttention(nn.Module):
         self.k_proj = nn.Linear(d_model, d_model, bias=False)
         self.v_proj = nn.Linear(d_model, d_model, bias=False)
         self.o_proj = nn.Linear(d_model, d_model, bias=False)
+        self.rope = RoPE(self.head_dim)
         self._rope_cache = None
 
     def forward(self, x: torch.Tensor, attention_mask=None) -> torch.Tensor:

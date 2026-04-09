@@ -103,4 +103,10 @@
 - Root cause is a wrapper bug, not a modeling bug. `scripts/run.sh` sources `scripts/bootstrap_python.sh`, and the bootstrap script used `exit 0` when the dependency tree was already present, which terminated the parent job script before training or evaluation could run.
 - Replaced that warm-start exit with a sourced-script-safe helper so the next retry can continue from bootstrap into baseline training and scoring.
 
+### [2026-04-09 10:59] - method_runs
+- Reviewed completed job `05dcfb69-ed7` and confirmed the first fully scored run in this workspace: the job trained LSSAR, trained the softmax baseline, and wrote `scoring/scores.json`.
+- This is still not `core_claim`. In the current 120-step smoke regime, LSSAR produced real length-extrapolation metrics but did not outperform the trained softmax baseline, and passkey retrieval stayed at zero across the tested lengths.
+- Fixed the remaining evaluator drift by adding the softmax attention RoPE buffer to `eval/evaluate_model.py`, so the next run can score the softmax checkpoint cleanly.
+- Upgraded the next comparison run from a 120-step smoke test to an 800-step controlled comparison to test whether the paper's claimed extrapolation benefit appears once both models are less undertrained.
+
 ## Stop Justification
