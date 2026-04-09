@@ -1,7 +1,8 @@
 #!/bin/bash
-# Prebuild script: Download docker-archive if needed
+# Prebuild for yum bootstrap - minimal setup
 
 set -e
 
-echo "[prebuild] Using docker-archive bootstrap with GitHub Release URL"
+echo "[prebuild] Using yum bootstrap for CentOS Stream 9"
+echo "[prebuild] No pre-download needed for yum bootstrap"
 echo "[prebuild] Done"

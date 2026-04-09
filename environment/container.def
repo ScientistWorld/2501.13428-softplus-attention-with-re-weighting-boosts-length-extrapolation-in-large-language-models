@@ -1,5 +1,6 @@
-Bootstrap: docker-archive
-From: https://github.com/ScientistWorld/2501.13428-softplus-attention-with-re-weighting-boosts-length-extrapolation-in-large-language-models/releases/download/ubuntu-base/ubuntu-22.04-docker-archive.tar
+Bootstrap: yum
+OSVersion: 9
+Include: yum, python3, python3-pip, git, curl
 
 %post
     mkdir -p /home/user
