@@ -9,8 +9,8 @@ set -e
 
 cd /home/user
 
-export PYTHONPATH="/root/.local/lib/python3.10/site-packages:${PYTHONPATH:-}"
-export PATH="/root/.local/bin:${PATH}"
+export PYTHONPATH="/opt/researchgym/python/site-packages:${PYTHONPATH:-}"
+export PATH="/opt/researchgym/python/bin:${PATH}"
 export HF_HOME="/home/user/data/hf_cache_runtime"
 export TRANSFORMERS_CACHE="$HF_HOME"
 export HF_DATASETS_CACHE="$HF_HOME/datasets"

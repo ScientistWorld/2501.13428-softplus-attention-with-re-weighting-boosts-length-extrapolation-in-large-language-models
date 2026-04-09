@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest cluster retry built successfully and installed packages into `/root/.local/lib/python3.10/site-packages`, but the job still failed before training because `scripts/run.sh` started without that runtime `PYTHONPATH`, so the first `import torch` still failed. The shell entrypoints now export the root-local Python path explicitly instead of relying on container environment propagation.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest cluster retry proved the runtime wrappers now inject the expected `PYTHONPATH`, yet `torch` still was not importable, which means the package tree itself is not actually present at runtime under `/root/.local/...`. The environment has been moved again to a dedicated non-home path, `/opt/researchgym/python/site-packages`, which should survive both the `/home/user` bind mount and whatever runtime handling is dropping `/root/.local`.
 
 ## What Works
 
@@ -42,9 +42,9 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - A fresh one-step CPU audit run after the environment changes still completes end to end on `data/wikitext-103-smoke/*.pt` and writes a checkpoint plus JSON result under `/home/user/tmp/cpu_smoke_lssar/`.
 - Cluster progress improved materially:
   - `logs/container_build.log` now completes successfully with the local rootfs-based container path.
-  - The previous `/home/user/.local` import-shadowing issue is fixed.
-- The setup stage now installs and verifies `torch` from `/root/.local/lib/python3.10/site-packages`.
-- The next retry will test the explicit runtime `PYTHONPATH` export in the shell wrappers, and `scripts/run.sh` now prints `sys.executable` plus the leading `sys.path` entries before importing `torch` so any remaining path mismatch is directly visible in the job log.
+- The previous `/home/user/.local` import-shadowing issue is fixed.
+- The wrapper-side runtime path export is also fixed and was validated by the latest job log.
+- The next retry will rebuild the environment with packages targeted at `/opt/researchgym/python/site-packages`, and `scripts/run.sh` now prints both `sys.path` and whether that directory exists before importing `torch`.
 
 ## What Remains
 1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
@@ -68,8 +68,9 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - Root cause of that failure: `environment/setup.sh` installed packages under `/home/user/.local`, but `/home/user` is bind-mounted to the workspace on compute nodes, hiding overlay-installed packages in that location.
 - The full tokenized dataset files expected at `/home/user/data/wikitext-103/train_tokens.pt` and `/home/user/data/wikitext-103/valid_tokens.pt` are not present, so the current run path necessarily falls back to the prepared smoke subset.
 - The subsequent environment retry failed before job submission because `uv pip install --system` attempted to create `/usr/local/lib/python3.10/dist-packages/nvidia`, which is not writable in the setup overlay.
-- Job `d7efbcb0-5bc` still failed at the first inline Python preflight in `scripts/run.sh` with `ModuleNotFoundError: No module named 'torch'` even though `logs/setup.log` shows `torch` imported successfully during setup from `/root/.local/lib/python3.10/site-packages`.
-- Root cause of the latest failure: the runtime wrappers did not explicitly export `/root/.local/lib/python3.10/site-packages` in `PYTHONPATH`, so the job still depended on Apptainer environment propagation that did not materialize under `--cleanenv`.
+- Job `d7efbcb0-5bc` failed at the first inline Python preflight in `scripts/run.sh` with `ModuleNotFoundError: No module named 'torch'` even though `logs/setup.log` shows `torch` imported successfully during setup from `/root/.local/lib/python3.10/site-packages`.
+- Job `6fc9311e-a1a` showed that the wrapper-side `PYTHONPATH` fix worked: `sys.path` on the compute node included `/root/.local/lib/python3.10/site-packages`, but `torch` was still missing there at runtime.
+- Root cause of the newest failure is therefore not a missing environment variable anymore; it is the install target itself. `/root/.local/...` is not a reliable persisted runtime location for this build path, so the environment now targets `/opt/researchgym/python/site-packages` instead.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

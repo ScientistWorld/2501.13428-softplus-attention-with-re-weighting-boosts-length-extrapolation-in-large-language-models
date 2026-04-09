@@ -43,4 +43,9 @@
 - Hardened every shell entrypoint to export `/root/.local/lib/python3.10/site-packages` explicitly at runtime instead of depending on Apptainer `%environment` under `--cleanenv`.
 - Added extra job-side diagnostics in `scripts/run.sh` to print `sys.executable` and the leading `sys.path` entries before importing `torch`, so the next retry will show the exact runtime path state if another import failure remains.
 
+### [2026-04-09 09:15] - method_runs
+- Reviewed completed job `6fc9311e-a1a` and confirmed the wrapper-side runtime export is working: the compute log shows `/root/.local/lib/python3.10/site-packages` on `sys.path` before the first `import torch`.
+- The failure therefore moved from "wrong runtime path" to "wrong persisted install target": `torch` is still absent at runtime even when Python searches that directory.
+- Retargeted the environment installation path from `/root/.local/...` to `/opt/researchgym/python/site-packages`, updated all shell wrappers to use the same location, and extended the preflight block to print whether that directory exists before importing `torch`.
+
 ## Stop Justification

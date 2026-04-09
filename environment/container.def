@@ -32,12 +32,13 @@ Bootstrap: scratch
     rm -rf /var/lib/apt/lists/* || true
     mkdir -p /home/user
     chmod 755 /home/user
+    mkdir -p /opt/researchgym/python/site-packages /opt/researchgym/python/bin
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export PYTHONPATH=/root/.local/lib/python3.10/site-packages:${PYTHONPATH:-}
-    export PATH=/root/.local/bin:${PATH}
+    export PYTHONPATH=/opt/researchgym/python/site-packages:${PYTHONPATH:-}
+    export PATH=/opt/researchgym/python/bin:${PATH}
     export HF_HOME=/home/user/.cache/huggingface
     export TRANSFORMERS_CACHE=/home/user/.cache/huggingface
     export HF_HUB_OFFLINE=1
