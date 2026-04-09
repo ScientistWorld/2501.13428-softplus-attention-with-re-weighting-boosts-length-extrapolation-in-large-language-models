@@ -6,4 +6,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using Fedora minimal base image."
+notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using Python 3.10-slim from Docker Hub."
