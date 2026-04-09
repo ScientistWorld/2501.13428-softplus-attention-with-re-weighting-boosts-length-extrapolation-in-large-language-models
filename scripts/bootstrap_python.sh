@@ -63,8 +63,6 @@ fi
 
 echo "Bootstrapping Python packages from ${WHEELHOUSE}"
 
-rm -rf "${PYTHON_TARGET}"
-mkdir -p "${PYTHON_TARGET}"
 python3 - <<'PY'
 import os
 import shutil
@@ -73,6 +71,9 @@ from pathlib import Path
 
 wheelhouse = Path(os.environ["WHEELHOUSE"])
 target = Path(os.environ["PYTHON_TARGET"])
+
+shutil.rmtree(target, ignore_errors=True)
+target.mkdir(parents=True, exist_ok=True)
 
 wheel_names = [
     "typing_extensions-4.15.0-py3-none-any.whl",

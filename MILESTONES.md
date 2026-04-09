@@ -88,4 +88,9 @@
 - The failure is a narrow shell/runtime propagation bug: the inline Python extraction block could not see `WHEELHOUSE` because the shell variables were assigned but not exported.
 - Exported `PYTHON_TARGET`, `PYTHON_BIN_DIR`, `WHEELHOUSE`, and `MARKER` in `scripts/bootstrap_python.sh` so the next retry can continue past the extraction setup.
 
+### [2026-04-09 10:39] - method_runs
+- Reviewed completed job `1b5f39c3-8df` and confirmed the runtime bootstrap now reaches the package-tree reset step on the compute node.
+- The next failure is not a dependency or import issue: shell `rm -rf` returned `Directory not empty` while clearing the persisted `/home/user/environment/python/site-packages` tree between runs.
+- Moved that reset into the inline Python block with `shutil.rmtree(..., ignore_errors=True)` followed by `mkdir`, which is more robust on the workspace filesystem used by repeated jobs.
+
 ## Stop Justification

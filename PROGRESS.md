@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job showed that the runtime bootstrap now enters the pure-Python extraction path on the compute node, and the immediate failure is only that the shell variables were not exported into the inline Python process. The bootstrap script now exports those variables explicitly before the extraction block.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job showed that the runtime bootstrap now enters the pure-Python extraction path on the compute node, and the next failure is just repeated-run cleanup of the workspace-local site-packages tree. The bootstrap script now resets that target inside Python with `shutil.rmtree` instead of a brittle shell `rm -rf`.
 
 ## What Works
 
@@ -86,6 +86,7 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - `scripts/bootstrap_python.sh` now uses pure Python wheel extraction again, because that is the only bootstrap path that does not rely on unavailable installer tooling in the compute container.
 - Raw torch wheel extraction needs one torch-specific cleanup step: the extracted `torch/_C/` stub package must be removed so Python imports the compiled `torch/_C*.so` extension instead of the stub directory.
 - Job `8d675594-992` progressed one step further and failed inside that extraction block with `KeyError: 'WHEELHOUSE'`, which was a shell export bug rather than a missing resource or a PyTorch/runtime incompatibility.
+- Job `1b5f39c3-8df` progressed past that export bug and failed when `rm -rf /home/user/environment/python/site-packages` returned `Directory not empty`, so the current blocker is repeated-run cleanup of the persisted wheel extraction target.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
