@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run the 1-GPU GPT-2 full-data 3000-step comparison on the normal queue after the test-node attempt was killed with exit code -9 before producing any steps3000 artifacts. The run now writes RUN_TAG-specific train/eval logs and still clears stale checkpoint artifacts first."
+notes: "Run a longer 1-GPU GPT-2 full-data comparison after the honest 3000-step result stayed below core_claim: LSSAR is now stable through the full schedule and nearly matches softmax at 8k, so the next paper-faithful step is a 5000-step normal-queue run with slightly reduced eval frequency."

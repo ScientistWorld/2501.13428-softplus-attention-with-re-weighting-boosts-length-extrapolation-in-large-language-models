@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 12:47] - method_runs
+- Reviewed completed job `d2a35cdc-6d9`, which is the first normal-queue `3000`-step GPT-2 full-data scored comparison with tagged logs, checkpoints, and score files.
+- The result is still honestly below `core_claim`: LSSAR remains worse than the trained softmax baseline at `1k`, `2k`, and `4k`, while only nearly matching it at `8k`, and passkey retrieval remains `0.0` for both models.
+- Updated `scripts/run.sh` to make the next submission a `5000`-step GPT-2 full-corpus comparison with slightly reduced eval frequency so the remaining budget goes into training rather than extra evaluation overhead.
+
 ### [2026-04-09 12:31] - method_runs
 - Reviewed completed job `bdc3cdd1-616`, which exited with `-9` before producing any new `steps3000` checkpoints, scores, or run-tagged logs in the workspace.
 - Because no new artifacts were written, the latest trustworthy evidence remains the prior stable `1500`-step GPT-2 full-data comparison, which is still below `core_claim`.

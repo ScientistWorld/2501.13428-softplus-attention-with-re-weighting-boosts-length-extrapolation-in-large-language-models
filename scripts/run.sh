@@ -4,9 +4,9 @@
 # - tokenizer in /home/user/data/tokenizer
 # - tokenized WikiText-103 in /home/user/data/wikitext-103
 #
-# Defaults are tuned for a longer paper-closer comparison on a 1-hour test node.
+# Defaults are tuned for a longer paper-closer comparison on the normal queue.
 # Override with environment variables in later submissions, e.g.:
-#   MODEL_SIZE=gpt2 MAX_STEPS=3000 BATCH_SIZE=2 EVAL_BATCH_SIZE=1 bash scripts/run.sh
+#   MODEL_SIZE=gpt2 MAX_STEPS=5000 BATCH_SIZE=2 EVAL_BATCH_SIZE=1 bash scripts/run.sh
 
 set -euo pipefail
 
@@ -24,7 +24,7 @@ export HF_HUB_DISABLE_TELEMETRY=1
 
 source /home/user/scripts/bootstrap_python.sh
 
-MAX_STEPS="${MAX_STEPS:-3000}"
+MAX_STEPS="${MAX_STEPS:-5000}"
 DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
 DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
 FULL_RAW_DIR="/home/user/data/wikitext-103-raw-v1/wikitext-103-raw"
@@ -71,6 +71,13 @@ if [ -z "${EVAL_BATCH_SIZE:-}" ]; then
 fi
 PASSKEY_TRIALS="${PASSKEY_TRIALS:-100}"
 EVAL_BATCHES="${EVAL_BATCHES:-8}"
+if [ -z "${EVAL_EVERY:-}" ]; then
+  if [ "$MAX_STEPS" -ge 5000 ]; then
+    EVAL_EVERY=80
+  else
+    EVAL_EVERY=40
+  fi
+fi
 
 mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 
@@ -101,6 +108,7 @@ ls -lh /home/user/data/tokenizer
 echo "RUN_TAG=$RUN_TAG"
 echo "DATA_TAG=$DATA_TAG"
 echo "MAX_STEPS=$MAX_STEPS"
+echo "EVAL_EVERY=$EVAL_EVERY"
 echo "MODEL_SIZE=$MODEL_SIZE"
 echo "LSSAR_LOG=$LSSAR_LOG"
 echo "SOFTMAX_LOG=$SOFTMAX_LOG"
@@ -133,7 +141,7 @@ python3 -m method.train \
   --batch_size "$BATCH_SIZE" \
   --eval_batch_size "$EVAL_BATCH_SIZE" \
   --max_steps "$MAX_STEPS" \
-  --eval_every 40 \
+  --eval_every "$EVAL_EVERY" \
   --save_every 0 \
   --eval_batches "$EVAL_BATCHES" \
   --lr 1e-4 \
@@ -157,7 +165,7 @@ python3 -m method.train \
   --batch_size "$BATCH_SIZE" \
   --eval_batch_size "$EVAL_BATCH_SIZE" \
   --max_steps "$MAX_STEPS" \
-  --eval_every 40 \
+  --eval_every "$EVAL_EVERY" \
   --save_every 0 \
   --eval_batches "$EVAL_BATCHES" \
   --lr 1e-4 \
