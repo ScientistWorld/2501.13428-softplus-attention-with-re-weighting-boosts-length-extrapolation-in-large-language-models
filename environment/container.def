@@ -1,12 +1,7 @@
-Bootstrap: debootstrap
-OSVersion: bookworm
-MirrorURL: http://deb.debian.org/debian
+Bootstrap: docker-archive
+From: /home/user/data/ubuntu-22.04-rootfs.tar
 
 %post
-    apt-get update
-    apt-get install -y --no-install-recommends python3 python3-pip git curl
-    apt-get clean
-    rm -rf /var/lib/apt/lists/*
     mkdir -p /home/user
     chmod 755 /home/user
 
