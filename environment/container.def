@@ -1,7 +1,12 @@
-Bootstrap: localimage
-From: /home/user/data/ubuntu-22.04-rootfs.tar
+Bootstrap: docker
+From: ubuntu:22.04
 
 %post
+    apt-get update || (sleep 5 && apt-get update) || true
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-dev git curl wget 2>&1 || true
+    apt-get clean || true
+    rm -rf /var/lib/apt/lists/* || true
     mkdir -p /home/user
     chmod 755 /home/user
 
