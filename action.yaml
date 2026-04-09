@@ -6,4 +6,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using localimage bootstrap with decompressed Ubuntu rootfs tar."
+notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using standard docker bootstrap with Ubuntu 22.04."
