@@ -18,7 +18,9 @@ else
     echo "Prebuild: Downloaded $(du -sh "$ROOTFS" | cut -f1)"
 
     echo "Prebuild: Converting rootfs to Docker archive format..."
-    TMPDIR=$(mktemp -d)
+    # Use workspace dir for temp storage (not /tmp which may be small tmpfs)
+    TMPDIR="$ARCHIVE_DIR/.prebuild_tmp"
+    mkdir -p "$TMPDIR"
     chmod 755 "$TMPDIR"
 
     # Extract rootfs
@@ -87,6 +89,7 @@ with open('$TMPDIR/manifest.json', 'w') as f:
     tar -cf "$DOCKER_ARCHIVE" -C "$TMPDIR" manifest.json config.json layer.tar
 
     rm -rf "$TMPDIR"
+    rm -f "$ROOTFS"
     echo "Prebuild: Docker archive created: $(du -sh "$DOCKER_ARCHIVE" | cut -f1)"
 fi
 echo "Prebuild: done - ready for Apptainer build"
