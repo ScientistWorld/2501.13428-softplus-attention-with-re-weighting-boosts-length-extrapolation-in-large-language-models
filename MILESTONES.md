@@ -73,4 +73,9 @@
 - Replaced the extraction step in `scripts/bootstrap_python.sh` with an offline `pip install --target` from the local wheelhouse, while keeping the cu124 `nvidia-*` wheels in the dependency set and the CUDA library directories on `LD_LIBRARY_PATH`.
 - Skipped using the login-node import result as a blocker because that node runs Python 3.12, whereas the compute container and wheelhouse are pinned to Python 3.10.
 
+### [2026-04-09 10:23] - method_runs
+- Reviewed completed job `caeedeb2-cdc` and confirmed that the runtime bootstrap now reaches the installer invocation on the compute node.
+- The next concrete blocker is environment-local rather than method-local: `/usr/bin/python3` exists, but `pip` is absent inside the runtime container.
+- Updated `scripts/bootstrap_python.sh` to provision `pip` with `python3 -m ensurepip --upgrade` when needed, while keeping `uv` as a secondary fallback if `ensurepip` is unavailable.
+
 ## Stop Justification

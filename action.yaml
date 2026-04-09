@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after adding the missing cu124 nvidia dependency wheels and switching bootstrap_python.sh from raw wheel extraction to offline pip --target installation from the local wheelhouse."
+notes: "Retry the 1-GPU smoke run after teaching bootstrap_python.sh to provision pip with ensurepip when the runtime container lacks python -m pip, while keeping the offline wheelhouse install path unchanged."

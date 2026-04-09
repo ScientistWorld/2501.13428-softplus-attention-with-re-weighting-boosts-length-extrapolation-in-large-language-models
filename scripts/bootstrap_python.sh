@@ -69,7 +69,20 @@ export TMPDIR="${TMPDIR:-/home/user/tmp/pip}"
 export PIP_CACHE_DIR="${PIP_CACHE_DIR:-/home/user/tmp/pip-cache}"
 mkdir -p "${PIP_CACHE_DIR}"
 
-python3 -m pip install --no-index --find-links "${WHEELHOUSE}" --target "${PYTHON_TARGET}" --upgrade --no-deps \
+if python3 -m pip --version >/dev/null 2>&1; then
+    PIP_INSTALL=(python3 -m pip install)
+else
+    if python3 -m ensurepip --upgrade >/dev/null 2>&1; then
+        PIP_INSTALL=(python3 -m pip install)
+    elif command -v uv >/dev/null 2>&1; then
+        PIP_INSTALL=(uv pip install)
+    else
+        echo "Neither pip nor uv is available for offline bootstrap." >&2
+        exit 1
+    fi
+fi
+
+"${PIP_INSTALL[@]}" --no-index --find-links "${WHEELHOUSE}" --target "${PYTHON_TARGET}" --upgrade --no-deps \
     typing_extensions==4.15.0 \
     filelock==3.25.2 \
     fsspec==2026.3.0 \

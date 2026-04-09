@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job finally executed the offline wheel bootstrap and failed at a real runtime dependency boundary: the local torch wheel imported, but its CUDA shared-library dependencies were missing from the wheelhouse and therefore from `LD_LIBRARY_PATH`. The wheelhouse now includes the cu124 `nvidia-*` runtime wheels, and the bootstrap script has been upgraded to unpack them and export their library directories before any Python imports.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job showed that the runtime bootstrap now reaches its package installation step, but the compute container lacks `pip` at runtime even though Python itself is present. The bootstrap script now provisions `pip` with `ensurepip` when necessary and only falls back to `uv` if `ensurepip` is unavailable.
 
 ## What Works
 
@@ -81,6 +81,8 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - The local wheelhouse now includes those CUDA dependency wheels, and `scripts/bootstrap_python.sh` exports the extracted `nvidia/*/lib` directories into `LD_LIBRARY_PATH` so `torch` can resolve `libcudart`, `libcublas`, and the rest at runtime.
 - The bootstrap path now uses offline `pip install --target` instead of raw wheel extraction, because raw extraction of the torch wheel leaves an invalid `torch/_C` layout.
 - A local import check on the login node is not a faithful validation for this bootstrap path because the login node uses Python 3.12 while the compute container uses Python 3.10; the wheelhouse is intentionally cp310.
+- Job `caeedeb2-cdc` showed that the compute container does not expose `pip` by default at runtime, so the offline bootstrap failed before it could install the local wheels.
+- `scripts/bootstrap_python.sh` now bootstraps the installer itself: it tries `python3 -m pip`, then `python3 -m ensurepip --upgrade`, and only then falls back to `uv` if needed.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
