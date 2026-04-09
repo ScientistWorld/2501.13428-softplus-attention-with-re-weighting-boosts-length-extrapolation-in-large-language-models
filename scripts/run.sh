@@ -24,23 +24,40 @@ export HF_HUB_DISABLE_TELEMETRY=1
 
 source /home/user/scripts/bootstrap_python.sh
 
-MAX_STEPS="${MAX_STEPS:-800}"
+MAX_STEPS="${MAX_STEPS:-2000}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-2}"
-RUN_TAG="${RUN_TAG:-steps${MAX_STEPS}}"
 DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
 DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
-if [ ! -f "$DEFAULT_TRAIN_TOKENS" ]; then
+FULL_RAW_DIR="/home/user/data/wikitext-103-raw-v1/wikitext-103-raw"
+TOKENIZER_DIR="/home/user/data/tokenizer"
+USE_SMOKE_ONLY="${USE_SMOKE_ONLY:-0}"
+if [ "$USE_SMOKE_ONLY" != "1" ] && { [ ! -f "$DEFAULT_TRAIN_TOKENS" ] || [ ! -f "$DEFAULT_VAL_TOKENS" ]; }; then
+  if [ -f "$FULL_RAW_DIR/wiki.train.raw" ] && [ -f "$FULL_RAW_DIR/wiki.valid.raw" ] && [ -f "$TOKENIZER_DIR/tokenizer.json" ]; then
+    echo "=== Preparing Full WikiText-103 Tokens ==="
+    python3 /home/user/data/prepare_wikitext.py \
+      --input_dir "$FULL_RAW_DIR" \
+      --output_dir "/home/user/data/wikitext-103" \
+      --tokenizer_dir "$TOKENIZER_DIR"
+  fi
+fi
+if [ "$USE_SMOKE_ONLY" = "1" ] || [ ! -f "$DEFAULT_TRAIN_TOKENS" ]; then
   DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103-smoke/train_tokens.pt"
 fi
-if [ ! -f "$DEFAULT_VAL_TOKENS" ]; then
+if [ "$USE_SMOKE_ONLY" = "1" ] || [ ! -f "$DEFAULT_VAL_TOKENS" ]; then
   DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103-smoke/valid_tokens.pt"
 fi
 TRAIN_TOKENS="${TRAIN_TOKENS:-$DEFAULT_TRAIN_TOKENS}"
 VAL_TOKENS="${VAL_TOKENS:-$DEFAULT_VAL_TOKENS}"
+if [[ "$TRAIN_TOKENS" == *"wikitext-103-smoke"* ]]; then
+  DATA_TAG="smoke"
+else
+  DATA_TAG="fullwt103"
+fi
+RUN_TAG="${RUN_TAG:-${DATA_TAG}_steps${MAX_STEPS}}"
 SEQ_LEN="${SEQ_LEN:-1024}"
 MODEL_SIZE="${MODEL_SIZE:-gpt2-s}"
-PASSKEY_TRIALS="${PASSKEY_TRIALS:-50}"
+PASSKEY_TRIALS="${PASSKEY_TRIALS:-100}"
 EVAL_BATCHES="${EVAL_BATCHES:-8}"
 
 mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
@@ -65,6 +82,8 @@ PY
 echo "=== Data Check ==="
 ls -lh "$TRAIN_TOKENS" "$VAL_TOKENS"
 ls -lh /home/user/data/tokenizer
+echo "RUN_TAG=$RUN_TAG"
+echo "DATA_TAG=$DATA_TAG"
 
 echo "=== Offline Artifact Check ==="
 python3 - <<'PY'

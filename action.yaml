@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a longer 1-GPU comparison after fixing softmax checkpoint evaluation drift: the previous 120-step scored run was honest but below core_claim because LSSAR did not beat the trained softmax baseline and passkey retrieval remained zero in the smoke regime."
+notes: "Run a 1-GPU full-data comparison after the 800-step smoke run stayed below core_claim: auto-tokenize the already-downloaded full WikiText-103 raw corpus on-node if needed, then train and evaluate LSSAR vs softmax for 2000 steps with tagged outputs."

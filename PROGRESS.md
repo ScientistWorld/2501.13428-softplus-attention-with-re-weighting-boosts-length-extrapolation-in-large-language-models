@@ -1,8 +1,8 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed comparison job finally wrote real scored outputs to `scoring/`, but it still does not support `core_claim`: on the 120-step smoke regime, LSSAR produced valid length-extrapolation metrics yet did not beat the softmax baseline, and the LSSAR passkey score remained zero. The next step is therefore not packaging or wrap-up; it is a longer fair comparison run after fixing the remaining baseline-evaluation schema drift.
-To keep that next comparison auditable, `scripts/run.sh` now archives tag-specific score files alongside the canonical `scoring/scores.json`, so the 120-step smoke evidence is preserved when the 800-step run lands.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed 800-step comparison job wrote real scored outputs to `scoring/`, but it still does not support `core_claim`: on the smoke-token subset, LSSAR remained worse than the softmax baseline on every measured length-extrapolation loss and both models scored `0.0` on passkey retrieval. The next step is therefore to move off the smoke subset and run a longer controlled comparison on the fully tokenized WikiText-103 corpus.
+To keep that next comparison auditable, `scripts/run.sh` now archives tag-specific score files alongside the canonical `scoring/scores.json`, its default `RUN_TAG` records both the dataset regime and step count, and it will auto-tokenize the already-downloaded full WikiText-103 raw text on the compute node if the full token tensors are still missing.
 
 ## What Works
 

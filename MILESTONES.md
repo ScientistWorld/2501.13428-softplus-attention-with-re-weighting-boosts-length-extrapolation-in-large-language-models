@@ -114,4 +114,14 @@
 - Hardened `scripts/run.sh` so each submitted comparison now archives `scores_${RUN_TAG}.json`, `scores_lssar_${RUN_TAG}.json`, and `scores_softmax_${RUN_TAG}.json` instead of overwriting the previous smoke evidence.
 - Kept the next action as the longer 800-step controlled comparison, which is the minimum useful follow-up needed to test whether the real LSSAR advantage emerges outside the undertrained smoke regime.
 
+### [2026-04-09 11:20] - method_runs
+- Reviewed completed job `2a97f7f4-607`, which ran the longer 800-step comparison cleanly and produced tagged score files for both methods.
+- The result is still honestly below `core_claim`: on the smoke-token subset, LSSAR remained worse than softmax on every reported length-extrapolation loss, and both methods stayed at `0.0` passkey retrieval accuracy.
+- Updated `scripts/run.sh` so the next submission is explicitly a fuller regime: default `MAX_STEPS` is now `2000`, default passkey trials are `100`, and the run tag records whether the job used the smoke subset or the full WikiText-103 tokenization.
+
+### [2026-04-09 11:28] - method_runs
+- Confirmed that the raw full WikiText-103 text is already present locally (`wiki.train.raw`, `wiki.valid.raw`, `wiki.test.raw`), so the remaining gap is tokenization rather than data access.
+- Hardened `scripts/run.sh` again so the next compute job can auto-tokenize the full local corpus before training if `/home/user/data/wikitext-103/*.pt` is still missing, instead of silently falling back to the smoke subset.
+- Kept the milestone at `method_runs` because the latest honest result is still a negative reproduction attempt rather than support for the paper's claim.
+
 ## Stop Justification
