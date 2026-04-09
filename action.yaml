@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: method_runs
-notes: "Completed a fully scored matched 5000-step GPT-2 full-WikiText comparison using the paper's actual LSSAR method and a matched softmax baseline. The workspace remains at method_runs because the scored comparison is still below core_claim on the accessible budget and scale."
+action: pending
+gpus: 1
+test: false
+milestone: none
+notes: ""
