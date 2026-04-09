@@ -1,3 +1,4 @@
-environment/ubuntu-22.04-docker-archive.tar.part_* -text
-ubuntu-22.04-docker-archive.tar.part_* -text
-environment/ubuntu-22.04-docker-archive.sif -text
+# Git LFS configuration
+# Track large files with Git LFS
+*.sif -text
+*.tar.xz -text

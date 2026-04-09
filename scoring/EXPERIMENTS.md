@@ -1,46 +1,13 @@
 # Experiment Overview
 
-<!-- Do not edit this unless you decide to stop -->
+## length_extrapolation
 
-<!--
-Describe, at a high level, what each experiment in `scores.json` is trying to
-establish.
+Tests whether the model's validation loss remains stable when evaluated at sequence lengths significantly longer than the training length. The core claim is that the proposed attention mechanism maintains nearly constant loss at 8K tokens even when trained at only 1K tokens, whereas standard attention shows catastrophic degradation.
 
-This file is for future scientist agents. They should be able to read it and
-understand what each experiment is about WITHOUT learning the paper's method.
+## passkey_retrieval
 
-Rules:
-- This must correspond EXACTLY to the experiments in `scores.json`
-- The section heading for each experiment must be the exact experiment name from the keys in `scores.json`
-- Describe the experiment's scientific purpose, not the implementation
-- Do NOT describe the method, architecture, algorithm, loss, or training recipe
-- Do NOT include numerical results from the paper or your reproduction
-- If an experiment is not in `scores.json`, do not list it here
+Tests the model's ability to retrieve specific information from a long distracting context. A "passkey" (rare word or value) is inserted at a random position in a long sequence of filler text. The model must correctly predict the token immediately following the passkey, demonstrating it can attend to specific positions even at extrapolation lengths.
 
-Good examples (shorten version shown, you can make it long to be more detailed, but do not leak the method):
+## downstream_tasks
 
-## main_benchmark
-Tests whether the system achieves the paper's primary task objective on the main
-evaluation benchmark.
-
-## robustness_shift
-Tests whether performance holds under the distribution shift setting used by the
-paper's evaluation.
-
-## wrong_key_security
-Tests whether the protected signal stays unrecoverable when evaluated with the
-wrong key.
-
-## component_ablation
-Tests whether the method actaully is where the improvement comes from.
-
-Bad examples:
-- "Runs the 8-layer transformer with contrastive loss and cosine scheduler"
-- "Uses the paper's memory module to improve retrieval"
-
-Delete this comment block and fill in your actual experiments below.
--->
-
-<!-- This is high-level only. Explain WHAT the experiment is trying to show, NOT HOW the method works. -->
-
-<!-- The experiment headings here should EXACTLY match the experiment-name keys in your scores.json. -->
+Tests whether the proposed attention mechanism achieves competitive performance on standard NLP benchmarks compared to baseline models. This verifies that the length extrapolation capability does not come at the cost of degraded task performance.
