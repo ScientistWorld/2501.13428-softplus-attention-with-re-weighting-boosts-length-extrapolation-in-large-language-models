@@ -1,8 +1,9 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
-test: false
+test: true
 milestone: method_runs
-notes: ""
+notes: "Retry the 1-GPU smoke run after fixing the real blockers found in audit: container now bootstraps from the local Ubuntu rootfs tar instead of Docker Hub, and evaluation now uses the same validation-token fallback as training. This job should finally train LSSAR and Softmax and write scoring/scores.json."
+notes: "Retry the 1-GPU smoke run after fixing setup.sh install permissions again: Python packages now install into an explicit writable target under /home/user/.local/lib/python3.10/site-packages, since pip --user is unsupported in this environment."

@@ -14,6 +14,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
+def _row_l1_normalize(x: torch.Tensor, eps: float = 1e-12) -> torch.Tensor:
+    denom = x.sum(dim=-1, keepdim=True).clamp_min(eps)
+    return x / denom
+
+
 class LSSARAttention(nn.Module):
     """
     LSSAR attention mechanism.
@@ -165,7 +170,7 @@ class LSSARAttention(nn.Module):
             A = A * causal_mask  # Zero out positions above diagonal
 
         # l1-normalize rows
-        A = F.normalize(A, p=1, dim=-1)
+        A = _row_l1_normalize(A)
 
         return A
 
@@ -206,7 +211,7 @@ class LSSARAttention(nn.Module):
         A_sharpened = torch.pow(A_relu, self.p)
 
         # l1-normalize rows
-        A_sharpened = F.normalize(A_sharpened, p=1, dim=-1)
+        A_sharpened = _row_l1_normalize(A_sharpened)
 
         return A_sharpened
 
@@ -289,15 +294,15 @@ class LSSARAttentionFallback(nn.Module):
     def _lssa_stage(self, Q: torch.Tensor, K: torch.Tensor, L: int) -> torch.Tensor:
         B, H, _, D = Q.shape
 
-        # l2-normalize Q and K (cosine similarity)
-        Q_norm = F.normalize(Q, p=2, dim=-1)
-        K_norm = F.normalize(K, p=2, dim=-1)
-
         # Apply RoPE rotation (paper uses RoPE instead of absolute positional embeddings)
         if self._rope_cache is not None:
             cos, sin = self._rope_cache
-            Q_norm = self._apply_rope(Q_norm, cos, sin)
-            K_norm = self._apply_rope(K_norm, cos, sin)
+            Q = self._apply_rope(Q, cos, sin)
+            K = self._apply_rope(K, cos, sin)
+
+        # l2-normalize Q and K (cosine similarity)
+        Q_norm = F.normalize(Q, p=2, dim=-1)
+        K_norm = F.normalize(K, p=2, dim=-1)
 
         # Dynamic scale factor: log d * log N
         log_d = math.log(self.head_dim)
@@ -311,13 +316,13 @@ class LSSARAttentionFallback(nn.Module):
         # Softplus activation
         A = F.softplus(scores)
 
-        # Causal mask (zeros above diagonal)
+        # Causal mask: ones on and below diagonal, zeros above diagonal.
         if self.causal:
-            causal = torch.triu(torch.ones(L, L, device=Q.device, dtype=Q.dtype), diagonal=0)
+            causal = torch.tril(torch.ones(L, L, device=Q.device, dtype=Q.dtype), diagonal=0)
             A = A * causal
 
         # l1-normalize rows
-        A = F.normalize(A, p=1, dim=-1)
+        A = _row_l1_normalize(A)
 
         return A
 
@@ -341,6 +346,6 @@ class LSSARAttentionFallback(nn.Module):
         A_sharpened = torch.pow(A_relu, self.p)
 
         # l1-normalize
-        A_sharpened = F.normalize(A_sharpened, p=1, dim=-1)
+        A_sharpened = _row_l1_normalize(A_sharpened)
 
         return A_sharpened

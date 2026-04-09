@@ -165,8 +165,8 @@ class RoPEGPTLSSAR(nn.Module):
         loss = None
         if targets is not None:
             loss = F.cross_entropy(
-                logits.view(-1, self.vocab_size),
-                targets.view(-1),
+                logits.reshape(-1, self.vocab_size),
+                targets.reshape(-1),
                 reduction='mean'
             )
 
@@ -179,8 +179,8 @@ class RoPEGPTLSSAR(nn.Module):
         for _ in range(max_new_tokens):
             # Crop context if needed
             idx_cond = idx[:, -self.context_len:]
-            logits, _ = self(idx_cond)
-            logits = logits[:, -1, :] / temperature
+            output = self(idx_cond)
+            logits = output['logits'][:, -1, :] / temperature
 
             if top_k is not None:
                 v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
@@ -334,8 +334,8 @@ class RoPEGPTSoftmax(nn.Module):
         loss = None
         if targets is not None:
             loss = F.cross_entropy(
-                logits.view(-1, self.vocab_size),
-                targets.view(-1),
+                logits.reshape(-1, self.vocab_size),
+                targets.reshape(-1),
                 reduction='mean'
             )
 
