@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 13:35] - method_runs
+- Reviewed completed job `fa7366d3-058`, which finished the `eval_only` pass for the matched `5000`-step GPT-2 full-data regime and wrote `scoring/scores_fullwt103_steps5000.json`.
+- The scored comparison confirms that LSSAR is still worse than softmax at `1k`, `2k`, and `4k`, with only a slight advantage at `8k`, while passkey retrieval remains `0.0` for both models.
+- Stopping at `method_runs`: the implementation is real and reusable, but the current accessible scale does not support the paper's core claim, and pushing closer to the paper's original data/training budget would exceed the remaining practical budget for this workspace.
+
 ### [2026-04-09 13:29] - method_runs
 - Reviewed completed job `2c2f6abc-4cc`, which finished the staged `5000`-step GPT-2 full-data softmax branch and wrote both `softmax_best.pt` and `softmax_results.json`.
 - The strongest new baseline artifact reports `final_val_loss=5.9664`, with extrapolation losses `5.9835 / 5.8330 / 5.9290 / 6.1294` at `1k / 2k / 4k / 8k`.
@@ -188,3 +193,6 @@
 - `method/train.py` now saves model-only best checkpoints by default, only writes periodic step checkpoints when explicitly requested, and tolerates resume checkpoints that omit optimizer state. `scripts/run.sh`, `scripts/method.sh`, and `scripts/baseline.sh` now disable step checkpointing for evaluation-focused runs.
 
 ## Stop Justification
+- The workspace now contains a complete, scored, matched `5000`-step GPT-2 full-WikiText comparison using the paper's actual LSSAR computation and a matched softmax baseline.
+- That comparison remains below `core_claim`: softmax is better at `1k`, `2k`, and `4k`, LSSAR is only slightly better at `8k`, and passkey retrieval is tied at `0.0`.
+- Further progress would require moving materially closer to the paper's original scale (more data and/or substantially more training budget) rather than another small local fix. Within the present budget envelope, stopping is more honest than continuing to submit speculative runs that do not change the conclusion.

@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: method_runs
-notes: "Run the 1-GPU eval_only pass for the completed GPT-2 full-data 5000-step regime after job 2c2f6abc-4cc finished the matching softmax branch and wrote softmax_best.pt plus softmax_results.json. scripts/run.sh now defaults to RUN_MODE=eval_only for fullwt103_steps5000 so the next submission can write scoring/scores_fullwt103_steps5000.json from the saved best checkpoints."
+notes: "Completed a fully scored matched 5000-step GPT-2 full-WikiText comparison using the paper's actual LSSAR method and a matched softmax baseline. The workspace remains at method_runs because the scored comparison is still below core_claim on the accessible budget and scale."

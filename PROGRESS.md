@@ -1,9 +1,8 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The new strongest artifact is a completed `5000`-step GPT-2 124M full-WikiText-103 LSSAR run: the staged continuation finished cleanly, wrote `lssar_step5000.pt`, refreshed `lssar_best.pt`, and produced `lssar_results.json` with `final_val_loss=6.1558` and extrapolation losses `6.1690 / 5.9880 / 6.0286 / 6.0972` at `1k / 2k / 4k / 8k`.
-The matched `5000`-step GPT-2 124M full-WikiText-103 softmax baseline is now also complete: `softmax_best.pt` and `softmax_results.json` exist under `checkpoints/softmax_gpt2_fullwt103_steps5000/`, with `final_val_loss=5.9664` and extrapolation losses `5.9835 / 5.8330 / 5.9290 / 6.1294` at `1k / 2k / 4k / 8k`.
-This is still not `core_claim`. Even before the formal evaluation pass, the completed `5000`-step softmax run is better than the completed `5000`-step LSSAR run at `1k`, `2k`, and `4k`, while LSSAR is only slightly better at `8k`. The next step is therefore the narrow final scoring pass for this regime: run `eval_only` so the matched `5000`-step comparison lands in `scoring/scores_fullwt103_steps5000.json`.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The strongest completed result is now a fully scored `5000`-step GPT-2 124M full-WikiText-103 comparison in `scoring/scores_fullwt103_steps5000.json`.
+That comparison still does not support `core_claim`. On the saved best checkpoints, LSSAR is worse than softmax at `1k`, `2k`, and `4k` validation loss, and only slightly better at `8k` (`6.0891` vs `6.1208`). Passkey retrieval remains `0.0` for both methods at every tested length. This workspace therefore ends as an honest `method_runs` reproduction with stable, reusable infrastructure but without experimental support for the paper's central claim under the accessible budget and scale.
 
 ## What Works
 
@@ -59,11 +58,18 @@ This is still not `core_claim`. Even before the formal evaluation pass, the comp
   - `scoring/scores_fullwt103_steps3000.json`
   - `scoring/scores_lssar_fullwt103_steps3000.json`
   - `scoring/scores_softmax_fullwt103_steps3000.json`
+- The matched `5000`-step GPT-2 comparison is now fully scored under:
+  - `scoring/scores_fullwt103_steps5000.json`
+  - `scoring/scores_lssar_fullwt103_steps5000.json`
+  - `scoring/scores_softmax_fullwt103_steps5000.json`
+- The final scored `5000`-step comparison is:
+  - LSSAR: `6.1523 / 6.0006 / 6.0290 / 6.0891` at `1k / 2k / 4k / 8k`
+  - Softmax: `5.9659 / 5.8461 / 5.9282 / 6.1208` at `1k / 2k / 4k / 8k`
+  - Passkey retrieval: `0.0` for both models at `1k / 1.5k / 4k / 8k`
 
 ## What Remains
-1. Run the `eval_only` stage for `fullwt103_steps5000` so `scoring/scores_fullwt103_steps5000.json` exists as the first fully matched `5000`-step comparison.
-2. Verify whether evaluation on the saved best checkpoints matches the training-time comparison signal: softmax better at `1k / 2k / 4k`, LSSAR slightly better at `8k`.
-3. If that scored `5000`-step comparison is still below `core_claim`, stop rather than distort the method: the workspace will then honestly contain a stable negative reproduction attempt with reusable infrastructure and scored comparisons.
+1. Re-run at a much larger training scale or with the paper's original-scale data budget if substantially more GPU time becomes available.
+2. Investigate whether the remaining gap is caused by the current unavoidable scale substitute, rather than by a coding error, using a larger-model or longer-training continuation outside the present budget envelope.
 
 ## Issues Encountered
 - `scripts/run.sh` was broken: it passed `--tokens_path` to `method.train`, while `train.py` required `--train_tokens` and `--val_tokens`.
@@ -124,6 +130,7 @@ This is still not `core_claim`. Even before the formal evaluation pass, the comp
 - Job `3386b1d5-b8b` confirms that the staged `lssar_only` path now runs correctly on the cluster and resumes from `lssar_step1600.pt`, but it was killed with `-9` again before reaching the next resumable checkpoint. The workspace log now reaches `step=2080`, including a new validation point at `step=1920 val_loss=6.5090`, so the next fix is operational rather than algorithmic: shorten the optimizer-bearing checkpoint interval from `800` to `320` steps.
 - Job `9815802a-b39` completed the staged `5000`-step GPT-2 full-data LSSAR branch successfully. That removes the repeated-kill blocker for the method stage itself; the remaining gap is now a missing matched `5000`-step softmax run and the final evaluation pass for that tag.
 - Job `2c2f6abc-4cc` completed the staged `5000`-step GPT-2 full-data softmax branch successfully. The remaining gap is now only the standalone evaluation pass that writes the matched comparison into `scoring/scores*.json`.
+- Job `fa7366d3-058` completed the `eval_only` pass and wrote the first fully matched `5000`-step scored comparison. The result confirms that this reproduction remains below `core_claim` on the accessible GPT-2/WikiText budget.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
