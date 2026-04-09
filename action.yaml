@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after moving Python package installs from /root/.local into /opt/researchgym/python/site-packages, which should persist at runtime, and keeping the preflight sys.path diagnostics enabled."
+notes: "Retry the 1-GPU smoke run after moving Python package installs into /home/user/environment/python/site-packages inside the mounted workspace, avoiding both the hidden /home/user overlay path and the unwritable /opt path."

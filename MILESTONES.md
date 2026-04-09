@@ -48,4 +48,9 @@
 - The failure therefore moved from "wrong runtime path" to "wrong persisted install target": `torch` is still absent at runtime even when Python searches that directory.
 - Retargeted the environment installation path from `/root/.local/...` to `/opt/researchgym/python/site-packages`, updated all shell wrappers to use the same location, and extended the preflight block to print whether that directory exists before importing `torch`.
 
+### [2026-04-09 09:23] - method_runs
+- The next environment rebuild did not reach job submission because `setup.sh` could not create `/opt/researchgym/python/site-packages/nvidia`; that path is not writable in the setup overlay.
+- Moved the Python package target again, this time into the mounted workspace at `/home/user/environment/python/site-packages`, which avoids both the hidden overlay-only `/home/user/.local` path and the unwritable `/opt` path.
+- Updated the container environment exports and every shell wrapper to use the workspace-local package directory for the next smoke retry.
+
 ## Stop Justification

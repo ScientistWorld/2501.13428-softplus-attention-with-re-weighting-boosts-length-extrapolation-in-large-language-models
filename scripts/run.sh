@@ -12,8 +12,8 @@ set -euo pipefail
 
 cd /home/user
 
-export PYTHONPATH="/opt/researchgym/python/site-packages:${PYTHONPATH:-}"
-export PATH="/opt/researchgym/python/bin:${PATH}"
+export PYTHONPATH="/home/user/environment/python/site-packages:${PYTHONPATH:-}"
+export PATH="/home/user/environment/python/bin:${PATH}"
 export HF_HOME="/home/user/data/hf_cache_runtime"
 export TRANSFORMERS_CACHE="$HF_HOME"
 export HF_DATASETS_CACHE="$HF_HOME/datasets"
@@ -49,7 +49,7 @@ import sys
 print("Python:", sys.executable)
 print("sys.path[0:5]:", sys.path[:5])
 print("PYTHONPATH:", os.environ.get("PYTHONPATH"))
-print("site-packages exists:", os.path.isdir("/opt/researchgym/python/site-packages"))
+print("site-packages exists:", os.path.isdir("/home/user/environment/python/site-packages"))
 import torch
 print("CUDA:", torch.cuda.is_available())
 print("Devices:", torch.cuda.device_count())
