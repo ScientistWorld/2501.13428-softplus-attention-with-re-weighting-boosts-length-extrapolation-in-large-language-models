@@ -8,11 +8,18 @@ export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
 export TRANSFORMERS_CACHE="$HF_HOME"
 export PYTHONUSERBASE="${PYTHONUSERBASE:-/home/user/.local}"
 export PATH="${PYTHONUSERBASE}/bin:$PATH"
+export PY_SITE_PACKAGES="${PY_SITE_PACKAGES:-${PYTHONUSERBASE}/lib/python3.10/site-packages}"
+export PYTHONPATH="${PY_SITE_PACKAGES}:${PYTHONPATH:-}"
 export CUDA_HOME="${CUDA_HOME:-}"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
 
+ensure_target_dir() {
+    mkdir -p "${PY_SITE_PACKAGES}"
+}
+
 echo "=== Environment Setup ==="
 echo "Python version: $(python3 --version)"
+ensure_target_dir
 
 echo "=== Setting up CUDA environment ==="
 if [ -d /usr/local/cuda ]; then
@@ -31,7 +38,7 @@ fi
 nvidia-smi 2>&1 | head -5 || echo "nvidia-smi not available"
 
 install_cmd() {
-    python3 -m pip install --user "$@"
+    python3 -m pip install --target "${PY_SITE_PACKAGES}" "$@"
 }
 
 echo ""
