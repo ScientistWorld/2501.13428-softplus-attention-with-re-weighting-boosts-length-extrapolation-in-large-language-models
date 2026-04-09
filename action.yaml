@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after moving setup installs from unwritable /usr/local into /root/.local site-packages, exporting that path in the container runtime, and keeping the offline cache/preflight checks enabled."
+notes: "Retry the 1-GPU smoke run after exporting /root/.local site-packages from every runtime wrapper and printing sys.path in the preflight block so the torch import path is visible directly in the job log."

@@ -38,4 +38,9 @@
 - Redirected Python package installation in `environment/setup.sh` to `/root/.local/lib/python3.10/site-packages` and exported that path from `environment/container.def`, avoiding both the hidden `/home/user` bind mount and the unwritable system site-packages path.
 - Kept the submission target at the same 1-GPU smoke job so the next environment retry isolates the packaging fix before any milestone claim changes.
 
+### [2026-04-09 09:02] - method_runs
+- Reviewed completed job `d7efbcb0-5bc` and confirmed the environment setup now succeeds, but the runtime still exits in the first preflight block with `ModuleNotFoundError: No module named 'torch'`.
+- Hardened every shell entrypoint to export `/root/.local/lib/python3.10/site-packages` explicitly at runtime instead of depending on Apptainer `%environment` under `--cleanenv`.
+- Added extra job-side diagnostics in `scripts/run.sh` to print `sys.executable` and the leading `sys.path` entries before importing `torch`, so the next retry will show the exact runtime path state if another import failure remains.
+
 ## Stop Justification

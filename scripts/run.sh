@@ -12,6 +12,8 @@ set -euo pipefail
 
 cd /home/user
 
+export PYTHONPATH="/root/.local/lib/python3.10/site-packages:${PYTHONPATH:-}"
+export PATH="/root/.local/bin:${PATH}"
 export HF_HOME="/home/user/data/hf_cache_runtime"
 export TRANSFORMERS_CACHE="$HF_HOME"
 export HF_DATASETS_CACHE="$HF_HOME/datasets"
@@ -43,6 +45,10 @@ mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME" "$
 echo "=== Environment ==="
 python3 - <<'PY'
 import os
+import sys
+print("Python:", sys.executable)
+print("sys.path[0:5]:", sys.path[:5])
+print("PYTHONPATH:", os.environ.get("PYTHONPATH"))
 import torch
 print("CUDA:", torch.cuda.is_available())
 print("Devices:", torch.cuda.device_count())
@@ -50,7 +56,6 @@ if torch.cuda.is_available():
     print("Device:", torch.cuda.get_device_name(0))
 print("HF_HOME:", os.environ.get("HF_HOME"))
 print("TRANSFORMERS_CACHE:", os.environ.get("TRANSFORMERS_CACHE"))
-print("PYTHONPATH:", os.environ.get("PYTHONPATH"))
 PY
 
 echo "=== Data Check ==="
