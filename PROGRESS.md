@@ -2,7 +2,7 @@
 
 ## Current Status
 The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed GPT-2 124M full-data comparison is a real scored run, and the recent stability patch materially improved the active method path: LSSAR now trains cleanly through all 1500 steps without `nan`s. However, the workspace still does not support `core_claim`: the best LSSAR checkpoint remains worse than the softmax baseline at every measured extrapolation length, and passkey retrieval remains `0.0` for both methods.
-The next step is a longer run in the same GPT-2 full-corpus regime, not another architectural change. The current code now spends the next submission on a 3000-step comparison and removes stale `*_step*.pt` and `*_final.pt` artifacts before training so the resulting checkpoints and scores come only from the current run.
+The attempted 3000-step follow-up did not produce any new tagged checkpoints, scores, or run-specific logs before the job was killed with exit code `-9`, so it did not add scientific evidence beyond the stable 1500-step result. The next step is still a longer run in the same GPT-2 full-corpus regime, but now submitted as a normal job instead of a 1-hour test job and with run-tagged train/eval logs so the next failure or result is unambiguous.
 
 ## What Works
 
@@ -47,9 +47,10 @@ The next step is a longer run in the same GPT-2 full-corpus regime, not another 
   - `scoring/scores_fullwt103_steps1500.json`
   - `scoring/scores_lssar_fullwt103_steps1500.json`
   - `scoring/scores_softmax_fullwt103_steps1500.json`
+- The subsequent `3000`-step attempt did not generate any `steps3000` checkpoint, score, or log artifact in the workspace before the scheduler killed the job with exit code `-9`, so the latest trustworthy quantitative evidence is still the stable `1500`-step comparison above.
 
 ## What Remains
-1. Run a longer GPT-2 full-corpus comparison now that LSSAR is numerically stable through the full 1500-step schedule.
+1. Run a longer GPT-2 full-corpus comparison now that LSSAR is numerically stable through the full 1500-step schedule, but do it on a normal queue instead of a test node.
 2. Check whether the extra training closes or reverses the current gap to softmax on the length-extrapolation losses.
 3. Reassess passkey retrieval after that longer run; if it stays at zero for both models, the metric likely needs more training scale before it can support or refute the paper's claim here.
 4. If the 3000-step run is still below `core_claim`, use the remaining budget on one more paper-faithful scale-up rather than changing the algorithm.
@@ -108,6 +109,7 @@ The next step is a longer run in the same GPT-2 full-corpus regime, not another 
 - `method/lssar_attention.py` now computes the sharpening stage in a stable equivalent form: `ReLU(A * N - O)^p` is evaluated in float32 log-space before the required rowwise `l1` normalization, which preserves the algorithm while avoiding overflow in the intermediate `pow`.
 - The latest completed GPT-2 run confirms that the numerical-stability issue is fixed, but it also shows a remaining scientific gap rather than an engineering failure: LSSAR still underperforms the softmax baseline at all measured extrapolation lengths even after stable 1500-step training.
 - Earlier failed GPT-2 runs left oversized `*_step*.pt` artifacts in the checkpoint directories; `scripts/run.sh` now deletes those stale step/final snapshots before each training stage so the next result is easier to audit and compare.
+- Job `bdc3cdd1-616` exited with `-9` and left no `steps3000` artifacts in `checkpoints/`, `logs/`, or `scoring/`, which means the previous generic `logs/*.log` files remained stale from the earlier 1500-step run. `scripts/run.sh` now writes run-tagged log files (`lssar_train_${RUN_TAG}.log`, `softmax_train_${RUN_TAG}.log`, `eval_${RUN_TAG}.log`) and then copies them to the generic names for convenience.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
@@ -118,4 +120,4 @@ The next step is a longer run in the same GPT-2 full-corpus regime, not another 
 - Downstream task and symbolic-regression experiments are not yet part of the active target for this turn.
 - Training scale is still substantially below the paper: the completed scored run used only 120 update steps on a smoke subset. The next submitted job raises the default comparison to 800 steps to test whether the claimed extrapolation gap emerges once the models are less undertrained.
 - The current GPT-2-scale retry still uses `1500` steps on one test-node GPU rather than the paper's larger-scale budget, but now removes resumability-oriented checkpoint overhead so the comparison can finish within the environment constraints.
-- The current GPT-2-scale retry still uses a single test-node GPU rather than the paper's larger-scale budget. The next submission increases the stable full-data comparison from `1500` to `3000` steps before considering any further deviation from the paper's original scale.
+- The current GPT-2-scale retry still uses a single GPU rather than the paper's larger-scale budget. The next submission keeps the same stable full-data comparison target of `3000` steps but moves off the 1-hour test queue so the run can finish and produce real `steps3000` artifacts.

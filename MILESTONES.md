@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 12:31] - method_runs
+- Reviewed completed job `bdc3cdd1-616`, which exited with `-9` before producing any new `steps3000` checkpoints, scores, or run-tagged logs in the workspace.
+- Because no new artifacts were written, the latest trustworthy evidence remains the prior stable `1500`-step GPT-2 full-data comparison, which is still below `core_claim`.
+- Updated `scripts/run.sh` to emit run-tagged train/eval logs keyed by `RUN_TAG`, then queue the same `3000`-step GPT-2 full-corpus comparison on a normal job instead of the 1-hour test queue.
+
 ### [2026-04-09 12:18] - method_runs
 - Reviewed completed job `5222d0a4-6ba`, which is the first stable GPT-2-scale full-data scored comparison after the numerical-stability patch.
 - The method-side stability issue is fixed: LSSAR now trains through all `1500` steps without `nan`s and produces a clean best checkpoint plus tagged score files.

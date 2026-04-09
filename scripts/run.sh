@@ -74,6 +74,10 @@ EVAL_BATCHES="${EVAL_BATCHES:-8}"
 
 mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 
+LSSAR_LOG="/home/user/logs/lssar_train_${RUN_TAG}.log"
+SOFTMAX_LOG="/home/user/logs/softmax_train_${RUN_TAG}.log"
+EVAL_LOG="/home/user/logs/eval_${RUN_TAG}.log"
+
 echo "=== Environment ==="
 python3 - <<'PY'
 import os
@@ -96,6 +100,11 @@ ls -lh "$TRAIN_TOKENS" "$VAL_TOKENS"
 ls -lh /home/user/data/tokenizer
 echo "RUN_TAG=$RUN_TAG"
 echo "DATA_TAG=$DATA_TAG"
+echo "MAX_STEPS=$MAX_STEPS"
+echo "MODEL_SIZE=$MODEL_SIZE"
+echo "LSSAR_LOG=$LSSAR_LOG"
+echo "SOFTMAX_LOG=$SOFTMAX_LOG"
+echo "EVAL_LOG=$EVAL_LOG"
 
 echo "=== Offline Artifact Check ==="
 python3 - <<'PY'
@@ -134,7 +143,8 @@ python3 -m method.train \
   --val_tokens "$VAL_TOKENS" \
   --checkpoint_dir "$LSSAR_CKPT_DIR" \
   --output_dir "$LSSAR_CKPT_DIR" \
-  2>&1 | tee /home/user/logs/lssar_train.log
+  2>&1 | tee "$LSSAR_LOG"
+cp "$LSSAR_LOG" /home/user/logs/lssar_train.log
 
 echo "=== Train Softmax Baseline ==="
 SOFTMAX_CKPT_DIR="/home/user/checkpoints/softmax_${MODEL_SIZE}_${RUN_TAG}"
@@ -157,7 +167,8 @@ python3 -m method.train \
   --val_tokens "$VAL_TOKENS" \
   --checkpoint_dir "$SOFTMAX_CKPT_DIR" \
   --output_dir "$SOFTMAX_CKPT_DIR" \
-  2>&1 | tee /home/user/logs/softmax_train.log
+  2>&1 | tee "$SOFTMAX_LOG"
+cp "$SOFTMAX_LOG" /home/user/logs/softmax_train.log
 
 LSSAR_BEST="$(ls -t "$LSSAR_CKPT_DIR"/*_best.pt "$LSSAR_CKPT_DIR"/*.pt 2>/dev/null | head -1)"
 SOFTMAX_BEST="$(ls -t "$SOFTMAX_CKPT_DIR"/*_best.pt "$SOFTMAX_CKPT_DIR"/*.pt 2>/dev/null | head -1)"
@@ -177,7 +188,8 @@ python3 /home/user/scripts/run_eval.py \
   --output /home/user/scoring/scores.json \
   --lssar_scores /home/user/scoring/scores_lssar.json \
   --softmax_scores /home/user/scoring/scores_softmax.json \
-  2>&1 | tee /home/user/logs/eval.log
+  2>&1 | tee "$EVAL_LOG"
+cp "$EVAL_LOG" /home/user/logs/eval.log
 
 cp /home/user/scoring/scores.json "/home/user/scoring/scores_${RUN_TAG}.json"
 cp /home/user/scoring/scores_lssar.json "/home/user/scoring/scores_lssar_${RUN_TAG}.json"

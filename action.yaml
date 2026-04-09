@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: method_runs
-notes: "Run a longer 1-GPU GPT-2 full-data comparison after the stability fix: the latest 1500-step run stayed finite end to end but LSSAR still lost to softmax at every extrapolation length, so the next job increases the same paper-faithful regime to 3000 steps and clears stale checkpoint artifacts first."
+notes: "Run the 1-GPU GPT-2 full-data 3000-step comparison on the normal queue after the test-node attempt was killed with exit code -9 before producing any steps3000 artifacts. The run now writes RUN_TAG-specific train/eval logs and still clears stale checkpoint artifacts first."
