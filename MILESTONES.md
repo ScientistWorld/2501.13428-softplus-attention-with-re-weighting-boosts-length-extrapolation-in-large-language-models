@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 13:29] - method_runs
+- Reviewed completed job `2c2f6abc-4cc`, which finished the staged `5000`-step GPT-2 full-data softmax branch and wrote both `softmax_best.pt` and `softmax_results.json`.
+- The strongest new baseline artifact reports `final_val_loss=5.9664`, with extrapolation losses `5.9835 / 5.8330 / 5.9290 / 6.1294` at `1k / 2k / 4k / 8k`.
+- This still does not justify `core_claim`: the raw matched `5000`-step comparison still favors softmax at `1k`, `2k`, and `4k`, so the next submission is narrowed to `eval_only` to write the formal scored comparison for this regime.
+
 ### [2026-04-09 13:08] - method_runs
 - Reviewed completed job `9815802a-b39`, which finally finished the staged `5000`-step GPT-2 full-data LSSAR branch and wrote both `lssar_step5000.pt` and `lssar_results.json`.
 - The strongest new method artifact now reports `final_val_loss=6.1558`, with extrapolation losses `6.1690 / 5.9880 / 6.0286 / 6.0972` at `1k / 2k / 4k / 8k`.
