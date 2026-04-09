@@ -2,6 +2,7 @@
 
 ## Current Status
 The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed comparison job finally wrote real scored outputs to `scoring/`, but it still does not support `core_claim`: on the 120-step smoke regime, LSSAR produced valid length-extrapolation metrics yet did not beat the softmax baseline, and the LSSAR passkey score remained zero. The next step is therefore not packaging or wrap-up; it is a longer fair comparison run after fixing the remaining baseline-evaluation schema drift.
+To keep that next comparison auditable, `scripts/run.sh` now archives tag-specific score files alongside the canonical `scoring/scores.json`, so the 120-step smoke evidence is preserved when the 800-step run lands.
 
 ## What Works
 

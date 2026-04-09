@@ -146,5 +146,9 @@ python3 /home/user/scripts/run_eval.py \
   --softmax_scores /home/user/scoring/scores_softmax.json \
   2>&1 | tee /home/user/logs/eval.log
 
+cp /home/user/scoring/scores.json "/home/user/scoring/scores_${RUN_TAG}.json"
+cp /home/user/scoring/scores_lssar.json "/home/user/scoring/scores_lssar_${RUN_TAG}.json"
+cp /home/user/scoring/scores_softmax.json "/home/user/scoring/scores_softmax_${RUN_TAG}.json"
+
 echo "=== Done ==="
 cat /home/user/scoring/scores.json

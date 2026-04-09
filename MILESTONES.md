@@ -109,4 +109,9 @@
 - Fixed the remaining evaluator drift by adding the softmax attention RoPE buffer to `eval/evaluate_model.py`, so the next run can score the softmax checkpoint cleanly.
 - Upgraded the next comparison run from a 120-step smoke test to an 800-step controlled comparison to test whether the paper's claimed extrapolation benefit appears once both models are less undertrained.
 
+### [2026-04-09 11:08] - method_runs
+- Re-checked the completed scored artifacts and confirmed the current evidence is still honest but below `core_claim`: `scoring/scores.json` contains only the weak 120-step LSSAR result, while the trained softmax baseline logged lower validation loss at every tested length.
+- Hardened `scripts/run.sh` so each submitted comparison now archives `scores_${RUN_TAG}.json`, `scores_lssar_${RUN_TAG}.json`, and `scores_softmax_${RUN_TAG}.json` instead of overwriting the previous smoke evidence.
+- Kept the next action as the longer 800-step controlled comparison, which is the minimum useful follow-up needed to test whether the real LSSAR advantage emerges outside the undertrained smoke regime.
+
 ## Stop Justification
