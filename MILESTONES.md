@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 12:43] - method_runs
+- Reviewed completed job `3386b1d5-b8b`, which confirms the staged `lssar_only` path now runs correctly on the cluster and resumes from `lssar_step1600.pt`.
+- The run was killed with exit code `-9` again, but it materially advanced the longest real LSSAR training trace in the workspace to at least `step=2080`, with a new validation point at `step=1920 val_loss=6.5090`.
+- Updated `scripts/run.sh` so the next continuation saves optimizer-bearing step checkpoints every `320` steps instead of every `800`, reducing the chance that repeated scheduler kills discard several hundred steps of progress.
+
 ### [2026-04-09 12:33] - method_runs
 - Reviewed completed job `7e171040-0d9`, which exited with code `2` before producing any new `steps5000` artifacts or rolling the workspace logs forward.
 - Reproduced the wrapper failure locally: under `set -euo pipefail`, the staged `lssar_only` script still evaluated `ls ... | head -1` for the empty softmax checkpoint directory, and that empty match is enough to terminate the whole job.

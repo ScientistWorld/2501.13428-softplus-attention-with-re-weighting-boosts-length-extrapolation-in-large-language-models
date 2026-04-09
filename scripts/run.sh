@@ -84,7 +84,7 @@ if [ -z "${EVAL_EVERY:-}" ]; then
   fi
 fi
 if [ "$RUN_MODE" = "lssar_only" ] && [ "$SAVE_EVERY" = "0" ]; then
-  SAVE_EVERY=800
+  SAVE_EVERY=320
   SAVE_OPTIMIZER_STATE=1
 fi
 

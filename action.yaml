@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry the resumable 1-GPU GPT-2 full-data 5000-step LSSAR stage from the latest optimizer-bearing step checkpoint at step1600 after fixing the staged-run shell bug in scripts/run.sh: empty softmax checkpoint discovery no longer aborts the lssar_only job under set -euo pipefail."
+notes: "Resume the 1-GPU GPT-2 full-data 5000-step LSSAR stage from step1600 again after the latest -9 kill advanced the run to step2080 but lost that extra progress before the next resumable save. scripts/run.sh now writes optimizer-bearing step checkpoints every 320 steps instead of 800 so the next continuation should preserve progress past step1920."
