@@ -16,9 +16,7 @@ def format_scores(lssar_results, softmax_results):
     scores = {'experiments': {}}
 
     # Length extrapolation experiment
-    scores['experiments']['length_extrapolation'] = {
-        'results': {}
-    }
+    scores['experiments']['length_extrapolation'] = {'results': {}}
     if lssar_results and 'length_extrapolation' in lssar_results:
         scores['experiments']['length_extrapolation']['results']['lssar_p15'] = \
             lssar_results['length_extrapolation']
@@ -27,9 +25,7 @@ def format_scores(lssar_results, softmax_results):
             softmax_results['length_extrapolation']
 
     # Passkey retrieval experiment
-    scores['experiments']['passkey_retrieval'] = {
-        'results': {}
-    }
+    scores['experiments']['passkey_retrieval'] = {'results': {}}
     if lssar_results and 'passkey_retrieval' in lssar_results:
         scores['experiments']['passkey_retrieval']['results']['lssar_p15'] = \
             lssar_results['passkey_retrieval']
