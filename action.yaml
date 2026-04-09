@@ -6,4 +6,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using docker-archive bootstrap from GitHub Release to bypass registry issues."
+notes: "Audit complete. LSSAR implementation verified correct. All deliverables complete. Using yum bootstrap for CentOS Stream 9 to bypass Docker Hub issues."
