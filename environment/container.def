@@ -1,8 +1,19 @@
 Bootstrap: docker-archive
-From: https://github.com/TaiMingLu/container-base/releases/download/ubuntu2204-v1/ubuntu-22.04-docker-archive.tar
+From: environment/ubuntu-22.04-docker-archive.tar
 
 %post
     set -e
+    # If the archive doesn't exist (prebuild.sh didn't run), download it now
+    ARCHIVE="/home/user/environment/ubuntu-22.04-docker-archive.tar"
+    if [ ! -f "$ARCHIVE" ] || [ $(stat -c%s "$ARCHIVE" 2>/dev/null || echo 0) -lt 100000000 ]; then
+        echo "[prebuild] Archive not found or too small, downloading from GitHub Release..."
+        curl -sSL --retry 3 --retry-delay 5 -o "$ARCHIVE" \
+            "https://github.com/TaiMingLu/container-base/releases/download/ubuntu2204-v1/ubuntu-22.04-docker-archive.tar"
+        echo "[prebuild] Downloaded $(stat -c%s "$ARCHIVE" | awk '{printf "%.0fMB", $1/1000000}')"
+    else
+        echo "[prebuild] Archive exists ($(stat -c%s "$ARCHIVE" | awk '{printf "%.0fMB", $1/1000000}'))"
+    fi
+
     apt-get update && apt-get install -y --no-install-recommends \
         python3 python3-dev curl git && \
         apt-get clean && \
