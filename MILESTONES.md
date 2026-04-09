@@ -124,4 +124,9 @@
 - Hardened `scripts/run.sh` again so the next compute job can auto-tokenize the full local corpus before training if `/home/user/data/wikitext-103/*.pt` is still missing, instead of silently falling back to the smoke subset.
 - Kept the milestone at `method_runs` because the latest honest result is still a negative reproduction attempt rather than support for the paper's claim.
 
+### [2026-04-09 11:39] - method_runs
+- Reviewed completed job `10f03494-2b5`, which successfully auto-tokenized the full WikiText-103 corpus and ran the 2000-step comparison on full data.
+- The result is still below `core_claim`: LSSAR improved over its smoke-subset numbers but remained worse than softmax at every measured evaluation length, and passkey retrieval stayed at `0.0` for both models.
+- Updated `scripts/run.sh` so the next submission moves toward the paper's actual scale: default model size is now `gpt2` with conservative `BATCH_SIZE=2` and `EVAL_BATCH_SIZE=1`, plus a reduced default of `1500` steps to fit the test-node budget.
+
 ## Stop Justification

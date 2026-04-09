@@ -4,9 +4,9 @@
 # - tokenizer in /home/user/data/tokenizer
 # - tokenized WikiText-103 in /home/user/data/wikitext-103
 #
-# Defaults are tuned for a smoke test on a 1-hour test node.
+# Defaults are tuned for a paper-closer comparison on a 1-hour test node.
 # Override with environment variables in later submissions, e.g.:
-#   MAX_STEPS=800 BATCH_SIZE=8 EVAL_BATCH_SIZE=4 bash scripts/run.sh
+#   MODEL_SIZE=gpt2 MAX_STEPS=1500 BATCH_SIZE=2 EVAL_BATCH_SIZE=1 bash scripts/run.sh
 
 set -euo pipefail
 
@@ -24,9 +24,7 @@ export HF_HUB_DISABLE_TELEMETRY=1
 
 source /home/user/scripts/bootstrap_python.sh
 
-MAX_STEPS="${MAX_STEPS:-2000}"
-BATCH_SIZE="${BATCH_SIZE:-4}"
-EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-2}"
+MAX_STEPS="${MAX_STEPS:-1500}"
 DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
 DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
 FULL_RAW_DIR="/home/user/data/wikitext-103-raw-v1/wikitext-103-raw"
@@ -56,7 +54,21 @@ else
 fi
 RUN_TAG="${RUN_TAG:-${DATA_TAG}_steps${MAX_STEPS}}"
 SEQ_LEN="${SEQ_LEN:-1024}"
-MODEL_SIZE="${MODEL_SIZE:-gpt2-s}"
+MODEL_SIZE="${MODEL_SIZE:-gpt2}"
+if [ -z "${BATCH_SIZE:-}" ]; then
+  if [ "$MODEL_SIZE" = "gpt2" ]; then
+    BATCH_SIZE=2
+  else
+    BATCH_SIZE=4
+  fi
+fi
+if [ -z "${EVAL_BATCH_SIZE:-}" ]; then
+  if [ "$MODEL_SIZE" = "gpt2" ]; then
+    EVAL_BATCH_SIZE=1
+  else
+    EVAL_BATCH_SIZE=2
+  fi
+fi
 PASSKEY_TRIALS="${PASSKEY_TRIALS:-100}"
 EVAL_BATCHES="${EVAL_BATCHES:-8}"
 
