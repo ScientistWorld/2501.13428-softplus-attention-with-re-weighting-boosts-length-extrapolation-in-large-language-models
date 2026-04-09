@@ -1,22 +1,7 @@
 Bootstrap: localimage
-From: environment/ubuntu-22.04-docker-archive.sif
+From: ubuntu-22.04-docker-archive.sif
 
 %post
-    # Install pip using get-pip.py (build node has internet access)
-    curl -sS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && \
-    python3 /tmp/get-pip.py 2>&1 | tail -3 || true
-
-    export PATH="/usr/local/bin:$PATH"
-
-    # Install torch from local wheel (no deps since CUDA libs are on host)
-    if [ -f /home/user/data/wheels/torch-*.whl ]; then
-        python3 -m pip install --break-system-packages --no-deps /home/user/data/wheels/torch-*.whl 2>&1 | tail -3 || true
-    fi
-
-    # Install remaining packages from local wheels
-    python3 -m pip install --break-system-packages --no-index --find-links=/home/user/data/wheels \
-        transformers tokenizers numpy scipy tqdm huggingface_hub 2>&1 | tail -5 || true
-
     mkdir -p /home/user
     chmod 755 /home/user
 
