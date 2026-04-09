@@ -53,4 +53,9 @@
 - Moved the Python package target again, this time into the mounted workspace at `/home/user/environment/python/site-packages`, which avoids both the hidden overlay-only `/home/user/.local` path and the unwritable `/opt` path.
 - Updated the container environment exports and every shell wrapper to use the workspace-local package directory for the next smoke retry.
 
+### [2026-04-09 09:40] - method_runs
+- Reviewed completed job `c9f1c610-11a` and confirmed the compute runtime can now see the workspace-local `PYTHONPATH`, but the target directory itself still does not exist on the node, so setup-time installs are not persisting there either.
+- Reworked `environment/setup.sh` into a wheelhouse verifier instead of a package installer, eliminating the environment-build failure mode caused by trying to persist Python packages during setup.
+- Added `scripts/bootstrap_python.sh` and wired every runtime entrypoint to unpack the predownloaded offline wheels into `/home/user/environment/python/site-packages` before importing `torch` or any other Python dependency.
+
 ## Stop Justification
