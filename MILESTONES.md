@@ -23,4 +23,9 @@
 - Forced compute jobs onto a writable workspace-local Hugging Face cache, enabled explicit offline mode in the container and shell wrappers, and switched evaluation tokenizer loading to `local_files_only=True`.
 - Added an offline artifact preflight in `scripts/run.sh` so the next submission will fail with a concrete in-job error if the tokenizer bundle is incomplete.
 
+### [2026-04-09 08:05] - method_runs
+- Inspected the failed smoke submission and identified the concrete runtime error from `/home/user/jobs/71ee046e-562/result.json`: `ModuleNotFoundError: No module named 'torch'`.
+- Traced the failure to `environment/setup.sh` installing packages into `/home/user/.local`, which is hidden on compute nodes because `/home/user` is bind-mounted to the workspace at runtime.
+- Switched the environment setup to `uv pip install --system`, removed the stale `.local` exports from the container and job wrappers, and kept the run configured as a 1-GPU smoke test until a real `scoring/scores.json` is produced.
+
 ## Stop Justification

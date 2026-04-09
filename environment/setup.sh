@@ -6,21 +6,13 @@ set -euo pipefail
 export TMPDIR="${TMPDIR:-/dev/shm}"
 export HF_HOME="${HF_HOME:-/home/user/.cache/huggingface}"
 export TRANSFORMERS_CACHE="$HF_HOME"
-export PYTHONUSERBASE="${PYTHONUSERBASE:-/home/user/.local}"
-export PATH="${PYTHONUSERBASE}/bin:$PATH"
-export PY_SITE_PACKAGES="${PY_SITE_PACKAGES:-${PYTHONUSERBASE}/lib/python3.10/site-packages}"
-export PYTHONPATH="${PY_SITE_PACKAGES}:${PYTHONPATH:-}"
 export CUDA_HOME="${CUDA_HOME:-}"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
-
-ensure_target_dir() {
-    mkdir -p "${PY_SITE_PACKAGES}"
-    mkdir -p "${HF_HOME}"
-}
+WHEELHOUSE="${WHEELHOUSE:-/home/user/data/wheels}"
 
 echo "=== Environment Setup ==="
 echo "Python version: $(python3 --version)"
-ensure_target_dir
+mkdir -p "${HF_HOME}"
 
 echo "=== Setting up CUDA environment ==="
 if [ -d /usr/local/cuda ]; then
@@ -39,28 +31,50 @@ fi
 nvidia-smi 2>&1 | head -5 || echo "nvidia-smi not available"
 
 install_cmd() {
-    python3 -m pip install --target "${PY_SITE_PACKAGES}" "$@"
+    uv pip install --system "$@"
+}
+
+install_from_wheelhouse() {
+    if [ ! -d "${WHEELHOUSE}" ]; then
+        echo "Wheelhouse not found: ${WHEELHOUSE}" >&2
+        return 1
+    fi
+    uv pip install --system --no-index --find-links "${WHEELHOUSE}" "$@"
 }
 
 echo ""
-echo "=== Installing PyTorch ==="
+echo "=== Installing PyTorch and Python dependencies ==="
 if python3 -c "import torch" >/dev/null 2>&1; then
     python3 -c "import torch; print('Existing torch:', torch.__version__, 'CUDA:', torch.cuda.is_available())"
 else
-    install_cmd --index-url https://download.pytorch.org/whl/cu124 torch==2.6.0
+    if [ -f "${WHEELHOUSE}/torch-2.5.1+cu124-cp310-cp310-linux_x86_64.whl" ]; then
+        install_from_wheelhouse torch==2.5.1+cu124
+    else
+        install_cmd --index-url https://download.pytorch.org/whl/cu124 torch==2.5.1
+    fi
 fi
 
-echo ""
-echo "=== Installing Python dependencies ==="
-install_cmd \
-    transformers==4.40.0 \
-    tokenizers==0.19.1 \
-    numpy \
-    scipy \
-    tqdm \
-    huggingface_hub \
-    requests \
-    charset_normalizer
+if [ -d "${WHEELHOUSE}" ]; then
+    install_from_wheelhouse \
+        transformers==4.40.0 \
+        tokenizers==0.19.1 \
+        numpy==2.2.6 \
+        scipy==1.15.3 \
+        tqdm==4.67.3 \
+        huggingface_hub==0.36.2 \
+        requests==2.33.1 \
+        charset_normalizer==3.4.7
+else
+    install_cmd \
+        transformers==4.40.0 \
+        tokenizers==0.19.1 \
+        numpy==2.2.6 \
+        scipy==1.15.3 \
+        tqdm==4.67.3 \
+        huggingface_hub==0.36.2 \
+        requests==2.33.1 \
+        charset_normalizer==3.4.7
+fi
 
 echo ""
 echo "=== Verifying installations ==="

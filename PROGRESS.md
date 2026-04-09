@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The container and Python environment now build successfully on the cluster, but the first repaired smoke job still exited before training produced checkpoints or scores. The runtime path has been tightened further to force a writable local Hugging Face cache and strictly local tokenizer loading on compute nodes.
+The container and Python environment now build successfully on the cluster, but the first repaired smoke job still exited before training produced checkpoints or scores because the runtime environment could not import `torch`. The package install path has now been corrected to use the system Python inside the container instead of `/home/user/.local`, which was being hidden by the workspace bind mount on compute nodes.
 
 ## What Works
 
@@ -36,12 +36,12 @@ The container and Python environment now build successfully on the cluster, but 
 - No valid reproduced metrics yet.
 - The previous `core_claim` was not trustworthy.
   - Earlier auditing already showed the old `run.sh` and `method/train.py` interfaces did not match.
-  - This turn's audit additionally confirmed the later "fixed" submission still produced no checkpoints or scores because `environment/container.def` failed to build from Docker Hub.
+  - This turn's audit additionally confirmed the later "fixed" submission still produced no checkpoints or scores because the runtime could not import `torch` after `/home/user/.local` was masked by the workspace mount.
 - Local CPU smoke validation now confirms the repaired training entrypoint can execute the actual LSSAR model end to end on real text and write checkpoints.
 - Cluster progress improved materially:
   - `logs/container_build.log` now completes successfully with the local rootfs-based container path.
-  - `logs/setup.log` now completes successfully and installs PyTorch plus required Python dependencies into a writable target directory.
-  - The remaining failure is now in runtime startup before training/evaluation logs are emitted.
+  - `logs/setup.log` now completes successfully and installs PyTorch plus required Python dependencies.
+  - The remaining uncertainty is whether the repaired system-Python install path is sufficient for the next smoke job to reach training and evaluation.
 
 ## What Remains
 1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
@@ -61,6 +61,8 @@ The container and Python environment now build successfully on the cluster, but 
 - Direct execution of `python eval/evaluate_model.py` also failed because it did not put the workspace root on `sys.path`.
 - The repaired setup still inherited a non-writable shared Hugging Face cache path at runtime, which could break tokenizer/model utility initialization before the training logs started.
 - The job wrappers also did not explicitly force offline local-only artifact loading, making the compute-node behavior less deterministic than intended.
+- The most recent test-node failure in `/home/user/jobs/71ee046e-562/result.json` was concrete: `ModuleNotFoundError: No module named 'torch'` during the first inline Python preflight in `scripts/run.sh`.
+- Root cause of that failure: `environment/setup.sh` installed packages under `/home/user/.local`, but `/home/user` is bind-mounted to the workspace on compute nodes, hiding overlay-installed packages in that location.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

@@ -56,6 +56,9 @@ class LSSARAttention(nn.Module):
         self.v_proj = nn.Linear(d_model, d_model, bias=False)
         self.o_proj = nn.Linear(d_model, d_model, bias=False)
 
+        # Keep the legacy module behavior aligned with the active fallback path.
+        # `LSSARAttentionFallback` is the canonical implementation used by GPTLSSAR.
+
     def forward(self, x: torch.Tensor, attention_mask: torch.Tensor = None) -> torch.Tensor:
         """
         Args:
@@ -166,7 +169,7 @@ class LSSARAttention(nn.Module):
 
         # Apply causal mask
         if self.causal:
-            causal_mask = torch.triu(torch.ones(L, L, device=Q.device, dtype=Q.dtype), diagonal=0)
+            causal_mask = torch.tril(torch.ones(L, L, device=Q.device, dtype=Q.dtype), diagonal=0)
             A = A * causal_mask  # Zero out positions above diagonal
 
         # l1-normalize rows

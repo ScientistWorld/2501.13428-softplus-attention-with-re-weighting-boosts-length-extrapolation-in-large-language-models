@@ -21,8 +21,6 @@ export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-$HF_HOME}"
 export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
 export HF_HUB_DISABLE_TELEMETRY="${HF_HUB_DISABLE_TELEMETRY:-1}"
-export PYTHONUSERBASE="${PYTHONUSERBASE:-/home/user/.local}"
-export PYTHONPATH="/home/user/.local/lib/python3.10/site-packages:${PYTHONPATH:-}"
 mkdir -p "$HF_HOME"
 
 CHECKPOINT="${1:-/home/user/checkpoints/lssar_gpt2_s/lssar_best.pt}"
