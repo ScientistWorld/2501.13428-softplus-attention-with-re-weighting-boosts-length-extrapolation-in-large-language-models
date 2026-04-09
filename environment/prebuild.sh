@@ -1,7 +1,7 @@
 #!/bin/bash
-# No prebuild steps needed - using direct Docker bootstrap
+# Prebuild script: Download docker-archive if needed
 
 set -e
 
-echo "[prebuild] No prebuild steps required for Fedora minimal image"
+echo "[prebuild] Using docker-archive bootstrap with GitHub Release URL"
 echo "[prebuild] Done"

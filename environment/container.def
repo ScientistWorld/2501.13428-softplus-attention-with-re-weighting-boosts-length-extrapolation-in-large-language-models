@@ -1,13 +1,9 @@
-Bootstrap: docker
-From: ubuntu:22.04
+Bootstrap: docker-archive
+From: https://github.com/ScientistWorld/2501.13428-softplus-attention-with-re-weighting-boosts-length-extrapolation-in-large-language-models/releases/download/ubuntu-base/ubuntu-22.04-docker-archive.tar
 
 %post
-    apt-get update || (sleep 2 && apt-get update) || (sleep 5 && apt-get update) || true
-    apt-get install -y --no-install-recommends python3 python3-pip git curl || true
-    apt-get clean || true
-    rm -rf /var/lib/apt/lists/* || true
     mkdir -p /home/user
-    chmod 755 /home/user || true
+    chmod 755 /home/user
 
 %environment
     export HOME=/home/user
