@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Resume the 1-GPU GPT-2 full-data 5000-step LSSAR stage from step1600 again after the latest -9 kill advanced the run to step2080 but lost that extra progress before the next resumable save. scripts/run.sh now writes optimizer-bearing step checkpoints every 320 steps instead of 800 so the next continuation should preserve progress past step1920."
+notes: "Run the matching 1-GPU GPT-2 full-data 5000-step softmax baseline after job 9815802a-b39 completed the staged LSSAR branch and wrote lssar_step5000.pt plus lssar_results.json. scripts/run.sh now defaults to RUN_MODE=softmax_only for the same fullwt103_steps5000 tag so the next submission can complete the matched comparison before eval_only."

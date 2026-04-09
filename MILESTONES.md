@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 13:08] - method_runs
+- Reviewed completed job `9815802a-b39`, which finally finished the staged `5000`-step GPT-2 full-data LSSAR branch and wrote both `lssar_step5000.pt` and `lssar_results.json`.
+- The strongest new method artifact now reports `final_val_loss=6.1558`, with extrapolation losses `6.1690 / 5.9880 / 6.0286 / 6.0972` at `1k / 2k / 4k / 8k`.
+- This still does not justify `core_claim` because the matching `5000`-step softmax baseline and final scored comparison do not exist yet, so `scripts/run.sh` is now retargeted to `softmax_only` for the next normal-queue submission.
+
 ### [2026-04-09 12:43] - method_runs
 - Reviewed completed job `3386b1d5-b8b`, which confirms the staged `lssar_only` path now runs correctly on the cluster and resumes from `lssar_step1600.pt`.
 - The run was killed with exit code `-9` again, but it materially advanced the longest real LSSAR training trace in the workspace to at least `step=2080`, with a new validation point at `step=1920 val_loss=6.5090`.

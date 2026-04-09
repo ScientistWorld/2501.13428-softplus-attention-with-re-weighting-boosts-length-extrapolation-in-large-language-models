@@ -26,7 +26,7 @@ export HF_HUB_DISABLE_TELEMETRY=1
 source /home/user/scripts/bootstrap_python.sh
 
 MAX_STEPS="${MAX_STEPS:-5000}"
-RUN_MODE="${RUN_MODE:-lssar_only}"
+RUN_MODE="${RUN_MODE:-softmax_only}"
 DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
 DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
 FULL_RAW_DIR="/home/user/data/wikitext-103-raw-v1/wikitext-103-raw"

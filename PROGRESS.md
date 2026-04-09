@@ -1,10 +1,9 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed GPT-2 124M full-data comparison is a real scored run at `3000` steps on full WikiText-103, and the recent stability patch held throughout the entire schedule: LSSAR trained cleanly end to end without `nan`s. However, the workspace still does not support `core_claim`: even after this longer run, the best LSSAR checkpoint remains worse than the softmax baseline at `1k`, `2k`, and `4k`, while only nearly matching it at `8k`, and passkey retrieval remains `0.0` for both methods.
-The next step is therefore still a paper-faithful scale-up in the same GPT-2 full-corpus regime rather than an algorithm change. The resumable `5000`-step LSSAR continuation was also killed with exit code `-9`, but it pushed the frontier materially further to at least `step=1736` and wrote optimizer-bearing step checkpoints through `step1600`. The run script now resumes from the latest step checkpoint instead of the model-only best checkpoint, keeps only the newest resumable checkpoint on disk, and reduces eval/checkpoint frequency so the next continuation spends more of its budget on training.
-The newest normal-queue retry (`7e171040-0d9`) still did not add scientific evidence: it exited with code `2` before rolling the workspace logs forward. The concrete shell bug is now identified and fixed locally: with `set -euo pipefail`, the old `ls ... | head -1` command substitutions in `scripts/run.sh` abort the whole job when the softmax checkpoint directory is empty, which is exactly the current staged `lssar_only` state for the `steps5000` run.
-The follow-up retry (`3386b1d5-b8b`) confirmed that the staged path now works and pushes the run materially further: the `5000`-step LSSAR continuation reaches at least `step=2080` and records a new validation point at `step=1920 val_loss=6.5090`, but it was killed with `-9` again before the next resumable optimizer checkpoint was written. The next submission therefore keeps the same paper-faithful continuation but shortens the checkpoint cadence so partial progress is no longer lost between scheduler kills.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The new strongest artifact is a completed `5000`-step GPT-2 124M full-WikiText-103 LSSAR run: the staged continuation finished cleanly, wrote `lssar_step5000.pt`, refreshed `lssar_best.pt`, and produced `lssar_results.json` with `final_val_loss=6.1558` and extrapolation losses `6.1690 / 5.9880 / 6.0286 / 6.0972` at `1k / 2k / 4k / 8k`.
+This is still not `core_claim`, because the matched `5000`-step softmax baseline and scored head-to-head comparison do not exist yet. The latest trustworthy comparison remains the completed `3000`-step GPT-2 full-data run, where LSSAR was worse than softmax at `1k`, `2k`, and `4k`, only nearly matching it at `8k`, while passkey retrieval remained `0.0` for both methods.
+The next step is now narrower and cheaper than another LSSAR continuation: run the matching `5000`-step GPT-2 softmax stage into `checkpoints/softmax_gpt2_fullwt103_steps5000/`, then run evaluation against the already-finished LSSAR checkpoint. The job defaults are therefore switched from `lssar_only` to `softmax_only` for the next submission.
 
 ## What Works
 
@@ -46,20 +45,20 @@ The follow-up retry (`3386b1d5-b8b`) confirmed that the staged path now works an
     - Softmax: `6.1994 / 6.0550 / 6.1290 / 6.2986` at `1k / 2k / 4k / 8k`
   - This is still below `core_claim`, but it is materially better than the prior `1500`-step LSSAR run and nearly matches softmax at `8k`.
   - Passkey retrieval remains `0.0` for both models at all tested lengths.
+- The staged `5000`-step GPT-2 LSSAR continuation is now complete rather than partial:
+  - `checkpoints/lssar_gpt2_p15_fullwt103_steps5000/lssar_step5000.pt` now exists as the final optimizer-bearing checkpoint.
+  - `checkpoints/lssar_gpt2_p15_fullwt103_steps5000/lssar_results.json` reports `final_val_loss=6.1558`.
+  - The same JSON reports length-extrapolation losses of `6.1690 / 5.9880 / 6.0286 / 6.0972` at `1k / 2k / 4k / 8k`.
+  - The workspace log also records the terminal in-training validation point at `step=5000 val_loss=6.1479` with `6.1070 / 6.1278 / 5.9878 / 6.0625` at `1k / 2k / 4k / 8k`.
 - Tagged score snapshots for the latest trustworthy GPT-2 run are preserved under:
   - `scoring/scores_fullwt103_steps3000.json`
   - `scoring/scores_lssar_fullwt103_steps3000.json`
   - `scoring/scores_softmax_fullwt103_steps3000.json`
-- The ongoing `5000`-step follow-up has now produced stronger partial evidence before repeated `-9` kills:
-  - `logs/lssar_train_fullwt103_steps5000.log` now reaches at least `step=2080`.
-  - The latest recorded validation point is `step=1920 val_loss=6.5090` with extrapolation losses `6.4684 / 6.4952 / 6.3413 / 6.3836`.
-  - `checkpoints/lssar_gpt2_p15_fullwt103_steps5000/` now contains the latest resumable optimizer-bearing checkpoint at `step1600` plus a refreshed `lssar_best.pt`.
-  - The job still never reached the softmax or evaluation stages, so it does not change the latest trustworthy comparison result.
 
 ## What Remains
-1. Retry the interrupted `5000`-step LSSAR GPT-2 full-corpus run from the latest optimizer-bearing step checkpoint (`step1600`) with a shorter step-checkpoint cadence so the next continuation preserves progress beyond `step1920`.
-2. After LSSAR finishes, run the matching softmax stage and evaluation as separate stages in the same tagged directory layout.
-3. Check whether the completed `5000`-step comparison closes or reverses the remaining `1k / 2k / 4k` loss gap.
+1. Run the matching `5000`-step GPT-2 full-corpus softmax baseline into `checkpoints/softmax_gpt2_fullwt103_steps5000/`.
+2. Run the `eval_only` stage for `fullwt103_steps5000` so `scoring/scores_fullwt103_steps5000.json` exists as the first fully matched `5000`-step comparison.
+3. Check whether the completed `5000`-step head-to-head comparison closes or reverses the remaining `1k / 2k / 4k` loss gap from the `3000`-step run.
 4. If the completed `5000`-step comparison is still below `core_claim`, stop rather than distort the method: the workspace will then honestly contain a stable negative reproduction attempt with reusable infrastructure and scored comparisons.
 
 ## Issues Encountered
@@ -119,6 +118,7 @@ The follow-up retry (`3386b1d5-b8b`) confirmed that the staged path now works an
 - Job `bdc3cdd1-616` exited with `-9` and left no `steps3000` artifacts in `checkpoints/`, `logs/`, or `scoring/`, which means the previous generic `logs/*.log` files remained stale from the earlier 1500-step run. `scripts/run.sh` now writes run-tagged log files (`lssar_train_${RUN_TAG}.log`, `softmax_train_${RUN_TAG}.log`, `eval_${RUN_TAG}.log`) and then copies them to the generic names for convenience.
 - Job `7e171040-0d9` exited with code `2` before producing any new `steps5000` artifacts. The root cause was a wrapper bug in `scripts/run.sh`: in staged `lssar_only` mode, the script still resolved `SOFTMAX_BEST` with `ls ... | head -1` under `set -euo pipefail`, and an empty softmax checkpoint directory is enough to terminate the whole job. Checkpoint discovery is now nullglob-safe and evaluation-only.
 - Job `3386b1d5-b8b` confirms that the staged `lssar_only` path now runs correctly on the cluster and resumes from `lssar_step1600.pt`, but it was killed with `-9` again before reaching the next resumable checkpoint. The workspace log now reaches `step=2080`, including a new validation point at `step=1920 val_loss=6.5090`, so the next fix is operational rather than algorithmic: shorten the optimizer-bearing checkpoint interval from `800` to `320` steps.
+- Job `9815802a-b39` completed the staged `5000`-step GPT-2 full-data LSSAR branch successfully. That removes the repeated-kill blocker for the method stage itself; the remaining gap is now a missing matched `5000`-step softmax run and the final evaluation pass for that tag.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
