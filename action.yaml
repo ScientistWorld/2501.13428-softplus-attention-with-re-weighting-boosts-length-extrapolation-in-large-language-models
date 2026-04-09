@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run a 1-GPU GPT-2-scale full-data comparison after the 2000-step gpt2-s full-corpus run stayed below core_claim: train and evaluate LSSAR vs softmax on full WikiText-103 for 1500 steps with conservative batch sizing and tagged outputs."
+notes: "Retry the 1-GPU GPT-2-scale full-data comparison after slimming checkpoints: best checkpoints are now model-only and periodic/final step checkpoints are disabled, reducing serialization and storage pressure that likely aborted the previous GPT-2 run before the softmax stage."

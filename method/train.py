@@ -18,6 +18,29 @@ from data.text_dataset import create_dataloader
 from method.gpt_lssar import MODEL_CONFIGS, create_model
 
 
+def build_checkpoint(
+    model: torch.nn.Module,
+    optimizer: torch.optim.Optimizer,
+    scheduler: torch.optim.lr_scheduler.LRScheduler,
+    step: int,
+    total_tokens: int,
+    best_val: float,
+    args: argparse.Namespace,
+    include_optimizer_state: bool,
+) -> dict:
+    checkpoint = {
+        "model": model.state_dict(),
+        "step": step,
+        "total_tokens": total_tokens,
+        "best_val": best_val,
+        "args": vars(args),
+    }
+    if include_optimizer_state:
+        checkpoint["optimizer"] = optimizer.state_dict()
+        checkpoint["scheduler"] = scheduler.state_dict()
+    return checkpoint
+
+
 def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -106,12 +129,22 @@ def main() -> None:
     parser.add_argument("--warmup_steps", type=int, default=50)
     parser.add_argument("--max_steps", type=int, default=500)
     parser.add_argument("--eval_every", type=int, default=100)
-    parser.add_argument("--save_every", type=int, default=250)
+    parser.add_argument(
+        "--save_every",
+        type=int,
+        default=0,
+        help="Save step checkpoints every N steps. Set to 0 to disable periodic/final step checkpoints.",
+    )
     parser.add_argument("--eval_batches", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--checkpoint_dir", type=str, required=True)
     parser.add_argument("--output_dir", type=str, required=True)
     parser.add_argument("--resume", type=str, default=None)
+    parser.add_argument(
+        "--save_optimizer_state",
+        action="store_true",
+        help="Include optimizer and scheduler state in saved checkpoints for resumable runs.",
+    )
     args = parser.parse_args()
 
     if args.tokens_path:
@@ -174,8 +207,9 @@ def main() -> None:
     if args.resume:
         checkpoint = torch.load(args.resume, map_location=device)
         model.load_state_dict(checkpoint["model"])
-        optimizer.load_state_dict(checkpoint["optimizer"])
-        scheduler.load_state_dict(checkpoint["scheduler"])
+        if "optimizer" in checkpoint and "scheduler" in checkpoint:
+            optimizer.load_state_dict(checkpoint["optimizer"])
+            scheduler.load_state_dict(checkpoint["scheduler"])
         step = checkpoint.get("step", 0)
         total_tokens = checkpoint.get("total_tokens", 0)
         best_val = checkpoint.get("best_val", float("inf"))
@@ -249,29 +283,32 @@ def main() -> None:
             if val_loss < best_val:
                 best_val = val_loss
                 torch.save(
-                    {
-                        "model": model.state_dict(),
-                        "optimizer": optimizer.state_dict(),
-                        "scheduler": scheduler.state_dict(),
-                        "step": step,
-                        "total_tokens": total_tokens,
-                        "best_val": best_val,
-                        "args": vars(args),
-                    },
+                    build_checkpoint(
+                        model=model,
+                        optimizer=optimizer,
+                        scheduler=scheduler,
+                        step=step,
+                        total_tokens=total_tokens,
+                        best_val=best_val,
+                        args=args,
+                        include_optimizer_state=False,
+                    ),
                     ckpt_dir / f"{args.model_type}_best.pt",
                 )
 
-        if step % args.save_every == 0 or step == args.max_steps:
+        should_save_step = args.save_every > 0 and (step % args.save_every == 0 or step == args.max_steps)
+        if should_save_step:
             torch.save(
-                {
-                    "model": model.state_dict(),
-                    "optimizer": optimizer.state_dict(),
-                    "scheduler": scheduler.state_dict(),
-                    "step": step,
-                    "total_tokens": total_tokens,
-                    "best_val": best_val,
-                    "args": vars(args),
-                },
+                build_checkpoint(
+                    model=model,
+                    optimizer=optimizer,
+                    scheduler=scheduler,
+                    step=step,
+                    total_tokens=total_tokens,
+                    best_val=best_val,
+                    args=args,
+                    include_optimizer_state=args.save_optimizer_state,
+                ),
                 ckpt_dir / f"{args.model_type}_step{step}.pt",
             )
 

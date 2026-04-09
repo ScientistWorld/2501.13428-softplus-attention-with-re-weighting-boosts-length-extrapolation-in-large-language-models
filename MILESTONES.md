@@ -129,4 +129,9 @@
 - The result is still below `core_claim`: LSSAR improved over its smoke-subset numbers but remained worse than softmax at every measured evaluation length, and passkey retrieval stayed at `0.0` for both models.
 - Updated `scripts/run.sh` so the next submission moves toward the paper's actual scale: default model size is now `gpt2` with conservative `BATCH_SIZE=2` and `EVAL_BATCH_SIZE=1`, plus a reduced default of `1500` steps to fit the test-node budget.
 
+### [2026-04-09 12:03] - method_runs
+- Reviewed completed job `58e9a1cc-37a`, which reached the GPT-2-scale full-data LSSAR run and reported improving validation loss through at least step 120 before aborting with exit code `135`.
+- The failure is most likely checkpoint-related rather than algorithmic: the run left a single `1.4G` `lssar_best.pt` and never started the softmax baseline, which is consistent with checkpoint payload or serialization pressure at GPT-2 scale.
+- `method/train.py` now saves model-only best checkpoints by default, only writes periodic step checkpoints when explicitly requested, and tolerates resume checkpoints that omit optimizer state. `scripts/run.sh`, `scripts/method.sh`, and `scripts/baseline.sh` now disable step checkpointing for evaluation-focused runs.
+
 ## Stop Justification

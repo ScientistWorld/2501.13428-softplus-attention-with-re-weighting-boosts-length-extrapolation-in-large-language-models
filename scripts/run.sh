@@ -124,7 +124,7 @@ python3 -m method.train \
   --eval_batch_size "$EVAL_BATCH_SIZE" \
   --max_steps "$MAX_STEPS" \
   --eval_every 40 \
-  --save_every "$MAX_STEPS" \
+  --save_every 0 \
   --eval_batches "$EVAL_BATCHES" \
   --lr 1e-4 \
   --warmup_steps 20 \
@@ -146,7 +146,7 @@ python3 -m method.train \
   --eval_batch_size "$EVAL_BATCH_SIZE" \
   --max_steps "$MAX_STEPS" \
   --eval_every 40 \
-  --save_every "$MAX_STEPS" \
+  --save_every 0 \
   --eval_batches "$EVAL_BATCHES" \
   --lr 1e-4 \
   --warmup_steps 20 \

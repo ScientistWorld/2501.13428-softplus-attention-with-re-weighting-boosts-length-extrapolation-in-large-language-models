@@ -96,6 +96,9 @@ To keep that next comparison auditable, `scripts/run.sh` archives tag-specific s
   - passkey retrieval remained `0.0` at every tested length in this tiny smoke regime.
 - The same run also trained the softmax baseline and saved its checkpoint/results under `checkpoints/softmax_gpt2-s/`, but standalone evaluation failed because `eval/evaluate_model.py` did not yet include the new `blocks.*.attn.rope.inv_freq` buffers introduced by the baseline RoPE fix.
 - The training-time softmax baseline results already show that the current 120-step smoke setup does not support the paper's claim yet: `softmax_results.json` reports lower validation loss than LSSAR at every tested length. That means the workspace is still below `core_claim`, not that the method is invalid; the regime is simply too undertrained to be persuasive.
+- Job `58e9a1cc-37a` finally exercised the GPT-2-scale full-data path and got well into LSSAR training (`step=120 val_loss=7.4281`) before aborting with exit code `135`.
+- That run left only a single `1.4G` `lssar_best.pt` in `checkpoints/lssar_gpt2_p15_fullwt103_steps1500/` and never reached the softmax stage, which points to checkpoint payload size or checkpoint serialization pressure rather than a modeling bug in the paper method.
+- `method/train.py` now saves compact model-only best checkpoints by default and disables periodic/final step checkpoints unless explicitly requested for resumable runs. The job entrypoints now pass `--save_every 0` so evaluation jobs do not write duplicate full snapshots.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
@@ -105,3 +108,4 @@ To keep that next comparison auditable, `scripts/run.sh` archives tag-specific s
   - `passkey_retrieval`
 - Downstream task and symbolic-regression experiments are not yet part of the active target for this turn.
 - Training scale is still substantially below the paper: the completed scored run used only 120 update steps on a smoke subset. The next submitted job raises the default comparison to 800 steps to test whether the claimed extrapolation gap emerges once the models are less undertrained.
+- The current GPT-2-scale retry still uses `1500` steps on one test-node GPU rather than the paper's larger-scale budget, but now removes resumability-oriented checkpoint overhead so the comparison can finish within the environment constraints.
