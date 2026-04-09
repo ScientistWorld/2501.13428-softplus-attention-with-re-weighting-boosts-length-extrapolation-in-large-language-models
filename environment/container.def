@@ -17,7 +17,12 @@ Bootstrap: scratch
         echo "Could not locate ubuntu-22.04-rootfs.tar from build context" >&2
         exit 1
     fi
-    tar --no-same-owner --no-same-permissions -xf "$ROOTFS_SRC" -C "${APPTAINER_ROOTFS}"
+    tar \
+        --no-same-owner \
+        --no-same-permissions \
+        --exclude='dev/*' \
+        -xf "$ROOTFS_SRC" \
+        -C "${APPTAINER_ROOTFS}"
 
 %post
     apt-get update || (sleep 5 && apt-get update) || true
