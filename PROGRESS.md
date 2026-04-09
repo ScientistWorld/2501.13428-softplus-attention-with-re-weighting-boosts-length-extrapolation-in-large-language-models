@@ -1,8 +1,8 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed GPT-2 124M full-data comparison is a real scored run, but it still does not support `core_claim`: the best LSSAR checkpoint is worse than the softmax baseline at every measured extrapolation length, passkey retrieval remains `0.0` for both methods, and the LSSAR training path becomes numerically unstable around step 179 before recovering only via checkpoint selection.
-The next step is therefore not another scale change. It is a method-faithful stability fix in the active sharpening path: preserve `ReLU(A * N - O)^p`, but compute the high-power weighting and row normalization in a numerically stable float32 form before rerunning the same GPT-2 full-corpus comparison.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest completed GPT-2 124M full-data comparison is a real scored run, and the recent stability patch materially improved the active method path: LSSAR now trains cleanly through all 1500 steps without `nan`s. However, the workspace still does not support `core_claim`: the best LSSAR checkpoint remains worse than the softmax baseline at every measured extrapolation length, and passkey retrieval remains `0.0` for both methods.
+The next step is a longer run in the same GPT-2 full-corpus regime, not another architectural change. The current code now spends the next submission on a 3000-step comparison and removes stale `*_step*.pt` and `*_final.pt` artifacts before training so the resulting checkpoints and scores come only from the current run.
 
 ## What Works
 
@@ -35,23 +35,24 @@ The next step is therefore not another scale change. It is a method-faithful sta
    - Updated to use the same tokenized dataset and scoring format.
 
 ## Results Achieved
-- No valid reproduced metrics yet.
-- The previous `core_claim` was not trustworthy.
-  - Earlier auditing already showed the old `run.sh` and `method/train.py` interfaces did not match.
-  - This turn's audit additionally confirmed the later "fixed" submission still produced no checkpoints or scores because the runtime could not import `torch` after `/home/user/.local` was masked by the workspace mount.
-- Local CPU smoke validation now confirms the repaired training entrypoint can execute the actual LSSAR model end to end on real text and write checkpoints.
-- A fresh one-step CPU audit run after the environment changes still completes end to end on `data/wikitext-103-smoke/*.pt` and writes a checkpoint plus JSON result under `/home/user/tmp/cpu_smoke_lssar/`.
-- Cluster progress improved materially:
-  - `logs/container_build.log` now completes successfully with the local rootfs-based container path.
-- The previous `/home/user/.local` import-shadowing issue is fixed.
-- The wrapper-side runtime path export is also fixed and was validated by the latest job log.
-- The next retry will build the environment without any dependency install side effects, then `scripts/run.sh` and the other entrypoints will call `scripts/bootstrap_python.sh` to unpack the wheelhouse into `/home/user/environment/python/site-packages` before any imports.
+- Honest reproduced metrics now exist for matched LSSAR and softmax runs on the same GPT-2 full-data setup.
+- The previous `core_claim` was not trustworthy, but that part of the audit is now resolved: the workspace can train, evaluate, and write tagged score files end to end on the cluster.
+- The stability fix to the paper's sharpening stage worked:
+  - The latest LSSAR GPT-2 run stays finite through all `1500` steps instead of turning `nan` around step `179`.
+  - Best-checkpoint length-extrapolation losses from `logs/eval.log` are:
+    - LSSAR: `6.6659 / 6.5035 / 6.5212 / 6.5719` at `1k / 2k / 4k / 8k`
+    - Softmax: `6.4873 / 6.3253 / 6.3766 / 6.5096` at `1k / 2k / 4k / 8k`
+  - Passkey retrieval remains `0.0` for both models at all tested lengths.
+- Tagged score snapshots for this stable GPT-2 run are preserved under:
+  - `scoring/scores_fullwt103_steps1500.json`
+  - `scoring/scores_lssar_fullwt103_steps1500.json`
+  - `scoring/scores_softmax_fullwt103_steps1500.json`
 
 ## What Remains
-1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
-2. Inspect the first real `scoring/scores.json` and determine whether the run remains at `method_runs` or supports `core_claim`.
-3. If the first repaired GPU run succeeds but is too weak, scale steps or context length within budget and resubmit.
-4. Materialize the full tokenized WikiText-103 tensors if a longer follow-up run is justified; right now only the prepared smoke tensors are present.
+1. Run a longer GPT-2 full-corpus comparison now that LSSAR is numerically stable through the full 1500-step schedule.
+2. Check whether the extra training closes or reverses the current gap to softmax on the length-extrapolation losses.
+3. Reassess passkey retrieval after that longer run; if it stays at zero for both models, the metric likely needs more training scale before it can support or refute the paper's claim here.
+4. If the 3000-step run is still below `core_claim`, use the remaining budget on one more paper-faithful scale-up rather than changing the algorithm.
 
 ## Issues Encountered
 - `scripts/run.sh` was broken: it passed `--tokens_path` to `method.train`, while `train.py` required `--train_tokens` and `--val_tokens`.
@@ -105,6 +106,8 @@ The next step is therefore not another scale change. It is a method-faithful sta
   - Passkey retrieval stayed `0.0` for both models at all tested lengths.
 - The same GPT-2 run exposed the current method-side blocker clearly: `logs/lssar_train.log` stays finite through `step=160 val_loss=7.3237`, then the training loss turns `nan` at step 179 and every later validation is `nan`. The best checkpoint is therefore taken from the pre-divergence phase instead of the full run.
 - `method/lssar_attention.py` now computes the sharpening stage in a stable equivalent form: `ReLU(A * N - O)^p` is evaluated in float32 log-space before the required rowwise `l1` normalization, which preserves the algorithm while avoiding overflow in the intermediate `pow`.
+- The latest completed GPT-2 run confirms that the numerical-stability issue is fixed, but it also shows a remaining scientific gap rather than an engineering failure: LSSAR still underperforms the softmax baseline at all measured extrapolation lengths even after stable 1500-step training.
+- Earlier failed GPT-2 runs left oversized `*_step*.pt` artifacts in the checkpoint directories; `scripts/run.sh` now deletes those stale step/final snapshots before each training stage so the next result is easier to audit and compare.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
@@ -115,4 +118,4 @@ The next step is therefore not another scale change. It is a method-faithful sta
 - Downstream task and symbolic-regression experiments are not yet part of the active target for this turn.
 - Training scale is still substantially below the paper: the completed scored run used only 120 update steps on a smoke subset. The next submitted job raises the default comparison to 800 steps to test whether the claimed extrapolation gap emerges once the models are less undertrained.
 - The current GPT-2-scale retry still uses `1500` steps on one test-node GPU rather than the paper's larger-scale budget, but now removes resumability-oriented checkpoint overhead so the comparison can finish within the environment constraints.
-- The current GPT-2-scale retry still uses `1500` steps on one test-node GPU rather than the paper's larger-scale budget, but it now also includes a numerically stable implementation of the paper's sharpening stage so the comparison can complete without the mid-run NaN failure seen in the last GPT-2 attempt.
+- The current GPT-2-scale retry still uses a single test-node GPU rather than the paper's larger-scale budget. The next submission increases the stable full-data comparison from `1500` to `3000` steps before considering any further deviation from the paper's original scale.

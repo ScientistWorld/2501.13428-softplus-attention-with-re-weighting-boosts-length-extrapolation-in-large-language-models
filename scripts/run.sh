@@ -4,9 +4,9 @@
 # - tokenizer in /home/user/data/tokenizer
 # - tokenized WikiText-103 in /home/user/data/wikitext-103
 #
-# Defaults are tuned for a paper-closer comparison on a 1-hour test node.
+# Defaults are tuned for a longer paper-closer comparison on a 1-hour test node.
 # Override with environment variables in later submissions, e.g.:
-#   MODEL_SIZE=gpt2 MAX_STEPS=1500 BATCH_SIZE=2 EVAL_BATCH_SIZE=1 bash scripts/run.sh
+#   MODEL_SIZE=gpt2 MAX_STEPS=3000 BATCH_SIZE=2 EVAL_BATCH_SIZE=1 bash scripts/run.sh
 
 set -euo pipefail
 
@@ -24,7 +24,7 @@ export HF_HUB_DISABLE_TELEMETRY=1
 
 source /home/user/scripts/bootstrap_python.sh
 
-MAX_STEPS="${MAX_STEPS:-1500}"
+MAX_STEPS="${MAX_STEPS:-3000}"
 DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
 DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
 FULL_RAW_DIR="/home/user/data/wikitext-103-raw-v1/wikitext-103-raw"
@@ -115,6 +115,7 @@ PY
 echo "=== Train LSSAR ==="
 LSSAR_CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p15_${RUN_TAG}"
 mkdir -p "$LSSAR_CKPT_DIR"
+find "$LSSAR_CKPT_DIR" -maxdepth 1 \( -name '*_step*.pt' -o -name '*_final.pt' \) -delete
 python3 -m method.train \
   --model_type lssar \
   --model_size "$MODEL_SIZE" \
@@ -138,6 +139,7 @@ python3 -m method.train \
 echo "=== Train Softmax Baseline ==="
 SOFTMAX_CKPT_DIR="/home/user/checkpoints/softmax_${MODEL_SIZE}_${RUN_TAG}"
 mkdir -p "$SOFTMAX_CKPT_DIR"
+find "$SOFTMAX_CKPT_DIR" -maxdepth 1 \( -name '*_step*.pt' -o -name '*_final.pt' \) -delete
 python3 -m method.train \
   --model_type softmax \
   --model_size "$MODEL_SIZE" \

@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-09 12:18] - method_runs
+- Reviewed completed job `5222d0a4-6ba`, which is the first stable GPT-2-scale full-data scored comparison after the numerical-stability patch.
+- The method-side stability issue is fixed: LSSAR now trains through all `1500` steps without `nan`s and produces a clean best checkpoint plus tagged score files.
+- The result is still below `core_claim`: LSSAR remains worse than the softmax baseline at every measured extrapolation length, and passkey retrieval is still `0.0` for both methods.
+- Updated `scripts/run.sh` to spend the next submission on a longer `3000`-step GPT-2 full-corpus comparison and to delete stale step/final checkpoint artifacts before training so the next result is easier to audit.
+
 ### [2026-04-09 10:59] - method_runs
 - Reviewed completed job `beba2b0b-d0f`, which is the first honest GPT-2-scale full-data scored comparison in the workspace.
 - The result is still below `core_claim`: the best LSSAR checkpoint is worse than the softmax baseline at every measured extrapolation length, and both models remain at `0.0` passkey retrieval accuracy.

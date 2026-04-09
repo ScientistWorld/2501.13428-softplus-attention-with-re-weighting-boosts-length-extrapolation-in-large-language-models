@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU GPT-2-scale full-data comparison after stabilizing the paper's sharpening stage: the last full GPT-2 run completed but LSSAR turned NaN around step 179, so ReLU(A*N-O)^p is now computed in stable float32/log-space before rowwise l1 normalization."
+notes: "Run a longer 1-GPU GPT-2 full-data comparison after the stability fix: the latest 1500-step run stayed finite end to end but LSSAR still lost to softmax at every extrapolation length, so the next job increases the same paper-faithful regime to 3000 steps and clears stale checkpoint artifacts first."
