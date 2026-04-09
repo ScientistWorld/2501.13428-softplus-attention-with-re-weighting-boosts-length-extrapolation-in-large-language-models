@@ -7,6 +7,7 @@ PYTHON_TARGET="${PYTHON_TARGET:-/home/user/environment/python/site-packages}"
 PYTHON_BIN_DIR="${PYTHON_BIN_DIR:-/home/user/environment/python/bin}"
 WHEELHOUSE="${WHEELHOUSE:-/home/user/data/wheels}"
 MARKER="${PYTHON_TARGET}/.bootstrap_complete"
+export PYTHON_TARGET PYTHON_BIN_DIR WHEELHOUSE MARKER
 
 mkdir -p "${PYTHON_TARGET}" "${PYTHON_BIN_DIR}"
 export PYTHONPATH="${PYTHON_TARGET}:${PYTHONPATH:-}"

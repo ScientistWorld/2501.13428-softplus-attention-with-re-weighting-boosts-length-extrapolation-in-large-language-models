@@ -83,4 +83,9 @@
 - Reverted `scripts/bootstrap_python.sh` to a pure Python wheel-extraction path that is independent of runtime installer availability.
 - Added a torch-specific cleanup step that removes the extracted `torch/_C/` stub package after extraction so the compiled `torch/_C*.so` extension can import correctly on the compute node.
 
+### [2026-04-09 10:35] - method_runs
+- Reviewed completed job `8d675594-992` and confirmed the compute node now enters the pure-Python wheel extraction path.
+- The failure is a narrow shell/runtime propagation bug: the inline Python extraction block could not see `WHEELHOUSE` because the shell variables were assigned but not exported.
+- Exported `PYTHON_TARGET`, `PYTHON_BIN_DIR`, `WHEELHOUSE`, and `MARKER` in `scripts/bootstrap_python.sh` so the next retry can continue past the extraction setup.
+
 ## Stop Justification
