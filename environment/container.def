@@ -1,5 +1,5 @@
 Bootstrap: docker-archive
-From: environment/ubuntu-22.04-docker-archive.tar
+From: https://github.com/TaiMingLu/container-base/releases/download/ubuntu2204-v1/ubuntu-22.04-docker-archive.tar
 
 %post
     set -e
