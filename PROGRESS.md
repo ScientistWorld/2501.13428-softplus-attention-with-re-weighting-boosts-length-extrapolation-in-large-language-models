@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The container and Python environment now build successfully on the cluster, but the first repaired smoke job still exited before training produced checkpoints or scores because the runtime environment could not import `torch`. The package install path has now been corrected to use the system Python inside the container instead of `/home/user/.local`, which was being hidden by the workspace bind mount on compute nodes.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The only completed cluster attempt failed before training because the compute-node runtime could not import `torch`; that package-path issue has been fixed, and a fresh submission is still needed to produce the first honest checkpoints and `scoring/scores.json`.
 
 ## What Works
 
@@ -15,6 +15,7 @@ The container and Python environment now build successfully on the cluster, but 
 ### Implementation
 1. `method/lssar_attention.py`
    - Active `LSSARAttentionFallback` matches the paper's computation.
+   - Legacy `LSSARAttention` now uses the same lower-triangular causal mask as the active path, removing a dormant inconsistency.
 2. `method/gpt_lssar.py`
    - GPT-style decoder with RoPE and either LSSAR or Softmax attention.
 3. `method/train.py`
@@ -38,6 +39,7 @@ The container and Python environment now build successfully on the cluster, but 
   - Earlier auditing already showed the old `run.sh` and `method/train.py` interfaces did not match.
   - This turn's audit additionally confirmed the later "fixed" submission still produced no checkpoints or scores because the runtime could not import `torch` after `/home/user/.local` was masked by the workspace mount.
 - Local CPU smoke validation now confirms the repaired training entrypoint can execute the actual LSSAR model end to end on real text and write checkpoints.
+- A fresh one-step CPU audit run after the environment changes still completes end to end on `data/wikitext-103-smoke/*.pt` and writes a checkpoint plus JSON result under `/home/user/tmp/cpu_smoke_lssar/`.
 - Cluster progress improved materially:
   - `logs/container_build.log` now completes successfully with the local rootfs-based container path.
   - `logs/setup.log` now completes successfully and installs PyTorch plus required Python dependencies.
@@ -47,7 +49,7 @@ The container and Python environment now build successfully on the cluster, but 
 1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
 2. Inspect the first real `scoring/scores.json` and determine whether the run remains at `method_runs` or supports `core_claim`.
 3. If the first repaired GPU run succeeds but is too weak, scale steps or context length within budget and resubmit.
-4. Finish full-corpus tokenization only if the repaired GPU path is stable enough to justify it.
+4. Materialize the full tokenized WikiText-103 tensors if a longer follow-up run is justified; right now only the prepared smoke tensors are present.
 
 ## Issues Encountered
 - `scripts/run.sh` was broken: it passed `--tokens_path` to `method.train`, while `train.py` required `--train_tokens` and `--val_tokens`.
@@ -63,6 +65,7 @@ The container and Python environment now build successfully on the cluster, but 
 - The job wrappers also did not explicitly force offline local-only artifact loading, making the compute-node behavior less deterministic than intended.
 - The most recent test-node failure in `/home/user/jobs/71ee046e-562/result.json` was concrete: `ModuleNotFoundError: No module named 'torch'` during the first inline Python preflight in `scripts/run.sh`.
 - Root cause of that failure: `environment/setup.sh` installed packages under `/home/user/.local`, but `/home/user` is bind-mounted to the workspace on compute nodes, hiding overlay-installed packages in that location.
+- The full tokenized dataset files expected at `/home/user/data/wikitext-103/train_tokens.pt` and `/home/user/data/wikitext-103/valid_tokens.pt` are not present, so the current run path necessarily falls back to the prepared smoke subset.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

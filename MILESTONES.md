@@ -28,4 +28,9 @@
 - Traced the failure to `environment/setup.sh` installing packages into `/home/user/.local`, which is hidden on compute nodes because `/home/user` is bind-mounted to the workspace at runtime.
 - Switched the environment setup to `uv pip install --system`, removed the stale `.local` exports from the container and job wrappers, and kept the run configured as a 1-GPU smoke test until a real `scoring/scores.json` is produced.
 
+### [2026-04-09 08:29] - method_runs
+- Re-audited the workspace after the package-path fix and confirmed the implementation is still the paper's actual two-stage LSSAR attention rather than a surrogate.
+- Confirmed that `eval/evaluate_model.py` remains independent of `method/` and that no scored outputs or checkpoints exist yet, so `core_claim` still cannot be restored honestly.
+- Ran a fresh one-step local CPU sanity check on the smoke token tensors after the environment changes; training completed and emitted a checkpoint plus JSON metrics, which is enough to justify resubmitting the repaired cluster smoke run.
+
 ## Stop Justification
