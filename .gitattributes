@@ -2,5 +2,3 @@ environment/ubuntu-22.04-docker-archive.tar.part_* -text
 ubuntu-22.04-docker-archive.tar.part_* -text
 *.tar -text
 environment/ubuntu-22.04-docker-archive.sif -text
-environment/ubuntu-22.04-rootfs.tar.xz -text
-environment/ubuntu-22.04-docker-archive.tar -text
