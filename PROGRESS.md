@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest job showed that the runtime bootstrap now enters the pure-Python extraction path on the compute node, and the next failure is just repeated-run cleanup of the workspace-local site-packages tree. The bootstrap script now resets that target inside Python with `shutil.rmtree` instead of a brittle shell `rm -rf`.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`. The latest cluster job is the first one where the paper method itself trained end to end on GPU and emitted concrete validation metrics, so `method_runs` is now strongly confirmed by compute evidence rather than only local smoke tests. The current blocker is no longer environment setup or the LSSAR path; it is a baseline-only RoPE device mismatch in the softmax comparison model.
 
 ## What Works
 
@@ -87,6 +87,8 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - Raw torch wheel extraction needs one torch-specific cleanup step: the extracted `torch/_C/` stub package must be removed so Python imports the compiled `torch/_C*.so` extension instead of the stub directory.
 - Job `8d675594-992` progressed one step further and failed inside that extraction block with `KeyError: 'WHEELHOUSE'`, which was a shell export bug rather than a missing resource or a PyTorch/runtime incompatibility.
 - Job `1b5f39c3-8df` progressed past that export bug and failed when `rm -rf /home/user/environment/python/site-packages` returned `Directory not empty`, so the current blocker is repeated-run cleanup of the persisted wheel extraction target.
+- Job `1f7de60d-541` is the first real cluster execution of the reproduction pipeline: the offline bootstrap succeeded, tokenizer loading succeeded, and the LSSAR smoke run completed all 120 GPU training steps and wrote validation results with `final_val_loss=8.4504`.
+- That same job failed only when starting the softmax baseline. The error is a concrete code bug in `method/gpt_lssar.py`: the softmax model instantiated a fresh `RoPE(...)` inside `forward()`, leaving its buffer on CPU and causing `RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!`.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

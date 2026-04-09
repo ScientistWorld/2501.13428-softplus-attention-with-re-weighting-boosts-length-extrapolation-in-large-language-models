@@ -292,6 +292,7 @@ class RoPEGPTSoftmax(nn.Module):
         self.d_model = d_model
 
         self.embed = nn.Embedding(vocab_size, d_model)
+        self.rope = RoPE(d_model // n_heads)
         self.emb_dropout = nn.Dropout(emb_dropout)
 
         self.blocks = nn.ModuleList([
@@ -320,8 +321,7 @@ class RoPEGPTSoftmax(nn.Module):
         x = self.emb_dropout(x)
 
         # Compute RoPE embeddings once
-        rope = RoPE(self.d_model // self.n_heads)
-        cos, sin = rope(x, L)
+        cos, sin = self.rope(x, L)
         for block in self.blocks:
             block.attn._rope_cache = (cos, sin)
 

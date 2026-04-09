@@ -93,4 +93,9 @@
 - The next failure is not a dependency or import issue: shell `rm -rf` returned `Directory not empty` while clearing the persisted `/home/user/environment/python/site-packages` tree between runs.
 - Moved that reset into the inline Python block with `shutil.rmtree(..., ignore_errors=True)` followed by `mkdir`, which is more robust on the workspace filesystem used by repeated jobs.
 
+### [2026-04-09 10:46] - method_runs
+- Reviewed completed job `1f7de60d-541` and confirmed the first full cluster execution of the paper method: runtime bootstrap succeeded, offline artifacts loaded, and the LSSAR training run completed all 120 GPU steps with validation losses written to stdout.
+- This strengthens `method_runs` with compute evidence from the actual algorithm rather than only local smoke tests.
+- The remaining failure is now isolated to the softmax baseline path: `RoPE(...)` was being instantiated inside `RoPEGPTSoftmax.forward()`, leaving the RoPE buffer on CPU and causing a CUDA/CPU mismatch during `apply_rotary`.
+
 ## Stop Justification

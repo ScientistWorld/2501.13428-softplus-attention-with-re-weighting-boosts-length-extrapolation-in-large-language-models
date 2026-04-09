@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after replacing the shell rm -rf cleanup with a Python shutil.rmtree reset for /home/user/environment/python/site-packages; the previous run reached that persisted bootstrap target and failed only during repeated-run cleanup."
+notes: "Retry the 1-GPU smoke run after fixing the softmax baseline RoPE device bug; the previous job successfully completed the full LSSAR GPU smoke training run and now only fails when the baseline path builds RoPE tensors on CPU inside forward()."
