@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-Reworked the workspace from a broken synthetic-data pipeline into a real-text Wikitext-103 reproduction path. A local offline smoke subset is now prepared; the next step is a GPU smoke-test job that trains matched LSSAR and Softmax models and evaluates length extrapolation plus passkey retrieval.
+Audit found that the prior submitted job never reached training because the container build failed before execution. The environment and evaluator have now been repaired so the next submission can actually train matched LSSAR and Softmax models and emit `scoring/scores.json`.
 
 ## What Works
 
@@ -34,13 +34,16 @@ Reworked the workspace from a broken synthetic-data pipeline into a real-text Wi
 
 ## Results Achieved
 - No valid reproduced metrics yet.
-- The previous workspace claim was not trustworthy because the old `run.sh` used arguments that did not match `method/train.py`, so that pipeline could not have completed as written.
+- The previous `core_claim` was not trustworthy.
+  - Earlier auditing already showed the old `run.sh` and `method/train.py` interfaces did not match.
+  - This turn's audit additionally confirmed the later "fixed" submission still produced no checkpoints or scores because `environment/container.def` failed to build from Docker Hub.
+- Local CPU smoke validation now confirms the repaired training entrypoint can execute the actual LSSAR model end to end on real text and write checkpoints.
 
 ## What Remains
-1. Run a GPU smoke test on the repaired pipeline.
-2. Inspect `scoring/scores.json` and determine whether the run reaches `method_runs` only or supports `core_claim`.
-3. If the smoke test passes, scale training steps up within budget and resubmit.
-4. Finish full-corpus tokenization only if the smoke run indicates the training path is stable enough to justify it.
+1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
+2. Inspect the first real `scoring/scores.json` and determine whether the run remains at `method_runs` or supports `core_claim`.
+3. If the first repaired GPU run succeeds but is too weak, scale steps or context length within budget and resubmit.
+4. Finish full-corpus tokenization only if the repaired GPU path is stable enough to justify it.
 
 ## Issues Encountered
 - `scripts/run.sh` was broken: it passed `--tokens_path` to `method.train`, while `train.py` required `--train_tokens` and `--val_tokens`.
@@ -49,6 +52,9 @@ Reworked the workspace from a broken synthetic-data pipeline into a real-text Wi
 - The old download path used an S3 URL that now returns an unusable redirect.
 - The official code repo is effectively empty, so the paper text is the only reliable algorithm reference.
 - Full-train tokenization on the login node is unnecessary for the first validation step and risks wasting turn time, so the first submitted job uses the prepared smoke subset instead.
+- `environment/container.def` used `Bootstrap: docker` with `ubuntu:22.04`, and the cluster build failed with Docker Hub unauthenticated rate limits before the previous job could start.
+- `eval/evaluate_model.py` hardcoded the full-corpus validation tensor path, so standalone evaluation failed when only the smoke subset was available.
+- Direct execution of `python eval/evaluate_model.py` also failed because it did not put the workspace root on `sys.path`.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

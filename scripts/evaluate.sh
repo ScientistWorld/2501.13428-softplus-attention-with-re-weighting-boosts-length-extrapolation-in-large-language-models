@@ -22,6 +22,7 @@ OUTPUT="${3:-/home/user/scoring/scores.json}"
 MODEL_SIZE="${4:-gpt2-s}"
 LSSAR_P="${LSSAR_P:-15.0}"
 SEQ_LEN="${SEQ_LEN:-1024}"
+VAL_TOKENS="${VAL_TOKENS:-}"
 
 if [ -z "$CHECKPOINT" ]; then
     echo "Usage: $0 <checkpoint_path> <model_type> <output_path>"
@@ -53,6 +54,7 @@ raw = evaluate_model(
     model_size="${MODEL_SIZE}",
     p=float("${LSSAR_P}"),
     seq_len=int("${SEQ_LEN}"),
+    val_tokens_path="${VAL_TOKENS}" if "${VAL_TOKENS}" else None,
     device=None,
 )
 wrapped = {

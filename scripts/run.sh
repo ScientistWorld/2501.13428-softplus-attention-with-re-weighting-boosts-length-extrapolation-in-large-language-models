@@ -103,6 +103,7 @@ python3 /home/user/scripts/run_eval.py \
   --seq_len "$SEQ_LEN" \
   --eval_batches "$EVAL_BATCHES" \
   --passkey_trials "$PASSKEY_TRIALS" \
+  --val_tokens "$VAL_TOKENS" \
   --output /home/user/scoring/scores.json \
   --lssar_scores /home/user/scoring/scores_lssar.json \
   --softmax_scores /home/user/scoring/scores_softmax.json \

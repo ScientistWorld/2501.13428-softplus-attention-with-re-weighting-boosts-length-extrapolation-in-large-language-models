@@ -49,6 +49,7 @@ def main():
     parser.add_argument('--seq_len', type=int, default=1024)
     parser.add_argument('--eval_batches', type=int, default=8)
     parser.add_argument('--passkey_trials', type=int, default=100)
+    parser.add_argument('--val_tokens', type=str, default=None)
     parser.add_argument('--output', type=str, default='/home/user/scoring/scores.json')
     parser.add_argument('--lssar_scores', type=str, default='/home/user/scoring/scores_lssar.json')
     parser.add_argument('--softmax_scores', type=str, default='/home/user/scoring/scores_softmax.json')
@@ -67,6 +68,7 @@ def main():
                 model_size=args.model_size,
                 p=15.0,
                 seq_len=args.seq_len,
+                val_tokens_path=args.val_tokens,
                 max_batches=args.eval_batches,
                 n_passkey_trials=args.passkey_trials,
             )
@@ -89,6 +91,7 @@ def main():
                 model_size=args.model_size,
                 p=15.0,
                 seq_len=args.seq_len,
+                val_tokens_path=args.val_tokens,
                 max_batches=args.eval_batches,
                 n_passkey_trials=args.passkey_trials,
             )

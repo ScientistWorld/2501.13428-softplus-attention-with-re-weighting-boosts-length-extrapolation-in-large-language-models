@@ -10,4 +10,11 @@
 - Replaced the synthetic-data-first path with a real-text Wikitext-103 download and tokenization pipeline.
 - Rewrote job and evaluation scripts to train matched LSSAR and Softmax models on the same data and emit `scoring/scores.json` in the required format.
 
+### [2026-04-09 07:20] - method_runs
+- Re-audited the claimed `core_claim` and confirmed it was not justified: no checkpoints or `scoring/scores.json` existed from the previous submission.
+- Identified the concrete cluster blocker in `logs/container_build.log`: Docker Hub rate limiting prevented `environment/container.def` from building `ubuntu:22.04`, so the submitted job never reached training.
+- Switched the container bootstrap to the already-downloaded local Ubuntu rootfs tar and hardened `environment/setup.sh` so missing `CUDA_HOME` does not crash setup.
+- Fixed standalone evaluation drift by making `eval/evaluate_model.py` and the shell wrappers use the same validation-token fallback path and by restoring direct `python eval/evaluate_model.py` imports.
+- Verified locally that a one-step CPU run executes the actual LSSAR training path and writes checkpoints on real WikiText-derived tokens.
+
 ## Stop Justification
