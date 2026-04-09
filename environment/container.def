@@ -1,19 +1,22 @@
 Bootstrap: docker
-From: ubuntu:22.04
+From: registry.access.redhat.com/ubi9/ubi:latest
 
 %post
     set -e
-    # Retry apt-get in case of transient mirror issues
-    for i in 1 2 3; do
-        apt-get update && break || { sleep 5; continue; }
-    done
+    # Enable CRB (CodeReady Linux Builder) for additional packages
+    dnf config-manager --set-enabled crb || true
 
-    apt-get install -y --no-install-recommends \
-        python3 python3-dev curl git && \
-        apt-get clean && \
-        rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
+    # Install Python 3.11 from UBI
+    dnf install -y --setopt=install_weak_deps=False \
+        python3.11 python3.11-pip python3.11-devel gcc make curl git && \
+        dnf clean all && \
+        rm -rf /var/cache/dnf /var/cache/yum
 
-    # Install pip
+    # Create python symlinks
+    ln -sf /usr/bin/python3.11 /usr/bin/python3
+    update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 1 || true
+
+    # Upgrade pip
     curl -sS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && \
         python3 /tmp/get-pip.py 2>&1 | tail -3 || true
 
