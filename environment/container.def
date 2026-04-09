@@ -1,7 +1,23 @@
 Bootstrap: scratch
 
 %setup
-    tar -xf /home/user/environment/ubuntu-22.04-rootfs.tar -C "${APPTAINER_ROOTFS}"
+    set -eu
+    ROOTFS_SRC=""
+    for candidate in \
+        "/home/user/environment/ubuntu-22.04-rootfs.tar" \
+        "$(pwd)/environment/ubuntu-22.04-rootfs.tar" \
+        "/home/user/scratch/AgentWorkspaces/workspaces/2501.13428/environment/ubuntu-22.04-rootfs.tar"
+    do
+        if [ -f "$candidate" ]; then
+            ROOTFS_SRC="$candidate"
+            break
+        fi
+    done
+    if [ -z "$ROOTFS_SRC" ]; then
+        echo "Could not locate ubuntu-22.04-rootfs.tar from build context" >&2
+        exit 1
+    fi
+    tar -xf "$ROOTFS_SRC" -C "${APPTAINER_ROOTFS}"
 
 %post
     apt-get update || (sleep 5 && apt-get update) || true
