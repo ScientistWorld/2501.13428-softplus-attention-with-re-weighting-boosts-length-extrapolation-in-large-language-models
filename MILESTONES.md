@@ -98,4 +98,9 @@
 - This strengthens `method_runs` with compute evidence from the actual algorithm rather than only local smoke tests.
 - The remaining failure is now isolated to the softmax baseline path: `RoPE(...)` was being instantiated inside `RoPEGPTSoftmax.forward()`, leaving the RoPE buffer on CPU and causing a CUDA/CPU mismatch during `apply_rotary`.
 
+### [2026-04-09 10:53] - method_runs
+- Reviewed completed job `3d2d2b01-3de` and found that the scheduler-reported success was not yet a useful reproduction result: the job emitted only the Hive wrapper header and produced no new checkpoints or score files.
+- Root cause is a wrapper bug, not a modeling bug. `scripts/run.sh` sources `scripts/bootstrap_python.sh`, and the bootstrap script used `exit 0` when the dependency tree was already present, which terminated the parent job script before training or evaluation could run.
+- Replaced that warm-start exit with a sourced-script-safe helper so the next retry can continue from bootstrap into baseline training and scoring.
+
 ## Stop Justification

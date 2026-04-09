@@ -3,6 +3,13 @@
 
 set -euo pipefail
 
+bootstrap_done() {
+    if return 0 2>/dev/null; then
+        return 0
+    fi
+    exit 0
+}
+
 PYTHON_TARGET="${PYTHON_TARGET:-/home/user/environment/python/site-packages}"
 PYTHON_BIN_DIR="${PYTHON_BIN_DIR:-/home/user/environment/python/bin}"
 WHEELHOUSE="${WHEELHOUSE:-/home/user/data/wheels}"
@@ -48,7 +55,7 @@ if python3 - <<'PY' >/dev/null 2>&1
 import torch, transformers, tokenizers, numpy, scipy, tqdm, huggingface_hub
 PY
 then
-    exit 0
+    bootstrap_done
 fi
 
 if [ ! -d "${WHEELHOUSE}" ]; then

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after fixing the softmax baseline RoPE device bug; the previous job successfully completed the full LSSAR GPU smoke training run and now only fails when the baseline path builds RoPE tensors on CPU inside forward()."
+notes: "Retry the 1-GPU smoke run after fixing the sourced bootstrap fast-path bug; the previous scheduler-successful job exited immediately because bootstrap_python.sh used exit 0 when dependencies were already present, terminating run.sh before baseline training and scoring."
