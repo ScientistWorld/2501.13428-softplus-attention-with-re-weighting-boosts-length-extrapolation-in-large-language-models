@@ -20,11 +20,12 @@ fi
 echo "Prebuild: Downloading Ubuntu 22.04 Docker archive (~920MB)..."
 echo "Prebuild: URL: $URL"
 
-# Download with verbose output to capture any errors
-curl -v -L --retry 3 --retry-delay 5 \
+# Download with progress info
+curl -L --retry 3 --retry-delay 5 \
     --connect-timeout 30 \
+    -w "HTTP:%{http_code} Size:%{size_download} Time:%{time_total}s Speed:%{speed_download}B/s\n" \
     "$URL" \
-    -o "$ARCHIVE" 2>&1 | tail -20
+    -o "$ARCHIVE" 2>/dev/null
 
 SIZE=$(stat -c%s "$ARCHIVE" 2>/dev/null || echo 0)
 if [ "$SIZE" -lt 100000000 ]; then
