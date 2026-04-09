@@ -12,6 +12,14 @@ set -euo pipefail
 
 cd /home/user
 
+export HF_HOME="${HF_HOME:-/home/user/.cache/huggingface}"
+export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-$HF_HOME}"
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
+export HF_HUB_DISABLE_TELEMETRY="${HF_HUB_DISABLE_TELEMETRY:-1}"
+export PYTHONUSERBASE="${PYTHONUSERBASE:-/home/user/.local}"
+export PYTHONPATH="/home/user/.local/lib/python3.10/site-packages:${PYTHONPATH:-}"
+
 MAX_STEPS="${MAX_STEPS:-120}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-2}"
@@ -30,19 +38,39 @@ MODEL_SIZE="${MODEL_SIZE:-gpt2-s}"
 PASSKEY_TRIALS="${PASSKEY_TRIALS:-25}"
 EVAL_BATCHES="${EVAL_BATCHES:-8}"
 
-mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring
+mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME"
 
 echo "=== Environment ==="
 python3 - <<'PY'
+import os
 import torch
 print("CUDA:", torch.cuda.is_available())
 print("Devices:", torch.cuda.device_count())
 if torch.cuda.is_available():
     print("Device:", torch.cuda.get_device_name(0))
+print("HF_HOME:", os.environ.get("HF_HOME"))
+print("TRANSFORMERS_CACHE:", os.environ.get("TRANSFORMERS_CACHE"))
+print("PYTHONPATH:", os.environ.get("PYTHONPATH"))
 PY
 
 echo "=== Data Check ==="
 ls -lh "$TRAIN_TOKENS" "$VAL_TOKENS"
+ls -lh /home/user/data/tokenizer
+
+echo "=== Offline Artifact Check ==="
+python3 - <<'PY'
+from pathlib import Path
+from transformers import AutoTokenizer
+
+tokenizer_dir = Path("/home/user/data/tokenizer")
+required = ["config.json", "merges.txt", "tokenizer.json", "tokenizer_config.json", "vocab.json"]
+missing = [name for name in required if not (tokenizer_dir / name).exists()]
+if missing:
+    raise FileNotFoundError(f"Tokenizer directory is incomplete: missing {missing}")
+tok = AutoTokenizer.from_pretrained(str(tokenizer_dir), local_files_only=True)
+tok.pad_token = tok.eos_token
+print("Tokenizer OK:", tok.__class__.__name__, "vocab", tok.vocab_size)
+PY
 
 echo "=== Train LSSAR ==="
 LSSAR_CKPT_DIR="/home/user/checkpoints/lssar_${MODEL_SIZE}_p15"

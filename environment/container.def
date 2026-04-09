@@ -36,5 +36,10 @@ Bootstrap: scratch
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export HF_HOME=/home/user/shared/models/hf_cache
-    export TRANSFORMERS_CACHE=/home/user/shared/models/hf_cache
+    export HF_HOME=/home/user/.cache/huggingface
+    export TRANSFORMERS_CACHE=/home/user/.cache/huggingface
+    export HF_HUB_OFFLINE=1
+    export TRANSFORMERS_OFFLINE=1
+    export HF_HUB_DISABLE_TELEMETRY=1
+    export PYTHONUSERBASE=/home/user/.local
+    export PYTHONPATH=/home/user/.local/lib/python3.10/site-packages:${PYTHONPATH:-}

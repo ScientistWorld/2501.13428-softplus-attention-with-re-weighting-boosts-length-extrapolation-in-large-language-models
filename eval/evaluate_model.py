@@ -374,7 +374,7 @@ def evaluate_model(
     model.load_state_dict(state_dict)
     model.eval()
 
-    tokenizer = AutoTokenizer.from_pretrained("/home/user/data/tokenizer")
+    tokenizer = AutoTokenizer.from_pretrained("/home/user/data/tokenizer", local_files_only=True)
     tokenizer.pad_token = tokenizer.eos_token
 
     val_tokens_path = _resolve_val_tokens_path(val_tokens_path)

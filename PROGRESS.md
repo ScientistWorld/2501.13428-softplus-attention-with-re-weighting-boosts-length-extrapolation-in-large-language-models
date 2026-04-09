@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-Audit found that the prior submitted job never reached training because the container build failed before execution. The environment and evaluator have now been repaired so the next submission can actually train matched LSSAR and Softmax models and emit `scoring/scores.json`.
+The container and Python environment now build successfully on the cluster, but the first repaired smoke job still exited before training produced checkpoints or scores. The runtime path has been tightened further to force a writable local Hugging Face cache and strictly local tokenizer loading on compute nodes.
 
 ## What Works
 
@@ -38,6 +38,10 @@ Audit found that the prior submitted job never reached training because the cont
   - Earlier auditing already showed the old `run.sh` and `method/train.py` interfaces did not match.
   - This turn's audit additionally confirmed the later "fixed" submission still produced no checkpoints or scores because `environment/container.def` failed to build from Docker Hub.
 - Local CPU smoke validation now confirms the repaired training entrypoint can execute the actual LSSAR model end to end on real text and write checkpoints.
+- Cluster progress improved materially:
+  - `logs/container_build.log` now completes successfully with the local rootfs-based container path.
+  - `logs/setup.log` now completes successfully and installs PyTorch plus required Python dependencies into a writable target directory.
+  - The remaining failure is now in runtime startup before training/evaluation logs are emitted.
 
 ## What Remains
 1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
@@ -55,6 +59,8 @@ Audit found that the prior submitted job never reached training because the cont
 - `environment/container.def` used `Bootstrap: docker` with `ubuntu:22.04`, and the cluster build failed with Docker Hub unauthenticated rate limits before the previous job could start.
 - `eval/evaluate_model.py` hardcoded the full-corpus validation tensor path, so standalone evaluation failed when only the smoke subset was available.
 - Direct execution of `python eval/evaluate_model.py` also failed because it did not put the workspace root on `sys.path`.
+- The repaired setup still inherited a non-writable shared Hugging Face cache path at runtime, which could break tokenizer/model utility initialization before the training logs started.
+- The job wrappers also did not explicitly force offline local-only artifact loading, making the compute-node behavior less deterministic than intended.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.

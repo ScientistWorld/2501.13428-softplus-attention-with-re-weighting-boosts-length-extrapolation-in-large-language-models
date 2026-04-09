@@ -4,7 +4,7 @@
 set -euo pipefail
 
 export TMPDIR="${TMPDIR:-/dev/shm}"
-export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
+export HF_HOME="${HF_HOME:-/home/user/.cache/huggingface}"
 export TRANSFORMERS_CACHE="$HF_HOME"
 export PYTHONUSERBASE="${PYTHONUSERBASE:-/home/user/.local}"
 export PATH="${PYTHONUSERBASE}/bin:$PATH"
@@ -15,6 +15,7 @@ export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
 
 ensure_target_dir() {
     mkdir -p "${PY_SITE_PACKAGES}"
+    mkdir -p "${HF_HOME}"
 }
 
 echo "=== Environment Setup ==="

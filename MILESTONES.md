@@ -17,4 +17,10 @@
 - Fixed standalone evaluation drift by making `eval/evaluate_model.py` and the shell wrappers use the same validation-token fallback path and by restoring direct `python eval/evaluate_model.py` imports.
 - Verified locally that a one-step CPU run executes the actual LSSAR training path and writes checkpoints on real WikiText-derived tokens.
 
+### [2026-04-09 07:45] - method_runs
+- Confirmed that the container build and `setup.sh` now both succeed on the cluster, so the environment packaging is no longer the blocker.
+- Determined that the smoke job still exited before training produced checkpoints or `scoring/scores.json`, pointing to a runtime startup issue instead of a build issue.
+- Forced compute jobs onto a writable workspace-local Hugging Face cache, enabled explicit offline mode in the container and shell wrappers, and switched evaluation tokenizer loading to `local_files_only=True`.
+- Added an offline artifact preflight in `scripts/run.sh` so the next submission will fail with a concrete in-job error if the tokenizer bundle is incomplete.
+
 ## Stop Justification
