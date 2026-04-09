@@ -12,11 +12,13 @@ set -euo pipefail
 
 cd /home/user
 
-export HF_HOME="${HF_HOME:-/home/user/.cache/huggingface}"
-export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-$HF_HOME}"
-export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
-export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
-export HF_HUB_DISABLE_TELEMETRY="${HF_HUB_DISABLE_TELEMETRY:-1}"
+export HF_HOME="/home/user/data/hf_cache_runtime"
+export TRANSFORMERS_CACHE="$HF_HOME"
+export HF_DATASETS_CACHE="$HF_HOME/datasets"
+export TORCH_HOME="$HF_HOME/torch"
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+export HF_HUB_DISABLE_TELEMETRY=1
 
 MAX_STEPS="${MAX_STEPS:-120}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
@@ -36,7 +38,7 @@ MODEL_SIZE="${MODEL_SIZE:-gpt2-s}"
 PASSKEY_TRIALS="${PASSKEY_TRIALS:-25}"
 EVAL_BATCHES="${EVAL_BATCHES:-8}"
 
-mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME"
+mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 
 echo "=== Environment ==="
 python3 - <<'PY'

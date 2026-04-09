@@ -21,10 +21,10 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 
 ## Baselines and Targets
 
-From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length):
+From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length), the matched baseline and proposed system are compared on the same model scale and training setup:
 
 ### Length Extrapolation (Validation Loss — lower is better)
-| Seq Length | Softmax | LSSAR (p=15) |
+| Seq Length | Baseline | Proposed |
 |-----------|---------|-------------|
 | 1K | 3.1911 | 3.1905 |
 | 2K | 4.1662 | 3.1930 |
@@ -32,7 +32,7 @@ From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length):
 | 8K | 6.2823 | 3.3171 |
 
 ### Passkey Retrieval Accuracy (%)
-| Context Length | Softmax | LSSAR (p=15) |
+| Context Length | Baseline | Proposed |
 |--------------|---------|-------------|
 | 1K | 64% | 86% |
 | 1.5K | 0% | 45% |
@@ -40,7 +40,7 @@ From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length):
 | 8K | 0% | ~5% |
 
 ### Downstream Tasks (GPT-2-124M, FineWeb-10B)
-| Task | Softmax | LSSAR |
+| Task | Baseline | Proposed |
 |------|---------|-------|
 | ARC-E | 39.77 | 40.57 |
 | ARC-C | 23.72 | 22.61 |
@@ -52,12 +52,12 @@ From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length):
 
 ## Evaluation Protocol
 
-1. **Training**: Train GPT-2 architecture models (with RoPE positional embeddings) at sequence length 1024 on FineWeb-10B dataset (or equivalent). Train for the full number of steps reported in the paper, or until convergence.
+1. **Training**: Train matched language models at sequence length 1024 on FineWeb-10B or a documented substitute. Keep architecture scale, optimizer budget, and training length aligned across compared methods.
 
-2. **Length Extrapolation Evaluation**: After training, evaluate validation loss at multiple inference sequence lengths (1K, 2K, 4K, 8K, 16K). Use the same validation data, truncated or packed as needed.
+2. **Length Extrapolation Evaluation**: After training, evaluate validation loss at multiple inference sequence lengths (1K, 2K, 4K, 8K, 16K). Use the same held-out data across methods.
 
 3. **Passkey Retrieval**: For each evaluation sequence length, generate 100 random test cases. Each test case: insert a passkey (random integer) at a random position in a distracting context. Measure retrieval accuracy.
 
-4. **Downstream Benchmarks**: Use lm-evaluation-harness for zero-shot evaluation on standard NLP benchmarks.
+4. **Downstream Benchmarks**: Use a common zero-shot evaluation harness for standard NLP benchmarks.
 
-5. **Reporting**: Report all metrics with clear distinction between training-length and extrapolation-length evaluations.
+5. **Reporting**: Report all metrics with clear distinction between training-length and extrapolation-length evaluations, and keep the baseline and proposed system directly comparable.

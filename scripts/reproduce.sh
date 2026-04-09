@@ -9,6 +9,15 @@ set -e
 
 cd /home/user
 
+export HF_HOME="/home/user/data/hf_cache_runtime"
+export TRANSFORMERS_CACHE="$HF_HOME"
+export HF_DATASETS_CACHE="$HF_HOME/datasets"
+export TORCH_HOME="$HF_HOME/torch"
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+export HF_HUB_DISABLE_TELEMETRY=1
+mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
+
 echo "=========================================="
 echo "LSSAR Paper Reproduction"
 echo "=========================================="
