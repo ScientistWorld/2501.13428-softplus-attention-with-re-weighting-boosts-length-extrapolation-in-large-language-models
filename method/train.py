@@ -207,12 +207,20 @@ def main() -> None:
     if args.resume:
         checkpoint = torch.load(args.resume, map_location=device)
         model.load_state_dict(checkpoint["model"])
+        resumed_with_optimizer_state = False
         if "optimizer" in checkpoint and "scheduler" in checkpoint:
             optimizer.load_state_dict(checkpoint["optimizer"])
             scheduler.load_state_dict(checkpoint["scheduler"])
+            resumed_with_optimizer_state = True
         step = checkpoint.get("step", 0)
         total_tokens = checkpoint.get("total_tokens", 0)
         best_val = checkpoint.get("best_val", float("inf"))
+        if step > 0 and not resumed_with_optimizer_state:
+            scheduler.step(step)
+            print(
+                f"Resumed from model-only checkpoint at step={step}; "
+                "optimizer state reset but LR schedule advanced to match saved step."
+            )
 
     print("=" * 72)
     print(

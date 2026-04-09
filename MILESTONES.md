@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-09 13:05] - method_runs
+- Reviewed completed job `598c9340-788`, which was killed with exit code `-9` during the `5000`-step GPT-2 full-data LSSAR stage before the softmax or evaluation stages started.
+- The run still produced partial evidence: `logs/lssar_train_fullwt103_steps5000.log` reaches at least `step=560`, and `checkpoints/lssar_gpt2_p15_fullwt103_steps5000/lssar_best.pt` exists, so the longer training attempt does not need to restart from scratch.
+- Updated `method/train.py` and `scripts/run.sh` so long runs are now staged and resumable: model-only best checkpoints can resume with the correct LR schedule, and the next submission defaults to `RUN_MODE=lssar_only` with optimizer-bearing periodic step checkpoints enabled.
+
 ### [2026-04-09 12:47] - method_runs
 - Reviewed completed job `d2a35cdc-6d9`, which is the first normal-queue `3000`-step GPT-2 full-data scored comparison with tagged logs, checkpoints, and score files.
 - The result is still honestly below `core_claim`: LSSAR remains worse than the trained softmax baseline at `1k`, `2k`, and `4k`, while only nearly matching it at `8k`, and passkey retrieval remains `0.0` for both models.
