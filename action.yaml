@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the 1-GPU smoke run after fixing the hidden /home/user/.local package path, forcing all runtime HF/Torch caches to a writable workspace-local directory, and keeping offline artifact preflight enabled."
+notes: "Retry the 1-GPU smoke run after moving setup installs from unwritable /usr/local into /root/.local site-packages, exporting that path in the container runtime, and keeping the offline cache/preflight checks enabled."

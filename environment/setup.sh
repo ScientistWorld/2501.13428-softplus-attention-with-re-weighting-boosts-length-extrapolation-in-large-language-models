@@ -9,10 +9,14 @@ export TRANSFORMERS_CACHE="$HF_HOME"
 export CUDA_HOME="${CUDA_HOME:-}"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
 WHEELHOUSE="${WHEELHOUSE:-/home/user/data/wheels}"
+PYTHON_TARGET="${PYTHON_TARGET:-/root/.local/lib/python3.10/site-packages}"
+PYTHON_BIN_DIR="${PYTHON_BIN_DIR:-/root/.local/bin}"
 
 echo "=== Environment Setup ==="
 echo "Python version: $(python3 --version)"
-mkdir -p "${HF_HOME}"
+mkdir -p "${HF_HOME}" "${PYTHON_TARGET}" "${PYTHON_BIN_DIR}"
+export PYTHONPATH="${PYTHON_TARGET}:${PYTHONPATH:-}"
+export PATH="${PYTHON_BIN_DIR}:${PATH}"
 
 echo "=== Setting up CUDA environment ==="
 if [ -d /usr/local/cuda ]; then
@@ -31,7 +35,7 @@ fi
 nvidia-smi 2>&1 | head -5 || echo "nvidia-smi not available"
 
 install_cmd() {
-    uv pip install --system "$@"
+    uv pip install --target "${PYTHON_TARGET}" "$@"
 }
 
 install_from_wheelhouse() {
@@ -39,7 +43,7 @@ install_from_wheelhouse() {
         echo "Wheelhouse not found: ${WHEELHOUSE}" >&2
         return 1
     fi
-    uv pip install --system --no-index --find-links "${WHEELHOUSE}" "$@"
+    uv pip install --target "${PYTHON_TARGET}" --no-index --find-links "${WHEELHOUSE}" "$@"
 }
 
 echo ""

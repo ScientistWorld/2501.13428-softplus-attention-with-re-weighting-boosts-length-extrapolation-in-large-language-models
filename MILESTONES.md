@@ -33,4 +33,9 @@
 - Confirmed that `eval/evaluate_model.py` remains independent of `method/` and that no scored outputs or checkpoints exist yet, so `core_claim` still cannot be restored honestly.
 - Ran a fresh one-step local CPU sanity check on the smoke token tensors after the environment changes; training completed and emitted a checkpoint plus JSON metrics, which is enough to justify resubmitting the repaired cluster smoke run.
 
+### [2026-04-09 08:46] - method_runs
+- The repaired smoke run still did not submit because environment setup failed before job launch: `uv pip install --system` attempted to write into `/usr/local/lib/python3.10/dist-packages`, which is not writable in the overlay.
+- Redirected Python package installation in `environment/setup.sh` to `/root/.local/lib/python3.10/site-packages` and exported that path from `environment/container.def`, avoiding both the hidden `/home/user` bind mount and the unwritable system site-packages path.
+- Kept the submission target at the same 1-GPU smoke job so the next environment retry isolates the packaging fix before any milestone claim changes.
+
 ## Stop Justification

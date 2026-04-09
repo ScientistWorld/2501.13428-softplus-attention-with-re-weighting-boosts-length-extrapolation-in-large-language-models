@@ -36,6 +36,8 @@ Bootstrap: scratch
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
+    export PYTHONPATH=/root/.local/lib/python3.10/site-packages:${PYTHONPATH:-}
+    export PATH=/root/.local/bin:${PATH}
     export HF_HOME=/home/user/.cache/huggingface
     export TRANSFORMERS_CACHE=/home/user/.cache/huggingface
     export HF_HUB_OFFLINE=1

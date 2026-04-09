@@ -1,7 +1,7 @@
 # Progress
 
 ## Current Status
-The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The only completed cluster attempt failed before training because the compute-node runtime could not import `torch`; that package-path issue has been fixed, and a fresh submission is still needed to produce the first honest checkpoints and `scoring/scores.json`.
+The implementation remains faithful to the paper's two-stage LSSAR attention and the evaluation code remains separate from `method/`, but the reproduction still has no scored run. The latest retry did not submit because environment setup failed: `uv pip install --system` tried to write into `/usr/local/...`, which is not writable in the overlay. Setup now installs into `/root/.local/lib/python3.10/site-packages` inside the container, and the container runtime exports that path via `PYTHONPATH`.
 
 ## What Works
 
@@ -42,8 +42,8 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - A fresh one-step CPU audit run after the environment changes still completes end to end on `data/wikitext-103-smoke/*.pt` and writes a checkpoint plus JSON result under `/home/user/tmp/cpu_smoke_lssar/`.
 - Cluster progress improved materially:
   - `logs/container_build.log` now completes successfully with the local rootfs-based container path.
-  - `logs/setup.log` now completes successfully and installs PyTorch plus required Python dependencies.
-  - The remaining uncertainty is whether the repaired system-Python install path is sufficient for the next smoke job to reach training and evaluation.
+  - The previous `/home/user/.local` import-shadowing issue is fixed.
+  - The next environment retry will test the new `/root/.local/...` package target, which avoids both the hidden `/home/user` bind mount and the unwritable `/usr/local` system path.
 
 ## What Remains
 1. Submit the repaired offline container + training/evaluation pipeline to the cluster.
@@ -66,6 +66,7 @@ The implementation remains faithful to the paper's two-stage LSSAR attention and
 - The most recent test-node failure in `/home/user/jobs/71ee046e-562/result.json` was concrete: `ModuleNotFoundError: No module named 'torch'` during the first inline Python preflight in `scripts/run.sh`.
 - Root cause of that failure: `environment/setup.sh` installed packages under `/home/user/.local`, but `/home/user` is bind-mounted to the workspace on compute nodes, hiding overlay-installed packages in that location.
 - The full tokenized dataset files expected at `/home/user/data/wikitext-103/train_tokens.pt` and `/home/user/data/wikitext-103/valid_tokens.pt` are not present, so the current run path necessarily falls back to the prepared smoke subset.
+- The subsequent environment retry failed before job submission because `uv pip install --system` attempted to create `/usr/local/lib/python3.10/dist-packages/nvidia`, which is not writable in the setup overlay.
 
 ## Deviations From Paper
 - Dataset substitute: WikiText-103 instead of FineWeb-10B, because FineWeb-scale training is not realistic within the current 10 GPU-hour budget.
