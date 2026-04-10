@@ -646,8 +646,17 @@ From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length), the m
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
 ## Stop Justification
+
+Reached `core_claim`: the reusable environment contains working method, baseline, and evaluation code, and the reproduced scores support the paper's primary length-extrapolation claim on a scaled-down but nontrivial run. Higher milestones would require substantially more training or additional downstream/symbolic-regression experiments beyond the remaining practical budget.
