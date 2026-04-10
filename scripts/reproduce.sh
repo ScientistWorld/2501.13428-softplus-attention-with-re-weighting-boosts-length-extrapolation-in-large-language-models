@@ -29,13 +29,28 @@ echo "=========================================="
 bash scripts/baseline.sh
 bash scripts/method.sh
 
+# Find the most recent best checkpoints
+LSSAR_CKPT=$(ls -t /home/user/checkpoints/lssar_*_b8_*/lssar_best.pt 2>/dev/null | head -1 || ls -t /home/user/checkpoints/lssar_*_p15*/lssar_best.pt 2>/dev/null | head -1)
+SOFTMAX_CKPT=$(ls -t /home/user/checkpoints/softmax_*_b8_*/softmax_best.pt 2>/dev/null | head -1 || ls -t /home/user/checkpoints/softmax_gpt2-s/softmax_best.pt 2>/dev/null | head -1)
+
+if [ -z "$LSSAR_CKPT" ] || [ -z "$SOFTMAX_CKPT" ]; then
+    echo "ERROR: Checkpoints not found!"
+    echo "  LSSAR: $LSSAR_CKPT"
+    echo "  Softmax: $SOFTMAX_CKPT"
+    exit 1
+fi
+
+echo "LSSAR checkpoint: $LSSAR_CKPT"
+echo "Softmax checkpoint: $SOFTMAX_CKPT"
+
 python3 /home/user/scripts/run_eval.py \
-  --lssar_ckpt /home/user/checkpoints/lssar_gpt2-s_p15.0/lssar_best.pt \
-  --softmax_ckpt /home/user/checkpoints/softmax_gpt2-s/softmax_best.pt \
+  --lssar_ckpt "$LSSAR_CKPT" \
+  --softmax_ckpt "$SOFTMAX_CKPT" \
   --model_size gpt2-s \
   --seq_len 1024 \
   --eval_batches 8 \
   --passkey_trials 100 \
+  --val_tokens /home/user/data/wikitext-103/valid_tokens.pt \
   --output /home/user/scoring/scores.json
 
 echo ""
