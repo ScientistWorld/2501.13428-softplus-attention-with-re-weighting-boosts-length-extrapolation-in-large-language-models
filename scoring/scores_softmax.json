@@ -1,9 +1,9 @@
 {
   "length_extrapolation": {
-    "val_loss_1k": 5.802427530288696,
-    "val_loss_2k": 5.866113483905792,
-    "val_loss_4k": 5.949561774730682,
-    "val_loss_8k": 6.145569920539856
+    "val_loss_1k": 4.931416928768158,
+    "val_loss_2k": 5.056498974561691,
+    "val_loss_4k": 5.201576203107834,
+    "val_loss_8k": 5.483700722455978
   },
   "passkey_retrieval": {
     "accuracy_1k": 0.0,
