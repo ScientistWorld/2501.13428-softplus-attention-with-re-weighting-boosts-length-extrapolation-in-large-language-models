@@ -10,17 +10,19 @@ cd /home/user
 
 export PYTHONPATH="/home/user/environment/python/site-packages:${PYTHONPATH:-}"
 export PATH="/home/user/environment/python/bin:${PATH}"
-export HF_HOME="/home/user/data/hf_cache_runtime"
-export TRANSFORMERS_CACHE="$HF_HOME"
-export HF_DATASETS_CACHE="$HF_HOME/datasets"
-export TORCH_HOME="$HF_HOME/torch"
+# Container already sets HF_HOME, TRANSFORMERS_CACHE, HF_DATASETS_CACHE to shared paths
+# via --env flags. Local overrides are only needed if those aren't set.
+export HF_HOME="${HF_HOME:-/home/user/shared/hf_cache}"
+export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-/home/user/shared/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/hf_cache/datasets}"
+export TORCH_HOME="${TORCH_HOME:-/home/user/shared/hf_cache/torch}"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_DISABLE_TELEMETRY=1
 
 source /home/user/scripts/bootstrap_python.sh
 
-mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
+mkdir -p /home/user/logs /home/user/checkpoints /home/user/scoring
 
 MODE="${MODE:-eval_and_train}"
 SEQ_LEN="${SEQ_LEN:-1024}"
@@ -46,7 +48,11 @@ print("Python:", sys.executable)
 print("CUDA:", torch.cuda.is_available())
 if torch.cuda.is_available():
     print("Device:", torch.cuda.get_device_name(0))
-    print("Memory:", torch.cuda.get_device_properties(0).total_mem / 1e9, "GB")
+    try:
+        mem_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
+        print(f"Memory: {mem_gb:.1f} GB")
+    except Exception as e:
+        print(f"Memory: (could not determine: {e})")
 PY
 
 echo "MODE=$MODE SEQ_LEN=$SEQ_LEN MODEL_SIZE=$MODEL_SIZE"
