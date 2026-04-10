@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed container.def: removed merged setup.sh content from %post (set -euo pipefail fails in fakeroot). Now running Phase 1: comprehensive eval of 5000-step GPT-2 checkpoints + Phase 2: gpt2-s batch 8 for 15000 steps."
+notes: "Fixed total_mem->total_memory typo. Running Phase 1: comprehensive eval + Phase 2: gpt2-s batch 8 for 15K steps."
