@@ -1,7 +1,7 @@
 #!/bin/bash
 # Verify local Python artifacts needed by the reproduction environment.
 
-set -euo pipefail
+set -e
 
 export TMPDIR="${TMPDIR:-/dev/shm}"
 export HF_HOME="${HF_HOME:-/home/user/.cache/huggingface}"
