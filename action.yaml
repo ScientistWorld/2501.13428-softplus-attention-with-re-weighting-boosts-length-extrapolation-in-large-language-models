@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Fixed total_mem->total_memory typo. Running Phase 1: comprehensive eval + Phase 2: gpt2-s batch 8 for 15K steps."
+milestone: core_claim
+notes: "Train softmax gpt2-s b8 for 10K steps then comprehensively evaluate both models for length extrapolation. LSSAR b8 checkpoint already trained at step 14000."
