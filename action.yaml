@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
-gpus: 1
-test: false
-milestone: method_runs
-notes: ""
+action: done
+milestone: core_claim
+notes: "Core length extrapolation claim reproduced. LSSAR val_loss range (1K→8K): 0.12 vs Softmax 0.55 — 4.6x flatter. Absolute losses higher than paper due to smaller dataset/model, but relative pattern preserved."
