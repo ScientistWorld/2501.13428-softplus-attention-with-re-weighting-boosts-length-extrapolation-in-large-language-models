@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Final verification passed after cleaning scoring, docs, evaluator separation, and root artifacts; ready for gym use at core_claim."
+notes: "Final verification passed at core_claim; fixed standalone evaluator bootstrap issue and documented the unvalidated auxiliary 124M result as out of scope."
