@@ -8,6 +8,17 @@ The continuation audit found that the reproduction is a real implementation of t
 
 I fixed one benchmark hygiene issue found during audit: passkey accuracy in `eval/evaluate_model.py` now reports percentages to match `scoring/reference.json`, and the evaluator now uses the same numerically stable `ReLU^p` computation as the method code. The existing passkey scores are all zero, so the reported reproduction result is unchanged, but future nonzero passkey results will now be on the correct scale.
 
+## Eval-Only Job — 2026-04-10 06:58 UTC
+
+Job `cedc58d8-d61` completed successfully on one H200 GPU and regenerated `scoring/scores.json` from the existing final LSSAR and Softmax checkpoints. The container bootstrapped offline dependencies from `data/wheels`, CUDA was available, and `python3 validate.py --compare` passed inside the job. The refreshed length-extrapolation scores remain:
+
+| Model | val_loss@1K | val_loss@2K | val_loss@4K | val_loss@8K | Range |
+|-------|-------------|-------------|-------------|-------------|-------|
+| **LSSAR (p=15)** | 4.903 | 4.957 | 4.954 | 5.023 | **0.119** |
+| **Softmax** | 4.931 | 5.056 | 5.202 | 5.484 | **0.552** |
+
+I also suppressed an irrelevant GPT-2 tokenizer length advisory for the long-context passkey evaluator by setting `tokenizer.model_max_length` above the tested context length. This does not change scoring behavior; it only keeps future eval logs cleaner for RoPE length-extrapolation prompts.
+
 ## Core Claim: Length Extrapolation — REPRODUCED
 
 The paper's central claim is that LSSAR (Length Scaled Softplus Attention with Re-weighting) maintains nearly constant validation loss at sequence lengths far beyond the training length, while standard Softmax attention degrades significantly.

@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
 ### [2026-04-10 06:46] - core_claim
 - Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
 - Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.

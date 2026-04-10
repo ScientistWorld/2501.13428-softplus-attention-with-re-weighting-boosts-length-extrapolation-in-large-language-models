@@ -408,6 +408,9 @@ def evaluate_model(
 
     tokenizer = AutoTokenizer.from_pretrained("/home/user/data/tokenizer", local_files_only=True)
     tokenizer.pad_token = tokenizer.eos_token
+    # Passkey prompts intentionally exceed GPT-2's original 1024-token advisory
+    # because this benchmark measures length extrapolation with RoPE models.
+    tokenizer.model_max_length = max(int(seq_len * 8 + 512), int(getattr(tokenizer, "model_max_length", 0) or 0))
 
     val_tokens_path = _resolve_val_tokens_path(val_tokens_path)
     length_losses = evaluate_length_extrapolation(model, val_tokens_path, device, seq_len, max_batches=max_batches)

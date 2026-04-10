@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
+action: done
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Continuation audit restored core_claim and fixed eval hygiene (passkey percent scale and stable ReLU^p). Run eval-only test job to regenerate scores.json from existing LSSAR and Softmax checkpoints with the patched evaluator."
+notes: "Eval-only job cedc58d8-d61 completed successfully and regenerated scores.json. validate.py --compare passes; LSSAR p=15 remains near-flat from 1K-8K versus stronger Softmax degradation. Reproduction is complete at core_claim."
