@@ -29,7 +29,7 @@ mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 
 source /home/user/scripts/bootstrap_python.sh
 
-CHECKPOINT="${1:-/home/user/checkpoints/lssar_gpt2_s/lssar_best.pt}"
+CHECKPOINT="${1:-/home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt}"
 MODEL_TYPE="${2:-lssar}"
 OUTPUT="${3:-/home/user/scoring/scores.json}"
 MODEL_SIZE="${4:-gpt2-s}"

@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
-test: false
-milestone: method_runs
-notes: ""
+test: true
+milestone: core_claim
+notes: "Audit restored core_claim for length extrapolation and fixed passkey prompt construction; run eval-only job to regenerate scores.json from existing LSSAR and Softmax checkpoints and validate the artifacts."

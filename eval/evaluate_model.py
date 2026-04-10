@@ -329,19 +329,35 @@ def evaluate_passkey_retrieval(
         total = 0
         for trial in range(n_trials):
             key = vocab[trial % len(vocab)]
-            query = f"\nQuestion: What is the pass key?\nAnswer: {key}"
             key_prefix = f"\nPass key: {key}. Remember it.\n"
+            question = "\nQuestion: What is the pass key?\nAnswer:"
 
             target_token = tokenizer.encode(" " + key, add_special_tokens=False)[0]
-            filler_budget = max(ctx_len - len(tokenizer.encode(query, add_special_tokens=False)) - 32, 128)
-            start = random.randint(0, max(len(distractor_source) - 4000, 1))
-            filler_text = distractor_source[start : start + 4000]
-            insert_at = random.randint(0, max(len(filler_text) - 1, 0))
-            prompt_text = filler_text[:insert_at] + key_prefix + filler_text[insert_at:] + "\nQuestion: What is the pass key?\nAnswer:"
+            key_tokens = tokenizer.encode(key_prefix, add_special_tokens=False)
+            question_tokens = tokenizer.encode(question, add_special_tokens=False)
+            filler_budget = max(ctx_len - len(key_tokens) - len(question_tokens), 0)
 
-            prompt_tokens = tokenizer.encode(prompt_text, add_special_tokens=False)
-            if len(prompt_tokens) > filler_budget:
-                prompt_tokens = prompt_tokens[-filler_budget:]
+            source_window_chars = max(4000, filler_budget * 6)
+            start = random.randint(0, max(len(distractor_source) - source_window_chars, 0))
+            filler_text = distractor_source[start : start + source_window_chars]
+            filler_tokens = tokenizer.encode(filler_text, add_special_tokens=False)
+            if filler_tokens:
+                while len(filler_tokens) < filler_budget:
+                    filler_tokens.extend(filler_tokens[: filler_budget - len(filler_tokens)])
+            filler_tokens = filler_tokens[:filler_budget]
+
+            insert_at = random.randint(0, len(filler_tokens))
+            before = filler_tokens[:insert_at]
+            after = filler_tokens[insert_at:]
+            prompt_tokens = before + key_tokens + after + question_tokens
+            overflow = len(prompt_tokens) - ctx_len
+            if overflow > 0:
+                remove_before = min(overflow, len(before))
+                before = before[remove_before:]
+                overflow -= remove_before
+                if overflow > 0:
+                    after = after[:-overflow] if overflow < len(after) else []
+                prompt_tokens = before + key_tokens + after + question_tokens
 
             input_ids = torch.tensor([prompt_tokens], dtype=torch.long, device=device)
             with torch.no_grad():
