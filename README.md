@@ -641,6 +641,34 @@ From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length), the m
 
 </details>
 
+### Iteration 3: gpt-5.4
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 13m | **GPU**: 0.0h
+- **Jobs**: 30 total (12 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
 
 ---
 
@@ -649,6 +677,17 @@ From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length), the m
 **Current: core_claim**
 
 ## Progress Log
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
 
 ### [2026-04-10 05:31] - core_claim
 - Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
