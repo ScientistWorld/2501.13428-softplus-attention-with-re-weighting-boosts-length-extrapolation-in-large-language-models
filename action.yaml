@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Audit restored core_claim for length extrapolation and fixed passkey prompt construction; run eval-only job to regenerate scores.json from existing LSSAR and Softmax checkpoints and validate the artifacts."
+notes: "Continuation audit restored core_claim and fixed eval hygiene (passkey percent scale and stable ReLU^p). Run eval-only test job to regenerate scores.json from existing LSSAR and Softmax checkpoints with the patched evaluator."

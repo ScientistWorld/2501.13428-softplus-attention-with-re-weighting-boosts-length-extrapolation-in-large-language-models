@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
 ### [2026-04-10 05:31] - core_claim
 - Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
 - Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.

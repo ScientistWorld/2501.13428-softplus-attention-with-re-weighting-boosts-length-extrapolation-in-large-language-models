@@ -2,6 +2,12 @@
 
 ## Current Status: core_claim achieved
 
+## Continuation Audit — 2026-04-10 06:46 UTC
+
+The continuation audit found that the reproduction is a real implementation of the paper's attention algorithm, not a surrogate: `method/lssar_attention.py` contains LSSA with l2-normalized Q/K, Softplus, dynamic `log d * log N` scaling, row-wise l1 normalization, and the second-stage `ReLU^p` re-weighting with the paper's offset matrix. The evaluator is independent from `method/`; it defines a compatible model in `eval/` and `python3 validate.py --compare` passes the import separation check.
+
+I fixed one benchmark hygiene issue found during audit: passkey accuracy in `eval/evaluate_model.py` now reports percentages to match `scoring/reference.json`, and the evaluator now uses the same numerically stable `ReLU^p` computation as the method code. The existing passkey scores are all zero, so the reported reproduction result is unchanged, but future nonzero passkey results will now be on the correct scale.
+
 ## Core Claim: Length Extrapolation — REPRODUCED
 
 The paper's central claim is that LSSAR (Length Scaled Softplus Attention with Re-weighting) maintains nearly constant validation loss at sequence lengths far beyond the training length, while standard Softmax attention degrades significantly.

@@ -24,6 +24,21 @@ def _row_l1_normalize(x: torch.Tensor, eps: float = 1e-12) -> torch.Tensor:
     return x / denom
 
 
+def _stable_relu_power(x: torch.Tensor, p: float, eps: float = 1e-12) -> torch.Tensor:
+    """Compute ReLU(x)^p without materializing overflow-prone intermediates."""
+    x_pos = F.relu(x.float())
+    positive = x_pos > 0
+    log_weights = torch.where(
+        positive,
+        p * torch.log(x_pos.clamp_min(eps)),
+        torch.full_like(x_pos, float("-inf")),
+    )
+    row_max = torch.amax(log_weights, dim=-1, keepdim=True)
+    row_max = torch.where(torch.isfinite(row_max), row_max, torch.zeros_like(row_max))
+    weights = torch.exp(log_weights - row_max)
+    return torch.where(positive, weights, torch.zeros_like(weights)).to(x.dtype)
+
+
 class RMSNorm(nn.Module):
     def __init__(self, dim: int, eps: float = 1e-6):
         super().__init__()
@@ -109,8 +124,8 @@ class LSSARAttention(nn.Module):
             attn = attn * mask
         attn = _row_l1_normalize(attn)
 
-        sharpened = torch.pow(
-            F.relu(attn * self._n_matrix.unsqueeze(0).unsqueeze(0) - self._offset_matrix.unsqueeze(0).unsqueeze(0)),
+        sharpened = _stable_relu_power(
+            attn * self._n_matrix.unsqueeze(0).unsqueeze(0) - self._offset_matrix.unsqueeze(0).unsqueeze(0),
             self.p,
         )
         sharpened = _row_l1_normalize(sharpened)
@@ -366,7 +381,7 @@ def evaluate_passkey_retrieval(
             correct += int(pred == target_token)
             total += 1
 
-        results[ctx_len] = correct / max(total, 1)
+        results[ctx_len] = 100.0 * correct / max(total, 1)
     return results
 
 
