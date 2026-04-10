@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim
-notes: "Core claim reproduced: LSSAR shows 4.6x flatter val_loss degradation across 1K-8K vs Softmax (0.12 range vs 0.55 range), matching paper's pattern. Environment is fully packaged."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
