@@ -2,11 +2,23 @@
 
 ## Current Status: core_claim achieved
 
-## Pending Eval-Only Job — 2026-04-10 07:23 UTC
+## Final Verification — 2026-04-10 07:34 UTC
 
-The next submitted job is evaluation-only. It first regenerates the verified primary `scoring/scores.json` from the 45M LSSAR and Softmax checkpoints, then evaluates the existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+Final verification preserved `core_claim`. The official gym score remains the reproduced 45M length-extrapolation comparison in `scoring/scores.json`; the auxiliary GPT-2-124M checkpoint evaluation was prepared but was not completed as a validated job result, so it does not justify `core_claim_plus`.
 
-This does not change the milestone yet. If the fresh 124M auxiliary results again show a smaller 1K-to-8K loss range for LSSAR than the matched Softmax baseline, the workspace can move from `core_claim` to `core_claim_plus` because the core length-extrapolation claim will have been reproduced on an additional model-size setting.
+I rechecked the public gym boundary: `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the problem and metrics without exposing the paper's solution details. The reproduced score includes both the benefit metric (`loss_range_1k_to_8k`) and the training-length constraint (`val_loss_1k`).
+
+One issue was fixed during verification: `scripts/evaluate.sh` sourced the method runtime bootstrap even though it only wraps raw metric JSON with standard-library Python. That was unnecessary and could try to unpack the cp310 torch wheelhouse on the login node's Python 3.12. The script now calls only `eval/evaluate_model.py`, and the standalone smoke test succeeded:
+
+```bash
+bash scripts/evaluate.sh scoring/scores.json lssar_p15 tmp/final_verify_scores.json
+```
+
+Validation checks passed:
+
+- `python3 validate.py --compare`
+- `bash -n scripts/run.sh scripts/evaluate.sh scripts/reproduce.sh scripts/method.sh scripts/baseline.sh scripts/download.sh environment/setup.sh environment/container.def`
+- `python3 -m py_compile eval/evaluate_model.py method/checkpoint_eval.py scripts/run_eval.py data/text_dataset.py data/prepare_wikitext.py`
 
 ## Continuation Audit — 2026-04-10 06:46 UTC
 

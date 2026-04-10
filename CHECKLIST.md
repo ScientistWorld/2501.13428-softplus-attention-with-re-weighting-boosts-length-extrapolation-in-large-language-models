@@ -41,4 +41,4 @@
 ## Milestones
 - [x] `method_runs` — LSSAR code executes end-to-end without errors
 - [x] `core_claim` — Length extrapolation reproduced (LSSAR 0.12 range vs Softmax 0.55 range at 1K→8K)
-- [ ] `core_claim_plus` — Pending auxiliary GPT-2-124M scaled evaluation job
+- [ ] `core_claim_plus` — Auxiliary GPT-2-124M scaled evaluation was prepared but not completed as a validated result

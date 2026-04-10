@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
 ### [2026-04-10 07:23] - core_claim
 - Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
 - Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
