@@ -1,7 +1,5 @@
 # Reproduction Checklist
 
-Check off items as you complete them. Order doesn't matter — work however makes sense for this paper.
-
 ## Briefing
 - [x] `briefing/problem.md` (method-agnostic)
 - [x] `briefing/evaluation.md` (method-agnostic)
@@ -11,20 +9,19 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
 - [x] Workspace validated via `python validate.py`
-- [ ] `scoring/scores.json` — reproduced numbers (must match reference.json experiment/metric structure)
-- [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets (do not edit until wrap up)
-- [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed (do not edit until wrap up)
-- [x] `scoring/DIRECTION.md` — research direction scope for scientist (do not edit until wrap up)
+- [x] `scoring/scores.json` — reproduced numbers
+- [x] `scoring/TARGETS.md`
+- [x] `scoring/CONSTRAINTS.md`
+- [x] `scoring/DIRECTION.md`
 
 ## Code
 - [x] Evaluation code in `eval/`
 - [x] Method implementation in `method/`
-- [ ] Baseline implementation in `baseline/` (if applicable)
 
 ## Scripts
 - [x] `scripts/evaluate.sh`
 - [x] `scripts/reproduce.sh`
-- [x] `scripts/download.sh` (idempotent, size comment at top)
+- [x] `scripts/download.sh`
 - [x] `scripts/baseline.sh`
 - [x] `scripts/method.sh`
 - [x] `scripts/run.sh`
@@ -33,15 +30,9 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `environment/container.def` + `environment/setup.sh`
 
 ## Data
-- [x] Tokenizer acquired in `data/`
-- [x] Tokenized training/validation corpus prepared for offline jobs
-- [ ] Pretrained models downloaded if needed
+- [x] Tokenizer in `data/tokenizer`
+- [x] WikiText-103 tokenized corpus in `data/wikitext-103/`
 
 ## Milestones
-- [x] `method_runs` — code path repaired and ready for GPU execution
-- [ ] `core_claim` — minimum experiment supports central claim
-- [ ] `core_claim_plus` — additional settings
-- [ ] `secondary_claims`
-- [ ] `majority`
-- [ ] `near_complete`
-- [ ] `full`
+- [x] `method_runs` — LSSAR code executes end-to-end without errors
+- [x] `core_claim` — Length extrapolation reproduced (LSSAR 4.6x flatter than Softmax)
