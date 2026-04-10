@@ -1,54 +1,30 @@
 # Evaluation Targets
 
-This file defines what a scientist's results will be measured against. Every experiment listed here corresponds to an entry in `scoring/scores.json`.
+Every experiment listed here corresponds to an entry in `scoring/scores.json`.
 
----
+## Primary: length_extrapolation
 
-## Primary: Length Extrapolation
+**What it tests:** Whether a model trained at a fixed context length keeps validation loss stable at longer inference contexts.
 
-**What it tests:** Whether the model's validation loss remains stable when evaluated at sequence lengths far beyond the training length.
+**Primary metric:** `loss_range_1k_to_8k`, lower is better. This is the range between the best and worst validation loss measured at 1K, 2K, 4K, and 8K tokens.
 
-**Primary metric:** `val_loss_8k` — lower is better. The core claim is that loss should remain nearly constant from 1K to 8K tokens.
+**Constraint metric:** `val_loss_1k`, lower is better. A method must remain competitive at the training length; a flat but uniformly bad model is not a successful solution.
 
-**How to run evaluation:**
+**How to run evaluation:** provide a raw metric JSON file and the method name to score:
+
 ```bash
-bash scripts/evaluate.sh /home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt lssar /home/user/scoring/scores_lssar.json gpt2-s
-bash scripts/evaluate.sh /home/user/checkpoints/softmax_gpt2-s_b8_10000steps/softmax_best.pt softmax /home/user/scoring/scores_softmax.json gpt2-s
+bash scripts/evaluate.sh <raw_metrics_json> <method_name> <output_path>
 ```
-Then combine with `scripts/run_eval.py` or manually merge into `scoring/scores.json`.
 
-**Key finding from reproduction:**
-- LSSAR (p=15): val_loss range 1K→8K = 0.12 (nearly flat)
-- Softmax: val_loss range 1K→8K = 0.55 (degrades significantly)
-- LSSAR is **4.6x flatter** than Softmax
+The raw metric JSON must contain `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, and `val_loss_8k`, either at top level, inside `length_extrapolation`, or inside a compatible `scores.json` structure. For the existing reproduced checkpoints, `scripts/run.sh` runs the solution-side checkpoint evaluator and writes `scoring/scores.json`.
 
----
+**Current reproduced baseline:**
 
-## Constraint: Training-Length Performance
+| Method | val_loss_1k | val_loss_8k | loss_range_1k_to_8k |
+| --- | ---: | ---: | ---: |
+| Candidate reproduction | 4.903 | 5.023 | 0.119 |
+| Matched reference baseline | 4.931 | 5.484 | 0.552 |
 
-**What it tests:** LSSAR must not sacrifice performance at the training sequence length. A scientist who improves extrapolation but degrades 1K performance has not advanced the method.
+## Unscored Paper Context
 
-**Constraint metric:** `val_loss_1k` — lower is better. Must be competitive with the matched Softmax baseline (±0.1 is acceptable; exceeding it is preferred).
-
-**How to run:** Same as above — the `val_loss_1k` field in `scoring/scores.json` is the constraint metric.
-
----
-
-## Secondary: Passkey Retrieval (Exploratory)
-
-**What it tests:** The model's ability to retrieve a specific token from a long distracting context — a direct test of whether relevant tokens remain accessible at extrapolation lengths.
-
-**Metric:** `accuracy_1k5`, `accuracy_4k`, `accuracy_8k` — higher is better.
-
-**Note:** In our reproduction, both LSSAR and Softmax show 0% passkey accuracy. This is expected given the smaller model (45M params) trained on less data (~117M tokens) vs the paper's 124M params on FineWeb-10B (~10B tokens). The scores are still recorded for completeness but do not demonstrate the paper's passkey claim.
-
-**How to run:** Same `evaluate_model()` function computes passkey accuracy. Pass `--passkey_trials 100` for more trials.
-
----
-
-## Compliance Checklist
-
-- [x] Length extrapolation measured at 1K, 2K, 4K, 8K with same model weights
-- [x] Training-length (1K) performance competitive with Softmax baseline
-- [x] Passkey retrieval measured at 1K, 1.5K, 4K, 8K
-- [x] Same model architecture used for both LSSAR and baseline comparison
+The paper also evaluates long-context retrieval and downstream benchmark performance. The scaled reproduction measured retrieval accuracy but produced all-zero results, so retrieval is intentionally excluded from `scoring/scores.json` to avoid making a failed scaled-down metric part of the gym score. Future work can add it back after obtaining meaningful nonzero results and updating this file, `scoring/EXPERIMENTS.md`, and `scoring/scores.json` together.

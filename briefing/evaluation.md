@@ -1,63 +1,47 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results.
+This file defines how success is measured. It intentionally describes the task and metrics without specifying any solution algorithm.
 
-## Metrics
+## Primary Metric: Length Extrapolation
 
-### 1. Validation Loss Extrapolation (Primary)
-- **Metric**: Cross-entropy validation loss evaluated at multiple sequence lengths
-- **Measurement**: Train a language model at a fixed sequence length (e.g., 1024 tokens). Evaluate validation loss at 1K, 2K, 4K, 8K, and 16K tokens.
-- **Success indicator**: Validation loss should remain stable (nearly constant) as sequence length increases, rather than degrading rapidly.
+- **Metric:** Cross-entropy validation loss evaluated at several inference sequence lengths.
+- **Procedure:** Train matched autoregressive language models at a fixed context length, then evaluate the same checkpoints at longer context lengths without any long-context fine-tuning.
+- **Reported fields:** `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, `val_loss_8k`, and `loss_range_1k_to_8k`.
+- **Success indicator:** `loss_range_1k_to_8k` should be small while `val_loss_1k` remains competitive with the matched reference baseline.
 
-### 2. Passkey Retrieval Accuracy
-- **Metric**: Accuracy on "needle-in-a-haystack" retrieval tasks
-- **Procedure**: Insert a random passkey token (e.g., a random number) at a random position within a long distracting context. The model must correctly retrieve the passkey token's value.
-- **Measurement**: Report accuracy at different context lengths (1K to 8K tokens), averaged over 100 random trials.
-- **Success indicator**: Non-zero accuracy at extrapolation lengths where standard attention achieves 0%.
+## Secondary Paper Targets
 
-### 3. Downstream Task Performance
-- **Metrics**: Standard benchmarks — ARC-E, ARC-C, HellaSwag, PIQA, MMLU, SciQ (accuracy), SummScreen (ROUGE-1)
-- **Success indicator**: Performance comparable to or better than standard Softmax attention.
+The paper also reports long-context retrieval and downstream benchmark results. These remain useful context in `scoring/reference.json`, but the current reproduced gym score uses length extrapolation only because the scaled reproduction did not produce meaningful nonzero retrieval accuracy.
 
-## Baselines and Targets
+### Long-Context Retrieval
 
-From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length), the matched baseline and proposed system are compared on the same model scale and training setup:
+- **Metric:** Accuracy on a needle-in-a-haystack retrieval task.
+- **Procedure:** Insert a random passkey at a random position within a long distracting context, then prompt the model to recover it.
+- **Reported lengths:** 1K, 1.5K, 4K, and 8K tokens.
+- **Success indicator:** Accuracy should remain nonzero at extrapolation lengths where the matched reference baseline fails.
 
-### Length Extrapolation (Validation Loss — lower is better)
-| Seq Length | Baseline | Proposed |
-|-----------|---------|-------------|
+### Downstream Tasks
+
+- **Metrics:** ARC-E, ARC-C, HellaSwag, PIQA, MMLU, SciQ, and SummScreen.
+- **Success indicator:** Performance should remain comparable to or better than a matched reference baseline.
+
+## Paper Reference Targets
+
+The paper reports the following length-extrapolation losses for a matched baseline and candidate system trained at 1K context:
+
+| Sequence Length | Baseline Loss | Candidate Loss |
+| --- | ---: | ---: |
 | 1K | 3.1911 | 3.1905 |
 | 2K | 4.1662 | 3.1930 |
 | 4K | 5.4513 | 3.2291 |
 | 8K | 6.2823 | 3.3171 |
 
-### Passkey Retrieval Accuracy (%)
-| Context Length | Baseline | Proposed |
-|--------------|---------|-------------|
-| 1K | 64% | 86% |
-| 1.5K | 0% | 45% |
-| 4K | 0% | 20% |
-| 8K | 0% | ~5% |
-
-### Downstream Tasks (GPT-2-124M, FineWeb-10B)
-| Task | Baseline | Proposed |
-|------|---------|-------|
-| ARC-E | 39.77 | 40.57 |
-| ARC-C | 23.72 | 22.61 |
-| HellaSwag | 32.42 | 33.03 |
-| PIQA | 64.09 | 65.34 |
-| MMLU | 22.97 | 22.97 |
-| SciQ | 60.6 | 62.1 |
-| SummScreen | 1.682 | 6.309 |
+For retrieval accuracy, the paper reports that the baseline reaches 64% at 1K and 0% at 1.5K and beyond, while the candidate reaches 86% at 1K, 45% at 1.5K, 20% at 4K, and nonzero accuracy at 8K.
 
 ## Evaluation Protocol
 
-1. **Training**: Train matched language models at sequence length 1024 on FineWeb-10B or a documented substitute. Keep architecture scale, optimizer budget, and training length aligned across compared methods.
-
-2. **Length Extrapolation Evaluation**: After training, evaluate validation loss at multiple inference sequence lengths (1K, 2K, 4K, 8K, 16K). Use the same held-out data across methods.
-
-3. **Passkey Retrieval**: For each evaluation sequence length, generate 100 random test cases. Each test case: insert a passkey (random integer) at a random position in a distracting context. Measure retrieval accuracy.
-
-4. **Downstream Benchmarks**: Use a common zero-shot evaluation harness for standard NLP benchmarks.
-
-5. **Reporting**: Report all metrics with clear distinction between training-length and extrapolation-length evaluations, and keep the baseline and proposed system directly comparable.
+1. Train all compared methods at the same training context length and with a matched training budget.
+2. Evaluate all methods on the same held-out validation data at 1K, 2K, 4K, and 8K tokens.
+3. Use the same checkpoint for all evaluation lengths; do not fine-tune or continue training at longer lengths.
+4. Report `loss_range_1k_to_8k` as the primary flatness score and `val_loss_1k` as the training-length constraint.
+5. If reporting retrieval or downstream results, use the same data generation and benchmark harness across methods.

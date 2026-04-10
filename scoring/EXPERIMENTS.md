@@ -2,8 +2,6 @@
 
 ## length_extrapolation
 
-Tests whether the model's validation loss remains stable when evaluated at sequence lengths significantly longer than the training length. The core claim is that the proposed attention mechanism maintains nearly constant loss at 8K tokens even when trained at only 1K tokens, whereas standard attention shows catastrophic degradation.
+Tests whether a trained autoregressive language model keeps validation loss stable when evaluated at sequence lengths longer than the training length. The key quantity is the loss range from 1K to 8K tokens, with 1K loss retained as a constraint so a method cannot look good by being uniformly poor.
 
-## passkey_retrieval
-
-Tests the model's ability to retrieve specific information from a long distracting context. A passkey is inserted into filler text and the model is queried for it at the end of the prompt. This checks whether the same trained model can still focus on a single relevant token when the context is much longer than the training window.
+This is the only reproduced experiment included in `scoring/scores.json`. Paper-reported retrieval and downstream results remain in `scoring/reference.json` for context, but they are not part of the reproduced gym score until they are meaningfully reproduced.

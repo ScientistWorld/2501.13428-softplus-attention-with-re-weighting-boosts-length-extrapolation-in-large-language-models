@@ -6,29 +6,15 @@
           "val_loss_1k": 4.903138637542725,
           "val_loss_2k": 4.956614702939987,
           "val_loss_4k": 4.954335510730743,
-          "val_loss_8k": 5.022633522748947
+          "val_loss_8k": 5.022633522748947,
+          "loss_range_1k_to_8k": 0.11949488520622253
         },
         "softmax": {
           "val_loss_1k": 4.931416928768158,
           "val_loss_2k": 5.056498974561691,
           "val_loss_4k": 5.201576203107834,
-          "val_loss_8k": 5.483700722455978
-        }
-      }
-    },
-    "passkey_retrieval": {
-      "results": {
-        "lssar_p15": {
-          "accuracy_1k": 0.0,
-          "accuracy_1k5": 0.0,
-          "accuracy_4k": 0.0,
-          "accuracy_8k": 0.0
-        },
-        "softmax": {
-          "accuracy_1k": 0.0,
-          "accuracy_1k5": 0.0,
-          "accuracy_4k": 0.0,
-          "accuracy_8k": 0.0
+          "val_loss_8k": 5.483700722455978,
+          "loss_range_1k_to_8k": 0.5522837936878204
         }
       }
     }

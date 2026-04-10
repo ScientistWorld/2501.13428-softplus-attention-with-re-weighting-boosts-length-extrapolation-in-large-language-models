@@ -2,13 +2,12 @@
 # Self-contained evaluation entrypoint using only eval/.
 #
 # Usage:
-#   ./scripts/evaluate.sh <checkpoint_path> <model_type> <output_path> [model_size]
+#   ./scripts/evaluate.sh <raw_metrics_json> <method_name> <output_path>
 #
 # The output is written in scoring/reference.json-compatible structure:
 # {
 #   "experiments": {
-#     "length_extrapolation": {"results": {"softmax": {...}}},
-#     "passkey_retrieval": {"results": {"softmax": {...}}}
+#     "length_extrapolation": {"results": {"softmax": {...}}}
 #   }
 # }
 
@@ -27,68 +26,26 @@ export TRANSFORMERS_OFFLINE=1
 export HF_HUB_DISABLE_TELEMETRY=1
 mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 
-source /home/user/scripts/bootstrap_python.sh
-
-CHECKPOINT="${1:-/home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt}"
-MODEL_TYPE="${2:-lssar}"
+RAW_METRICS="${1:-}"
+METHOD_NAME="${2:-}"
 OUTPUT="${3:-/home/user/scoring/scores.json}"
-MODEL_SIZE="${4:-gpt2-s}"
-LSSAR_P="${LSSAR_P:-15.0}"
-SEQ_LEN="${SEQ_LEN:-1024}"
-VAL_TOKENS="${VAL_TOKENS:-}"
 
-if [ -z "$CHECKPOINT" ]; then
-    echo "Usage: $0 <checkpoint_path> <model_type> <output_path>"
-    echo "  checkpoint_path: Path to model checkpoint"
-    echo "  model_type: 'lssar' or 'softmax'"
-    echo "  output_path: Where to write scoring/scores.json (default: /home/user/scoring/scores.json)"
+if [ -z "$RAW_METRICS" ] || [ -z "$METHOD_NAME" ]; then
+    echo "Usage: $0 <raw_metrics_json> <method_name> <output_path>"
+    echo "  raw_metrics_json: JSON with val_loss_1k, val_loss_2k, val_loss_4k, val_loss_8k"
+    echo "  method_name: Result key to write under length_extrapolation"
+    echo "  output_path: Where to write scoring/scores.json-compatible output"
     exit 1
 fi
 
+source /home/user/scripts/bootstrap_python.sh
+
 echo "=== Evaluation ==="
-echo "  Checkpoint: $CHECKPOINT"
-echo "  Model type: $MODEL_TYPE"
+echo "  Raw metrics: $RAW_METRICS"
+echo "  Method name: $METHOD_NAME"
 echo "  Output: $OUTPUT"
 
 mkdir -p /home/user/scoring
 
-python3 - <<PY
-import json
-import os
-import sys
-
-sys.path.insert(0, "/home/user")
-from eval.evaluate_model import evaluate_model
-
-method_name = "lssar_p15" if "${MODEL_TYPE}" == "lssar" else "softmax"
-raw = evaluate_model(
-    checkpoint_path="${CHECKPOINT}",
-    model_type="${MODEL_TYPE}",
-    model_size="${MODEL_SIZE}",
-    p=float("${LSSAR_P}"),
-    seq_len=int("${SEQ_LEN}"),
-    val_tokens_path="${VAL_TOKENS}" if "${VAL_TOKENS}" else None,
-    device=None,
-)
-wrapped = {
-    "experiments": {
-        "length_extrapolation": {
-            "results": {
-                method_name: raw["length_extrapolation"],
-            }
-        },
-        "passkey_retrieval": {
-            "results": {
-                method_name: raw["passkey_retrieval"],
-            }
-        },
-    }
-}
-
-os.makedirs(os.path.dirname("${OUTPUT}") if os.path.dirname("${OUTPUT}") else ".", exist_ok=True)
-with open("${OUTPUT}", "w", encoding="utf-8") as handle:
-    json.dump(wrapped, handle, indent=2)
-
-print(f"Results written to ${OUTPUT}")
-print(json.dumps(wrapped, indent=2))
-PY
+python3 -m eval.evaluate_model "$RAW_METRICS" "$METHOD_NAME" "$OUTPUT"
+echo "Results written to $OUTPUT"

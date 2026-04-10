@@ -85,10 +85,18 @@ fi
 echo ""
 echo "Best checkpoint: $BEST_CKPT"
 
-# Evaluate
+# Evaluate the checkpoint, then pass raw metrics through the method-agnostic scorer.
 if [ -n "$BEST_CKPT" ]; then
     echo "Running evaluation..."
-    bash scripts/evaluate.sh "$BEST_CKPT" "$MODEL_TYPE" "/home/user/scoring/scores_softmax.json" "$MODEL_SIZE"
+    RAW_METRICS="/home/user/scoring/raw_softmax_metrics.json"
+    python3 -m method.checkpoint_eval \
+        --checkpoint "$BEST_CKPT" \
+        --model_type "$MODEL_TYPE" \
+        --model_size "$MODEL_SIZE" \
+        --seq_len "$SEQ_LEN" \
+        --val_tokens "$VAL_TOKENS" \
+        --output "$RAW_METRICS"
+    bash scripts/evaluate.sh "$RAW_METRICS" "softmax" "/home/user/scoring/scores_softmax.json"
 fi
 
 echo ""

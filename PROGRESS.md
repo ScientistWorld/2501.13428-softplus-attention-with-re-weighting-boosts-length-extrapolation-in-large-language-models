@@ -19,6 +19,18 @@ Job `cedc58d8-d61` completed successfully on one H200 GPU and regenerated `scori
 
 I also suppressed an irrelevant GPT-2 tokenizer length advisory for the long-context passkey evaluator by setting `tokenizer.model_max_length` above the tested context length. This does not change scoring behavior; it only keeps future eval logs cleaner for RoPE length-extrapolation prompts.
 
+## Final Verification — 2026-04-10 07:17 UTC
+
+Final verification kept the milestone at `core_claim` but tightened the gym boundary. The reproduced `scores.json` now includes only `length_extrapolation`; the all-zero scaled retrieval results remain documented as a limitation but are not part of the competitive score. The primary gym metric is `loss_range_1k_to_8k`, with `val_loss_1k` retained as a training-length constraint.
+
+The checkpoint-specific evaluator was moved to `method/checkpoint_eval.py`, while `eval/evaluate_model.py` now only wraps raw metric JSON into the method-agnostic scoring format. From-scratch-facing documents were reviewed and rewritten to avoid solution details, and root-level scratch artifacts were removed from version control.
+
+Verification checks passed:
+
+- `python3 validate.py --compare`
+- `python3 -m py_compile eval/evaluate_model.py method/checkpoint_eval.py scripts/run_eval.py`
+- `python3 -m eval.evaluate_model scoring/scores.json lssar_p15 tmp/verify_scores_lssar.json`
+
 ## Core Claim: Length Extrapolation — REPRODUCED
 
 The paper's central claim is that LSSAR (Length Scaled Softplus Attention with Re-weighting) maintains nearly constant validation loss at sequence lengths far beyond the training length, while standard Softmax attention degrades significantly.
@@ -51,7 +63,7 @@ The absolute loss values are higher (due to less training data), but the **relat
 
 2. **Training pipeline** (`method/train.py`): GPT-2 architecture with RoPE, trained on WikiText-103
 
-3. **Evaluation pipeline** (`eval/evaluate_model.py`): Computes val_loss at 1K/2K/4K/8K and passkey retrieval accuracy
+3. **Evaluation pipeline**: `method/checkpoint_eval.py` computes raw checkpoint metrics for the reproduced method and baseline; `eval/evaluate_model.py` converts raw length metrics into the method-agnostic gym scoring format.
 
 ## What Remains
 

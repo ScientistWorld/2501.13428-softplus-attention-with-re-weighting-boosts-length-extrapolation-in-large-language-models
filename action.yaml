@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Eval-only job cedc58d8-d61 completed successfully and regenerated scores.json. validate.py --compare passes; LSSAR p=15 remains near-flat from 1K-8K versus stronger Softmax degradation. Reproduction is complete at core_claim."
+notes: "Final verification passed after cleaning scoring, docs, evaluator separation, and root artifacts; ready for gym use at core_claim."

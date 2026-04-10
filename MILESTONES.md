@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
 ### [2026-04-10 06:58] - core_claim
 - Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
 - In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.

@@ -1,20 +1,21 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
 ## Research Question
 
-Autoregressive language models are usually trained with a fixed context length, but in practice they are often asked to process much longer inputs at inference time. Performance commonly degrades sharply once evaluation sequences exceed the training length: validation loss rises, retrieval of distant information fails, and attention may become dominated by position-dependent artifacts rather than relevant content. The problem is to design a language model that preserves long-context behavior without needing to retrain at the target length.
+Autoregressive language models are usually trained with a fixed context length, but users often ask them to process longer inputs at inference time. Performance can degrade sharply once evaluation sequences exceed the training length: validation loss rises, retrieval of distant information fails, and the model may over-focus on position-dependent artifacts instead of relevant content.
+
+The problem is to design a language model or modeling method that preserves useful behavior at inference contexts longer than those seen during training, without relying on additional long-context fine-tuning at the target evaluation length.
 
 ## Why It Matters
 
-Length extrapolation matters for any deployment where the useful context exceeds the affordable training window, including long documents, multi-turn conversations, and code repositories. If extrapolation fails, the user must either drop context or pay the cost of longer-context training. A solution that preserves behavior beyond the training window makes long-context use cheaper and more practical.
+Length extrapolation matters wherever useful context exceeds the affordable training window, including long documents, multi-turn conversations, and code repositories. If extrapolation fails, a system must either drop context or pay the cost of training directly at longer lengths. A solution that preserves behavior beyond the training window makes long-context use cheaper and more practical.
 
 ## Success Criteria
 
 A successful solution should:
-1. **Maintain stable validation loss** at inference sequence lengths far beyond the training length (e.g., 8K-16K tokens when trained on 1K)
-2. **Enable effective retrieval** of specific tokens (passkeys) within long distracting contexts
-3. **Achieve competitive or superior performance** on standard downstream benchmarks relative to a matched baseline
-4. **Ensure numerical stability** during training and inference
-5. **Avoid pathological position bias** so that relevant long-range tokens remain accessible
+
+1. Maintain stable validation loss at inference sequence lengths far beyond the training length, such as 8K tokens after training at 1K tokens.
+2. Preserve competitive validation loss at the original training length, so extrapolation is not achieved by making the model uniformly worse.
+3. Retrieve specific information from long distracting contexts better than a matched reference baseline.
+4. Remain numerically stable during training and inference.
+5. Avoid pathological position bias so relevant long-range tokens remain accessible.

@@ -3,12 +3,13 @@
     "length_extrapolation": {
       "description": "Validation loss at different sequence lengths (Table 1). Trained on GPT-2-124M with FineWeb-10B at 1K seq len. Lower is better.",
       "weight": 0.4,
-      "primary_metric": "val_loss_8k",
+      "primary_metric": "loss_range_1k_to_8k",
       "metrics": {
         "val_loss_1k": {"higher_is_better": false, "coefficient": -1.0},
         "val_loss_2k": {"higher_is_better": false, "coefficient": -0.8},
         "val_loss_4k": {"higher_is_better": false, "coefficient": -0.6},
-        "val_loss_8k": {"higher_is_better": false, "coefficient": -2.0}
+        "val_loss_8k": {"higher_is_better": false, "coefficient": -1.0},
+        "loss_range_1k_to_8k": {"higher_is_better": false, "coefficient": -3.0}
       },
       "results": {
         "softmax": {
@@ -16,28 +17,32 @@
           "val_loss_1k": 3.1911,
           "val_loss_2k": 4.1662,
           "val_loss_4k": 5.4513,
-          "val_loss_8k": 6.2823
+          "val_loss_8k": 6.2823,
+          "loss_range_1k_to_8k": 3.0912
         },
         "lssa": {
           "type": "proposed",
           "val_loss_1k": 3.1905,
           "val_loss_2k": 4.1301,
           "val_loss_4k": 5.2960,
-          "val_loss_8k": 5.9403
+          "val_loss_8k": 5.9403,
+          "loss_range_1k_to_8k": 2.7498
         },
         "lssar_p3": {
           "type": "proposed",
           "val_loss_1k": 3.1782,
           "val_loss_2k": 4.2383,
           "val_loss_4k": 5.4056,
-          "val_loss_8k": 6.3007
+          "val_loss_8k": 6.3007,
+          "loss_range_1k_to_8k": 3.1225
         },
         "lssar_p15": {
           "type": "proposed",
           "val_loss_1k": 3.1905,
           "val_loss_2k": 3.1930,
           "val_loss_4k": 3.2291,
-          "val_loss_8k": 3.3171
+          "val_loss_8k": 3.3171,
+          "loss_range_1k_to_8k": 0.1266
         }
       }
     },

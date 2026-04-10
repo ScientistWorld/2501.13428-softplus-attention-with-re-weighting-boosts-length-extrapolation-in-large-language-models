@@ -87,10 +87,19 @@ fi
 echo ""
 echo "Best checkpoint: $BEST_CKPT"
 
-# Evaluate
+# Evaluate the checkpoint, then pass raw metrics through the method-agnostic scorer.
 if [ -n "$BEST_CKPT" ]; then
     echo "Running evaluation..."
-    bash scripts/evaluate.sh "$BEST_CKPT" "$MODEL_TYPE" "/home/user/scoring/scores_lssar.json" "$MODEL_SIZE"
+    RAW_METRICS="/home/user/scoring/raw_lssar_metrics.json"
+    python3 -m method.checkpoint_eval \
+        --checkpoint "$BEST_CKPT" \
+        --model_type "$MODEL_TYPE" \
+        --model_size "$MODEL_SIZE" \
+        --p "$P" \
+        --seq_len "$SEQ_LEN" \
+        --val_tokens "$VAL_TOKENS" \
+        --output "$RAW_METRICS"
+    bash scripts/evaluate.sh "$RAW_METRICS" "lssar_p15" "/home/user/scoring/scores_lssar.json"
 fi
 
 echo ""

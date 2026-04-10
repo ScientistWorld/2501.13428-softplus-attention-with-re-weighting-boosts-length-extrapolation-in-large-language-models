@@ -8,7 +8,7 @@ import json
 import os
 
 sys.path.insert(0, '/home/user')
-from eval.evaluate_model import evaluate_model
+from method.checkpoint_eval import evaluate_model
 
 
 def format_scores(lssar_results, softmax_results):
@@ -23,15 +23,6 @@ def format_scores(lssar_results, softmax_results):
     if softmax_results and 'length_extrapolation' in softmax_results:
         scores['experiments']['length_extrapolation']['results']['softmax'] = \
             softmax_results['length_extrapolation']
-
-    # Passkey retrieval experiment
-    scores['experiments']['passkey_retrieval'] = {'results': {}}
-    if lssar_results and 'passkey_retrieval' in lssar_results:
-        scores['experiments']['passkey_retrieval']['results']['lssar_p15'] = \
-            lssar_results['passkey_retrieval']
-    if softmax_results and 'passkey_retrieval' in softmax_results:
-        scores['experiments']['passkey_retrieval']['results']['softmax'] = \
-            softmax_results['passkey_retrieval']
 
     return scores
 

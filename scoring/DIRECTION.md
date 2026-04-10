@@ -1,28 +1,27 @@
 # Research Direction
 
-These files define the research direction a scientist must follow when working within this environment.
+This gym is about improving length extrapolation in autoregressive language models.
 
 ## Research Problem
-This paper improves length extrapolation in Large Language Models. The core question is: how can transformers maintain performance when processing sequences much longer than they were trained on? Specifically, how can we prevent attention scores from becoming smooth and uniform as sequence length increases, which causes validation loss to degrade and relevant tokens to become inaccessible?
 
-## Core Contribution
-The paper's key insight is that the standard Softmax attention has two deficiencies: (1) numerical instability from the exp() function and attention smoothing as length grows, and (2) inability to maintain focused peaks. The paper addresses both with a two-stage attention:
+The core question is how to keep a language model useful when it is evaluated on sequences much longer than those seen during training. A successful method should reduce the rise in validation loss at longer contexts while preserving quality at the original training length.
 
-1. **LSSA (Stage 1 — Normalization)**: Replace Softmax with Softplus + l2-normalized Q/K (cosine similarity) + (log d · log N) dynamic scale factor + l1-normalization. This is numerically stable and provides better length awareness.
-2. **Sharpening (Stage 2 — Re-weighting)**: Apply ReLU^p power sharpening with a per-row offset matrix, followed by another l1-normalization. This sharpens attention peaks so the model focuses on relevant tokens even at long contexts.
+## Allowed Scope
 
-## Approach Scope
-The scientist may explore improvements within the two-stage attention framework:
-- Different activation functions replacing Softplus (must maintain non-zero gradients for all inputs and combine with l1-normalization)
-- Different sharpening strategies replacing ReLU^p (must amplify strong attention scores relative to weak ones)
-- Different scale factors replacing log d · log N (must adapt to sequence length in an entropy-preserving way)
-- Different power values p for the sharpening stage (higher = sharper, p=15 was optimal in the paper)
-- Training procedure improvements for better extrapolation (learning rate schedules, initialization, data curriculum)
-- Combining LSSAR with complementary techniques (RoPE variants, KV cache strategies, etc.)
+Scientists may explore changes that improve long-context behavior while keeping the benchmark comparable:
 
-## Out of Bounds
-The scientist must NOT:
-- Replace the two-stage LSSAR attention entirely with a fundamentally different mechanism (linear attention, state space models, recurrent architectures) — the contribution is the attention mechanism design, not replacing it
-- Train at sequence lengths significantly longer than 1K tokens and claim length extrapolation (training at 8K to evaluate at 16K is not extrapolation)
-- Make positional embedding changes without also using LSSAR — positional encoding alone is not the contribution
-- Fine-tune at longer sequence lengths to evaluate extrapolation — must use the same model weights trained at 1K
+- Alternative internal token interaction mechanisms.
+- Alternative internal scaling strategies.
+- Position handling changes that do not train directly at the target evaluation length.
+- Training-stability improvements that use the same training data and budget as the comparison method.
+- Data curricula or optimizer changes, if the same total token budget is reported and the comparison remains fair.
+
+## Out Of Bounds
+
+Scientists must not:
+
+- Train at the long evaluation context and claim extrapolation at that same length.
+- Evaluate on training data instead of held-out validation data.
+- Use a substantially larger model or longer training budget without reporting it as a separate scaling result.
+- Change tokenization or preprocessing for only one method in a comparison.
+- Optimize directly on the validation loss measurements used for final scoring without giving the same tuning budget to all compared methods.
