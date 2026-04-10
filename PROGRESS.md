@@ -2,6 +2,12 @@
 
 ## Current Status: core_claim achieved
 
+## Pending Eval-Only Job — 2026-04-10 07:23 UTC
+
+The next submitted job is evaluation-only. It first regenerates the verified primary `scoring/scores.json` from the 45M LSSAR and Softmax checkpoints, then evaluates the existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+
+This does not change the milestone yet. If the fresh 124M auxiliary results again show a smaller 1K-to-8K loss range for LSSAR than the matched Softmax baseline, the workspace can move from `core_claim` to `core_claim_plus` because the core length-extrapolation claim will have been reproduced on an additional model-size setting.
+
 ## Continuation Audit — 2026-04-10 06:46 UTC
 
 The continuation audit found that the reproduction is a real implementation of the paper's attention algorithm, not a surrogate: `method/lssar_attention.py` contains LSSA with l2-normalized Q/K, Softplus, dynamic `log d * log N` scaling, row-wise l1 normalization, and the second-stage `ReLU^p` re-weighting with the paper's offset matrix. The evaluator is independent from `method/`; it defines a compatible model in `eval/` and `python3 validate.py --compare` passes the import separation check.

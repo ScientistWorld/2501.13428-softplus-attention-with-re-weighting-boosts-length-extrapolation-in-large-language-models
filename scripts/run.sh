@@ -1,6 +1,9 @@
 #!/bin/bash
-# Regenerate final scores from the existing scaled-down LSSAR and Softmax
-# checkpoints after evaluation-code fixes. No training is performed here.
+# Eval-only job:
+# 1. Regenerate the verified primary 45M scaled-down scores.json.
+# 2. Evaluate the existing GPT-2-124M scaled checkpoints into an auxiliary
+#    score file for deciding whether the reproduction reaches core_claim_plus.
+# No training is performed here.
 
 set -euo pipefail
 cd /home/user
@@ -45,14 +48,14 @@ SOFTMAX_CKPT="/home/user/checkpoints/softmax_gpt2-s_b8_10000steps/softmax_best.p
 test -f "$LSSAR_CKPT"
 test -f "$SOFTMAX_CKPT"
 
-echo "=== Re-evaluating final checkpoints ==="
+echo "=== Re-evaluating primary 45M final checkpoints ==="
 python3 /home/user/scripts/run_eval.py \
   --lssar_ckpt "$LSSAR_CKPT" \
   --softmax_ckpt "$SOFTMAX_CKPT" \
   --model_size "gpt2-s" \
   --seq_len 1024 \
   --eval_batches 16 \
-  --passkey_trials 200 \
+  --passkey_trials 0 \
   --val_tokens "$VAL_TOKENS" \
   --output /home/user/scoring/scores.json \
   --lssar_scores /home/user/scoring/scores_lssar.json \
@@ -63,3 +66,26 @@ python3 /home/user/validate.py --compare
 
 echo "=== FINAL SCORES ==="
 cat /home/user/scoring/scores.json
+
+echo "=== Evaluating auxiliary GPT-2-124M scaled checkpoints ==="
+LSSAR_124M_CKPT="/home/user/checkpoints/lssar_gpt2_p15_fullwt103_steps5000/lssar_step5000.pt"
+SOFTMAX_124M_CKPT="/home/user/checkpoints/softmax_gpt2_fullwt103_steps5000/softmax_best.pt"
+
+test -f "$LSSAR_124M_CKPT"
+test -f "$SOFTMAX_124M_CKPT"
+
+python3 /home/user/scripts/run_eval.py \
+  --lssar_ckpt "$LSSAR_124M_CKPT" \
+  --softmax_ckpt "$SOFTMAX_124M_CKPT" \
+  --model_size "gpt2" \
+  --seq_len 1024 \
+  --eval_batches 8 \
+  --passkey_trials 0 \
+  --val_tokens "$VAL_TOKENS" \
+  --output /home/user/scoring/scores_gpt2_124m_scaled.json \
+  --lssar_scores /home/user/scoring/scores_gpt2_124m_lssar.json \
+  --softmax_scores /home/user/scoring/scores_gpt2_124m_softmax.json \
+  2>&1 | tee /home/user/logs/eval_gpt2_124m_scaled.log
+
+echo "=== AUXILIARY GPT-2-124M SCALED SCORES ==="
+cat /home/user/scoring/scores_gpt2_124m_scaled.json

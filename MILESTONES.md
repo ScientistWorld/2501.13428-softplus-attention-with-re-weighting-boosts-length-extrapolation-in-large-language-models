@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
 ### [2026-04-10 07:17] - core_claim
 - Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
 - Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.

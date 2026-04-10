@@ -32,10 +32,6 @@ Bootstrap: scratch
     rm -rf /var/lib/apt/lists/* || true
     mkdir -p /home/user
     chmod 755 /home/user
-
-    # Install uv for fast package installation
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
