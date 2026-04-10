@@ -34,20 +34,6 @@ Then combine with `scripts/run_eval.py` or manually merge into `scoring/scores.j
 
 ---
 
-## Ablation: Without Sharpening Stage
-
-**What it tests:** The sharpening stage (ReLU^p re-weighting) is the key to length extrapolation. Removing it (using LSSA without re-weighting) should show significantly worse extrapolation.
-
-**Ablation metric:** Compare `val_loss_8k` of LSSAR vs LSSA-only. LSSA-only should degrade much more at 8K than LSSAR.
-
-**Paper reference values:**
-- LSSA: val_loss_8k = 5.9403 (vs LSSAR p=15: 3.3171)
-- LSSAR p=3: val_loss_8k = 6.3007
-
-**How to run:** Train a model with the same architecture but using only the LSSA stage (Stage 1, no sharpening). Evaluate at 8K and compare.
-
----
-
 ## Secondary: Passkey Retrieval (Exploratory)
 
 **What it tests:** The model's ability to retrieve a specific token from a long distracting context — a direct test of whether relevant tokens remain accessible at extrapolation lengths.

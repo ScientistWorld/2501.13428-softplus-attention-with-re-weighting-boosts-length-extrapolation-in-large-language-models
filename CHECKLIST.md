@@ -10,7 +10,7 @@
 - [x] `scoring/reference.json` — paper's reported numbers
 - [x] Workspace validated via `python validate.py`
 - [x] `scoring/scores.json` — reproduced numbers (length_extrapolation + passkey_retrieval)
-- [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets
+- [x] `scoring/TARGETS.md` — primary, constraint, and exploratory targets
 - [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed
 - [x] `scoring/DIRECTION.md` — research direction scope for scientist
 - [x] `scoring/EXPERIMENTS.md` — experiment descriptions
@@ -31,7 +31,7 @@
 ## Environment
 - [x] `environment/container.def` — Apptainer container definition
 - [x] `environment/setup.sh` — offline wheel verification
-- [x] `environment/bootstrap_python.sh` — runtime Python bootstrap
+- [x] `scripts/bootstrap_python.sh` — runtime Python bootstrap
 
 ## Data
 - [x] GPT-2 tokenizer in `data/tokenizer/`
