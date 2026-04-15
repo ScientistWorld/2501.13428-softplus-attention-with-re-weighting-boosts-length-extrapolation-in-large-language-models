@@ -10,10 +10,10 @@ cd /home/user
 
 export PYTHONPATH="/home/user/environment/python/site-packages:${PYTHONPATH:-}"
 export PATH="/home/user/environment/python/bin:${PATH}"
-export HF_HOME="${HF_HOME:-/home/user/shared/hf_cache}"
-export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-/home/user/shared/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/hf_cache/datasets}"
-export TORCH_HOME="${TORCH_HOME:-/home/user/shared/hf_cache/torch}"
+export HF_HOME="${HF_HOME:-/home/user/data/hf_cache_runtime}"
+export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-$HF_HOME}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$HF_HOME/datasets}"
+export TORCH_HOME="${TORCH_HOME:-$HF_HOME/torch}"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_DISABLE_TELEMETRY=1

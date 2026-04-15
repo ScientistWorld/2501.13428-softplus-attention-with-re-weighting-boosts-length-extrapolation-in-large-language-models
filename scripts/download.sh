@@ -15,8 +15,9 @@ HF_RAW_ROOT="/home/user/data/wikitext-103-hf"
 RAW_DIR="/home/user/data/wikitext-103-raw-v1/wikitext-103-raw"
 TOKENIZED_DIR="/home/user/data/wikitext-103"
 DOWNLOAD_HELPER="/home/user/data/wikitext-103-raw-v1/download_wikitext_103.sh"
+WHEELHOUSE="/home/user/data/wheels"
 
-mkdir -p "$TOKENIZER_DIR" "$HF_RAW_ROOT" "$RAW_DIR" "$TOKENIZED_DIR" "$(dirname "$DOWNLOAD_HELPER")"
+mkdir -p "$TOKENIZER_DIR" "$HF_RAW_ROOT" "$RAW_DIR" "$TOKENIZED_DIR" "$(dirname "$DOWNLOAD_HELPER")" "$WHEELHOUSE"
 export HF_HOME="/home/user/data/hf_cache"
 export TRANSFORMERS_CACHE="$HF_HOME"
 mkdir -p "$HF_HOME"
@@ -32,6 +33,56 @@ then
 else
     uv pip install --system pyarrow huggingface_hub
 fi
+
+echo
+echo "=== Downloading offline Python wheelhouse ==="
+python3 -m pip download \
+    --dest "$WHEELHOUSE" \
+    --only-binary=:all: \
+    --implementation cp \
+    --python-version 310 \
+    --abi cp310 \
+    --platform manylinux2014_x86_64 \
+    typing_extensions==4.15.0 \
+    filelock==3.25.2 \
+    fsspec==2026.3.0 \
+    jinja2==3.1.6 \
+    markupsafe==3.0.3 \
+    mpmath==1.4.1 \
+    networkx==3.4.2 \
+    sympy==1.14.0 \
+    numpy==2.2.6 \
+    scipy==1.15.3 \
+    tqdm==4.67.3 \
+    certifi==2026.2.25 \
+    charset_normalizer==3.4.7 \
+    idna==3.11 \
+    urllib3==2.6.3 \
+    requests==2.33.1 \
+    packaging==26.0 \
+    pyyaml==6.0.3 \
+    regex==2026.4.4 \
+    safetensors==0.7.0 \
+    hf_xet==1.4.3 \
+    huggingface_hub==0.36.2 \
+    tokenizers==0.19.1 \
+    transformers==4.40.0 \
+    nvidia-cublas-cu12==12.4.5.8 \
+    nvidia-cuda-cupti-cu12==12.4.127 \
+    nvidia-cuda-nvrtc-cu12==12.4.127 \
+    nvidia-cuda-runtime-cu12==12.4.127 \
+    nvidia-cudnn-cu12==9.1.0.70 \
+    nvidia-cufft-cu12==11.2.1.3 \
+    nvidia-curand-cu12==10.3.5.147 \
+    nvidia-cusolver-cu12==11.6.1.9 \
+    nvidia-cusparse-cu12==12.3.1.170 \
+    nvidia-nccl-cu12==2.21.5 \
+    nvidia-nvjitlink-cu12==12.4.127 \
+    nvidia-nvtx-cu12==12.4.127
+python3 -m pip download \
+    --dest "$WHEELHOUSE" \
+    --no-deps \
+    "https://download.pytorch.org/whl/cu124/torch-2.5.1%2Bcu124-cp310-cp310-linux_x86_64.whl"
 
 echo "=== Downloading GPT-2 tokenizer ==="
 for fname in config.json merges.txt tokenizer.json tokenizer_config.json vocab.json; do
@@ -131,6 +182,7 @@ python3 /home/user/data/prepare_wikitext.py \
 
 echo
 echo "=== Download Summary ==="
+ls -lh "$WHEELHOUSE" | sed -n '1,40p'
 ls -lh "$TOKENIZER_DIR"
 ls -lh "$RAW_DIR"
 ls -lh "$TOKENIZED_DIR"

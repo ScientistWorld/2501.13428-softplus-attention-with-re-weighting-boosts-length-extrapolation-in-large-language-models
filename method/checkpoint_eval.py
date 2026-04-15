@@ -293,7 +293,6 @@ def evaluate_length_extrapolation(model, val_tokens_path: str, device: torch.dev
 
 def _load_passkey_distractor_source() -> str:
     candidate_paths = [
-        Path("/home/user/shared/datasets/wikitext-103-raw-v1/wikitext-103-raw/wiki.valid.raw"),
         Path("/home/user/data/wikitext-103-raw-v1/wikitext-103-raw/wiki.valid.raw"),
     ]
     for raw_path in candidate_paths:
