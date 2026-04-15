@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Packaged fresh-clone downloads, tracked data helpers, and removed shared cache paths."
+notes: "Interleaved length split: train scores 1k/4k, test scores 2k/8k; 4 train metrics and 4 test metrics; reproduced range gap test-train is +0.0148."
