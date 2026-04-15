@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Final verification passed at core_claim; fixed standalone evaluator bootstrap issue and documented the unvalidated auxiliary 124M result as out of scope."
+notes: "Packaged fresh-clone downloads, tracked data helpers, and removed shared cache paths."
