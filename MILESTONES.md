@@ -40,5 +40,4 @@
 - `python3 validate.py --compare` passes, including import separation checks.
 
 ## Stop Justification
-
-Reached `core_claim`: the reusable environment contains working method, baseline, and evaluation code, and the reproduced scores support the paper's primary length-extrapolation claim on a scaled-down but nontrivial run. Higher milestones would require substantially more training or additional downstream/symbolic-regression experiments beyond the remaining practical budget.
+- Completed at milestone `core_claim`.
