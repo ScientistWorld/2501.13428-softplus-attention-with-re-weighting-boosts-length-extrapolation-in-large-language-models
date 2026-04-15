@@ -9,7 +9,27 @@
         "val_loss_2k": {"higher_is_better": false, "coefficient": -0.8},
         "val_loss_4k": {"higher_is_better": false, "coefficient": -0.6},
         "val_loss_8k": {"higher_is_better": false, "coefficient": -1.0},
-        "loss_range_1k_to_8k": {"higher_is_better": false, "coefficient": -3.0}
+        "loss_range_1k_to_8k": {"higher_is_better": false, "coefficient": -3.0},
+        "loss_range_train_1k_to_4k": {
+          "higher_is_better": false,
+          "coefficient": -1.5,
+          "description": "Visible train-slice loss flatness from the training context length to a mid-long extrapolation probe."
+        },
+        "relative_loss_increase_train_1k_to_4k": {
+          "higher_is_better": false,
+          "coefficient": -0.8,
+          "description": "Visible train-slice relative degradation, included so uniformly high losses do not look stable."
+        },
+        "loss_range_test_2k_to_8k": {
+          "higher_is_better": false,
+          "coefficient": -1.5,
+          "description": "Held-out test-slice loss flatness on interleaved extrapolation lengths not exposed in the train slice."
+        },
+        "relative_loss_increase_test_2k_to_8k": {
+          "higher_is_better": false,
+          "coefficient": -0.8,
+          "description": "Held-out test-slice relative degradation, included to detect methods tuned only to the visible sequence lengths."
+        }
       },
       "results": {
         "softmax": {
