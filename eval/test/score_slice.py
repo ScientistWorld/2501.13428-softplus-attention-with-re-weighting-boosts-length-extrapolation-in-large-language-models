@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Held-out test-slice scorer for length extrapolation outputs.
+"""Held-out test-slice scorer for all experiments.
 
-This file scores the held-out test slice (2k, 8k) for all methods found
-in the input file. The test slice is independent of eval/train and uses
-different data points to detect overfitting.
+This scorer extracts metrics from the test-held-out slice of each experiment.
+It enumerates all methods from the input and scores each one.
+
+Test slices:
+- length_extrapolation: val_loss_2k, val_loss_8k (held-out extrapolation lengths)
+- passkey_retrieval: accuracy_4k, accuracy_8k (held-out longer contexts)
+- downstream_tasks: rare benchmarks (mmlu, sciq, summscreen)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
-
-
-REQUIRED_LENGTH_METRICS = ("val_loss_2k", "val_loss_8k")
 
 
 def _as_float(value: Any, metric_name: str) -> float:
@@ -24,70 +26,101 @@ def _as_float(value: Any, metric_name: str) -> float:
         raise ValueError(f"Metric {metric_name!r} must be numeric; got {value!r}") from exc
 
 
-def extract_metrics_for_method(raw: dict[str, Any], method_name: str) -> dict[str, float]:
-    """Extract test-slice metrics for a specific method."""
+def get_all_methods_from_experiment(raw: dict[str, Any], experiment: str) -> list[str]:
+    """Extract all method names from a specific experiment."""
     if "experiments" in raw:
-        experiment = raw.get("experiments", {}).get("length_extrapolation", {})
-        results = experiment.get("results", {})
-        method_data = results.get(method_name)
-        if method_data is None:
-            raise ValueError(f"Method {method_name!r} not found in results. Available: {list(results.keys())}")
-    elif "length_extrapolation" in raw:
-        method_data = raw["length_extrapolation"].get(method_name)
-        if method_data is None:
-            raise ValueError(f"Method {method_name!r} not found in length_extrapolation")
-    else:
-        method_data = raw
-
-    metrics = {name: _as_float(method_data[name], name) for name in REQUIRED_LENGTH_METRICS}
-    start = metrics["val_loss_2k"]
-    end = metrics["val_loss_8k"]
-    metrics["loss_range_test_2k_to_8k"] = abs(end - start)
-    metrics["relative_loss_increase_test_2k_to_8k"] = (end - start) / max(abs(start), 1e-12)
-    return metrics
+        exp_data = raw.get("experiments", {}).get(experiment, {})
+        return list(exp_data.get("results", {}).keys())
+    return []
 
 
-def get_all_methods(raw: dict[str, Any]) -> list[str]:
-    """Extract all method names from the raw metrics."""
+def get_method_data(raw: dict[str, Any], experiment: str, method_name: str) -> dict:
+    """Get method data from the raw metrics."""
     if "experiments" in raw:
-        return list(raw.get("experiments", {}).get("length_extrapolation", {}).get("results", {}).keys())
-    elif "length_extrapolation" in raw:
-        # Simple dict structure, treat all numeric keys as metrics for a single method
-        return ["_single"]
-    else:
-        return []
+        return raw["experiments"].get(experiment, {}).get("results", {}).get(method_name, {})
+    return raw.get(experiment, {}).get(method_name, {})
+
+
+def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> dict[str, dict]:
+    """Score test slice of length_extrapolation experiment."""
+    results = {}
+    for method in methods:
+        data = get_method_data(raw, "length_extrapolation", method)
+        val_loss_2k = _as_float(data["val_loss_2k"], "val_loss_2k")
+        val_loss_8k = _as_float(data["val_loss_8k"], "val_loss_8k")
+        results[method] = {
+            "val_loss_2k": val_loss_2k,
+            "val_loss_8k": val_loss_8k,
+            "loss_range_test_2k_to_8k": abs(val_loss_8k - val_loss_2k),
+            "relative_loss_increase_test_2k_to_8k": (val_loss_8k - val_loss_2k) / max(abs(val_loss_2k), 1e-12),
+        }
+    return results
+
+
+def score_passkey_retrieval_test(raw: dict[str, Any], methods: list[str]) -> dict[str, dict]:
+    """Score test slice of passkey_retrieval experiment."""
+    results = {}
+    for method in methods:
+        data = get_method_data(raw, "passkey_retrieval", method)
+        acc_4k = _as_float(data["accuracy_4k"], "accuracy_4k")
+        acc_8k = _as_float(data["accuracy_8k"], "accuracy_8k")
+        acc_1k5 = _as_float(data.get("accuracy_1k5", 0.0), "accuracy_1k5")
+        results[method] = {
+            "accuracy_4k": acc_4k,
+            "accuracy_8k": acc_8k,
+            "test_accuracy_avg_4k_8k": (acc_4k + acc_8k) / 2.0,
+            "test_passkey_decay_1k5_to_8k": acc_1k5 - acc_8k,  # positive = large decay, bad
+        }
+    return results
+
+
+def score_downstream_tasks_test(raw: dict[str, Any], methods: list[str]) -> dict[str, dict]:
+    """Score test slice of downstream_tasks experiment (rare/harder benchmarks)."""
+    rare_metrics = ["mmlu", "sciq", "summscreen"]
+    results = {}
+    for method in methods:
+        data = get_method_data(raw, "downstream_tasks", method)
+        values = {m: _as_float(data[m], m) for m in rare_metrics if m in data}
+        avg = sum(values.values()) / len(values) if values else 0.0
+        # Standard deviation as spread measure
+        if len(values) > 1:
+            mean = sum(values.values()) / len(values)
+            variance = sum((v - mean) ** 2 for v in values.values()) / len(values)
+            std_dev = math.sqrt(variance)
+        else:
+            std_dev = 0.0
+        results[method] = {
+            "mmlu": values.get("mmlu", 0.0),
+            "sciq": values.get("sciq", 0.0),
+            "summscreen": values.get("summscreen", 0.0),
+            "test_downstream_avg_rare": avg,
+            "test_downstream_spread_rare": std_dev,
+        }
+    return results
 
 
 def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
-    """Score all methods from the raw metrics file and write to output."""
+    """Score all methods for all experiments' test slices."""
     raw = json.loads(Path(raw_metrics_path).read_text(encoding="utf-8"))
 
-    all_results = {}
+    experiments = {
+        "length_extrapolation": lambda: score_length_extrapolation_test(raw, get_all_methods_from_experiment(raw, "length_extrapolation")),
+        "passkey_retrieval": lambda: score_passkey_retrieval_test(raw, get_all_methods_from_experiment(raw, "passkey_retrieval")),
+        "downstream_tasks": lambda: score_downstream_tasks_test(raw, get_all_methods_from_experiment(raw, "downstream_tasks")),
+    }
 
-    # Get all methods from the length_extrapolation experiment
-    if "experiments" in raw:
-        length_exp = raw.get("experiments", {}).get("length_extrapolation", {})
-        methods = list(length_exp.get("results", {}).keys())
-    else:
-        methods = []
-
-    if not methods:
-        raise ValueError(f"No methods found in {raw_metrics_path}")
-
-    for method_name in methods:
+    results = {}
+    for exp_name, scorer in experiments.items():
         try:
-            metrics = extract_metrics_for_method(raw, method_name)
-            all_results[method_name] = metrics
+            exp_results = scorer()
+            if exp_results:
+                results[exp_name] = {"results": exp_results}
         except Exception as e:
-            print(f"Warning: Could not extract metrics for {method_name}: {e}")
+            print(f"Warning: Could not score {exp_name} test slice: {e}")
             continue
 
     scores = {
-        "experiments": {
-            "length_extrapolation": {
-                "results": all_results
-            }
-        },
+        "experiments": results,
         "slice": "test"
     }
     out_path = Path(output_path)
@@ -97,7 +130,7 @@ def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Score the held-out test length-extrapolation slice.")
+    parser = argparse.ArgumentParser(description="Score test slices for all experiments.")
     parser.add_argument("raw_metrics_json", help="JSON file containing raw metric values")
     parser.add_argument("output", nargs="?", default="/home/user/scoring/scores_test.json",
                         help="Path for the scores_test.json-compatible output")
