@@ -1,31 +1,27 @@
 #!/bin/bash
 # Visible train-slice evaluation entrypoint using only eval/train/.
+# Enumerates all methods from scoring/scores.json and produces scores_train.json.
 #
 # Usage:
-#   ./scripts/evaluate_train.sh <raw_metrics_json> <method_name> <output_path>
+#   ./scripts/evaluate_train.sh [output_path]
+#
+# Reads raw metrics from /home/user/scoring/scores.json and produces
+# train-slice scores for all methods found.
 
 set -e
 
 cd /home/user
 
-RAW_METRICS="${1:-}"
-METHOD_NAME="${2:-}"
-OUTPUT="${3:-/home/user/scoring/scores_train.json}"
-
-if [ -z "$RAW_METRICS" ] || [ -z "$METHOD_NAME" ]; then
-    echo "Usage: $0 <raw_metrics_json> <method_name> <output_path>"
-    echo "  raw_metrics_json: JSON with val_loss_1k, val_loss_2k, val_loss_4k, val_loss_8k"
-    echo "  method_name: Result key to write under length_extrapolation"
-    echo "  output_path: Where to write scoring/scores_train.json-compatible output"
-    exit 1
-fi
+RAW_METRICS="${1:-/home/user/scoring/scores.json}"
+OUTPUT="${2:-/home/user/scoring/scores_train.json}"
 
 echo "=== Train-slice Evaluation ==="
 echo "  Raw metrics: $RAW_METRICS"
-echo "  Method name: $METHOD_NAME"
 echo "  Output: $OUTPUT"
 
 mkdir -p /home/user/scoring
 
-python3 /home/user/eval/train/score_slice.py "$RAW_METRICS" "$METHOD_NAME" "$OUTPUT"
+# Run the train slice scorer on the raw metrics
+# The scorer will extract train metrics (1k, 4k) from all methods in the file
+python3 -m eval.train.score_slice "$RAW_METRICS" "$OUTPUT"
 echo "Train-slice results written to $OUTPUT"
