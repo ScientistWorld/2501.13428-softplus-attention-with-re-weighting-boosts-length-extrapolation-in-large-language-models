@@ -1,8 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
-milestone: core_claim
-notes: "Extended train/test split to all 3 paper experiments. Added train/test metrics for passkey_retrieval (context length split) and downstream_tasks (benchmark rarity split). Scorers handle all experiments; only length_extrapolation scored in current scores.json."
+notes: "Re-run final 45M checkpoint evaluation and emit scores_train.json + scores_test.json from scripts/run.sh; reproduced split remains length_extrapolation-only, with differentiated train/test loss-flatness metrics."
