@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Interleaved length split: train scores 1k/4k, test scores 2k/8k; 4 train metrics and 4 test metrics; reproduced range gap test-train is +0.0148."
+notes: "Interleaved length split: train scores val_loss_1k/val_loss_4k, test scores val_loss_2k/val_loss_8k; 2 methods (lssar_p15, softmax); gap test-train is small (~0.015 for lssar_p15, ~0.157 for softmax)."
