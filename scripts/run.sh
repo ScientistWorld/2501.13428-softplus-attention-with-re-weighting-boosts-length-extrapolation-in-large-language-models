@@ -76,9 +76,12 @@ python3 /home/user/validate.py --compare
 
 echo "=== RAW SCORES ==="
 cat /home/user/scoring/scores.json
+printf '\n'
 
 echo "=== TRAIN SLICE SCORES ==="
 cat /home/user/scoring/scores_train.json
+printf '\n'
 
 echo "=== TEST SLICE SCORES ==="
 cat /home/user/scoring/scores_test.json
+printf '\n'

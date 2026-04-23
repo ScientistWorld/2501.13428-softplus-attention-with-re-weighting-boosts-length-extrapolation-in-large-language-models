@@ -3,7 +3,7 @@
 # Enumerates all methods from scoring/scores.json and produces scores_train.json.
 #
 # Usage:
-#   ./scripts/evaluate_train.sh [output_path]
+#   ./scripts/evaluate_train.sh [raw_metrics_json] [output_path]
 #
 # Reads raw metrics from /home/user/scoring/scores.json and produces
 # train-slice scores for all methods found.

@@ -1,7 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
-notes: "Re-run final 45M checkpoint evaluation and emit scores_train.json + scores_test.json from scripts/run.sh; reproduced split remains length_extrapolation-only, with differentiated train/test loss-flatness metrics."
+notes: "interleaved length split; 4 train metrics, 4 test metrics; LSSAR train/test loss-flatness stays close (range 0.051->0.066, relative increase 0.010->0.013) while Softmax degrades more (0.270->0.427, 0.055->0.084); caveat: only length_extrapolation is reproduced/scored, passkey and downstream remain paper-context only."

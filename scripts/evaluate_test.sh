@@ -3,7 +3,7 @@
 # Enumerates all methods from scoring/scores.json and produces scores_test.json.
 #
 # Usage:
-#   ./scripts/evaluate_test.sh [output_path]
+#   ./scripts/evaluate_test.sh [raw_metrics_json] [output_path]
 #
 # Reads raw metrics from /home/user/scoring/scores.json and produces
 # test-slice scores for all methods found.
