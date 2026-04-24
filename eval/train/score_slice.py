@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +47,6 @@ def score_length_extrapolation_train(raw: dict[str, Any], methods: list[str]) ->
         results[method] = {
             "val_loss_1k": val_loss_1k,
             "val_loss_4k": val_loss_4k,
-            "loss_range_1k_to_8k": abs(val_loss_4k - val_loss_1k),
             "loss_range_train_1k_to_4k": abs(val_loss_4k - val_loss_1k),
             "relative_loss_increase_train_1k_to_4k": (val_loss_4k - val_loss_1k) / max(abs(val_loss_1k), 1e-12),
         }
@@ -98,7 +96,7 @@ def score_downstream_tasks_train(raw: dict[str, Any], methods: list[str]) -> dic
 def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
     raw = json.loads(Path(raw_metrics_path).read_text(encoding="utf-8"))
 
-    experiments = {
+    scorers = {
         "length_extrapolation": lambda: score_length_extrapolation_train(
             raw, get_all_methods_from_experiment(raw, "length_extrapolation")),
         "passkey_retrieval": lambda: score_passkey_retrieval_train(
@@ -108,18 +106,13 @@ def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
     }
 
     results = {}
-    for exp_name, scorer in experiments.items():
+    available_experiments = raw.get("experiments", {})
+    for exp_name, scorer in scorers.items():
+        if exp_name not in available_experiments:
+            continue
         try:
             exp_results = scorer()
             if not exp_results:
-                continue
-            # Skip saturated experiments where all values are zero
-            all_zero = all(
-                all(v == 0.0 for v in metrics.values() if isinstance(v, (int, float)))
-                for metrics in exp_results.values()
-            )
-            if all_zero:
-                print(f"Skipping {exp_name} train slice: all values are zero (saturated)")
                 continue
             results[exp_name] = {"results": exp_results}
         except Exception as e:

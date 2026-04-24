@@ -48,7 +48,6 @@ def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> 
         results[method] = {
             "val_loss_2k": val_loss_2k,
             "val_loss_8k": val_loss_8k,
-            "loss_range_1k_to_8k": abs(val_loss_8k - val_loss_2k),
             "loss_range_test_2k_to_8k": abs(val_loss_8k - val_loss_2k),
             "relative_loss_increase_test_2k_to_8k": (val_loss_8k - val_loss_2k) / max(abs(val_loss_2k), 1e-12),
         }
@@ -103,7 +102,7 @@ def score_downstream_tasks_test(raw: dict[str, Any], methods: list[str]) -> dict
 def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
     raw = json.loads(Path(raw_metrics_path).read_text(encoding="utf-8"))
 
-    experiments = {
+    scorers = {
         "length_extrapolation": lambda: score_length_extrapolation_test(
             raw, get_all_methods_from_experiment(raw, "length_extrapolation")),
         "passkey_retrieval": lambda: score_passkey_retrieval_test(
@@ -113,18 +112,13 @@ def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
     }
 
     results = {}
-    for exp_name, scorer in experiments.items():
+    available_experiments = raw.get("experiments", {})
+    for exp_name, scorer in scorers.items():
+        if exp_name not in available_experiments:
+            continue
         try:
             exp_results = scorer()
             if not exp_results:
-                continue
-            # Skip saturated experiments where all values are zero
-            all_zero = all(
-                all(v == 0.0 for v in metrics.values() if isinstance(v, (int, float)))
-                for metrics in exp_results.values()
-            )
-            if all_zero:
-                print(f"Skipping {exp_name} test slice: all values are zero (saturated)")
                 continue
             results[exp_name] = {"results": exp_results}
         except Exception as e:
