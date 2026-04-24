@@ -7,6 +7,9 @@
 set -euo pipefail
 cd /home/user
 
+# Clean stale site-packages to avoid FileExistsError from overlay fs
+rm -rf /home/user/environment/python/site-packages
+
 export PYTHONPATH="/home/user/environment/python/site-packages:${PYTHONPATH:-}"
 export PATH="/home/user/environment/python/bin:${PATH}"
 export HF_HOME="${HF_HOME:-/home/user/data/hf_cache_runtime}"
