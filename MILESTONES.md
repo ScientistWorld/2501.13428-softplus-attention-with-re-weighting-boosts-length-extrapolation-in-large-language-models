@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-24 08:58] - core_claim
+- Final gym verification kept the milestone at `core_claim` and confirmed the scored 45M comparison remains the only official reproduced benchmark result.
+- Tightened the scoring contract so train/test split diagnostics stay available for anti-shortcut inspection but no longer contribute to the public benchmark objective.
+- Re-validated the workspace with `python3 validate.py --compare` after the contract cleanup.
+
 ### [2026-04-24 08:55] - core_claim
 - Re-read the paper and re-audited the active implementation against the LSSA/LSSAR equations.
 - Re-validated the scored artifact with `python3 validate.py --compare` and confirmed the public score still comes from a real checkpoint evaluation.

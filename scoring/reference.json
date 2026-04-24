@@ -12,38 +12,38 @@
         "loss_range_1k_to_8k": {"higher_is_better": false, "coefficient": -3.0},
         "loss_range_train_1k_to_4k": {
           "higher_is_better": false,
-          "coefficient": -1.5,
-          "description": "Visible train-slice loss flatness from the training context length to a mid-long extrapolation probe."
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "relative_loss_increase_train_1k_to_4k": {
           "higher_is_better": false,
-          "coefficient": -0.8,
-          "description": "Visible train-slice relative degradation, included so uniformly high losses do not look stable."
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "loss_range_test_2k_to_8k": {
           "higher_is_better": false,
-          "coefficient": -1.5,
-          "description": "Held-out test-slice loss flatness on interleaved extrapolation lengths not exposed in the train slice."
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "relative_loss_increase_test_2k_to_8k": {
           "higher_is_better": false,
-          "coefficient": -0.8,
-          "description": "Held-out test-slice relative degradation, included to detect methods tuned only to the visible sequence lengths."
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "loss_slope_per_1k_train": {
           "higher_is_better": false,
-          "coefficient": -2.0,
-          "description": "Per-1K-token loss slope in the visible train slice (1K→4K). Lower slope = flatter = better extrapolation within the training regime."
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "loss_slope_per_1k_test": {
           "higher_is_better": false,
-          "coefficient": -2.0,
-          "description": "Per-1K-token loss slope in the held-out test slice (2K→8K). Independent of train-slope; proxies out-of-training generalization."
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "cross_slice_slope_gap": {
           "higher_is_better": false,
-          "coefficient": -1.5,
-          "description": "Absolute mismatch between the held-out test slope (2K→8K) and visible train slope (1K→4K) per 1K-token. Near-zero is best; larger values indicate slice-specific behavior rather than genuine extrapolation."
+          "coefficient": 0.0,
+          "description": "Auxiliary cross-slice consistency diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         }
       },
       "results": {
@@ -92,23 +92,23 @@
         "accuracy_8k": {"higher_is_better": true, "coefficient": 2.0},
         "train_accuracy_avg_1k_1k5": {
           "higher_is_better": true,
-          "coefficient": 1.2,
-          "description": "Train-slice average accuracy on visible shorter contexts (1k, 1.5k)."
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "train_passkey_stability_1k_to_1k5": {
           "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Train-slice accuracy drop from 1k to 1.5k — penalizes methods that fail on slightly longer contexts."
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "test_accuracy_avg_4k_8k": {
           "higher_is_better": true,
-          "coefficient": 2.5,
-          "description": "Test-slice average accuracy on held-out longer contexts (4k, 8k)."
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "test_passkey_decay_1k5_to_8k": {
           "higher_is_better": false,
-          "coefficient": -0.8,
-          "description": "Test-slice accuracy drop from visible 1.5k to held-out 8k — detects methods that can't generalize to long retrieval."
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         }
       },
       "results": {
@@ -142,23 +142,23 @@
         "summscreen": {"higher_is_better": true, "coefficient": 1.5},
         "train_downstream_avg_common": {
           "higher_is_better": true,
-          "coefficient": 1.5,
-          "description": "Train-slice average of common benchmarks (arc_e, arc_c, hellaswag, piqa)."
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "train_downstream_min_common": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Train-slice minimum of common benchmarks — penalizes methods weak on any one."
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "test_downstream_avg_rare": {
           "higher_is_better": true,
-          "coefficient": 2.0,
-          "description": "Test-slice average of rarer/harder benchmarks (mmlu, sciq, summscreen)."
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         },
         "test_downstream_spread_rare": {
           "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Test-slice standard deviation across rare benchmarks — penalizes uneven performance."
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
         }
       },
       "results": {

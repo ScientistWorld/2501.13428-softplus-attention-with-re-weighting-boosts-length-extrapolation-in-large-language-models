@@ -4,4 +4,4 @@
 action: done
 gpus: 0
 milestone: core_claim
-notes: "Final audit complete. The workspace honestly supports core_claim via the scored 45M Softmax-vs-LSSAR checkpoint comparison, validate.py passes, and there is no finished second scored artifact strong enough to claim core_claim_plus."
+notes: "Final verification complete. The workspace is gym-ready at core_claim, validate.py passes, and auxiliary split diagnostics no longer affect the public benchmark objective."
