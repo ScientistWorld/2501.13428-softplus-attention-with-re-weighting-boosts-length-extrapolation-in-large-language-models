@@ -56,9 +56,9 @@ def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> 
             "relative_loss_increase_test_2k_to_8k": (val_loss_8k - val_loss_2k) / max(abs(val_loss_2k), 1e-12),
             # Anti-shortcut: per-token slope in test slice (2k→8k).
             "loss_slope_per_1k_test": (val_loss_8k - val_loss_2k) / 6.0,
-            # Anti-shortcut: compare test-slope to train-slope (1k→4k from same data).
-            # A genuinely flat method has similar slopes on both; a shortcut doesn't.
-            "cross_slice_slope_gap": (
+            # Held-out anti-shortcut diagnostic: magnitude of the train/test slope mismatch.
+            # Near-zero means the method extrapolates similarly across visible and hidden windows.
+            "cross_slice_slope_gap": abs(
                 (val_loss_8k - val_loss_2k) / 6.0 - (val_loss_4k - val_loss_1k) / 3.0
             ),
         }

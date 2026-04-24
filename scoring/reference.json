@@ -43,7 +43,7 @@
         "cross_slice_slope_gap": {
           "higher_is_better": false,
           "coefficient": -1.5,
-          "description": "Difference between test-slope (2K→8K) and train-slope (1K→4K) per 1K-token. Positive = test degrades faster than train; near-zero = method is genuinely length-flat, not gamed."
+          "description": "Absolute mismatch between the held-out test slope (2K→8K) and visible train slope (1K→4K) per 1K-token. Near-zero is best; larger values indicate slice-specific behavior rather than genuine extrapolation."
         }
       },
       "results": {

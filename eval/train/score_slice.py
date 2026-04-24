@@ -55,11 +55,6 @@ def score_length_extrapolation_train(raw: dict[str, Any], methods: list[str]) ->
             "relative_loss_increase_train_1k_to_4k": (val_loss_4k - val_loss_1k) / max(abs(val_loss_1k), 1e-12),
             # Anti-shortcut: per-token slope in train slice (1k→4k).
             "loss_slope_per_1k_train": (val_loss_4k - val_loss_1k) / 3.0,
-            # Anti-shortcut: compare train-slope to test-slope (2k→8k from same data).
-            # A method that gamed train would show a large gap (steep test slope, flat train slope).
-            "cross_slice_slope_gap": (
-                (val_loss_8k - val_loss_2k) / 6.0 - (val_loss_4k - val_loss_1k) / 3.0
-            ),
         }
     return results
 

@@ -1,6 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim
-notes: "Final verification passed for a gym-ready core_claim workspace; core_claim_plus remains unsupported by completed scored artifacts."
+action: submit
+gpus: 0
+test: false
+notes: "Run evaluate_{train,test}.sh on scoring/scores.json, write scores_{train,test}.json, and validate the split after removing train-slice test leakage."
