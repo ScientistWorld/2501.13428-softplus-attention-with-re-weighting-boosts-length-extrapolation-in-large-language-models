@@ -1,6 +1,17 @@
 # Progress
 
-## Current Status: core_claim achieved
+## Current Status: core_claim_plus achieved
+
+## Auxiliary GPT-2-124M Result — 2026-04-24 01:20 UTC
+
+The queued eval-only job on the existing GPT-2-124M checkpoints completed successfully and wrote `scoring/scores_124m.json`. This reproduces the paper's main qualitative effect at a second model scale: LSSAR remains much flatter over 1K→8K evaluation contexts than the matched Softmax baseline.
+
+| Model Scale | Method | val_loss@1K | val_loss@8K | Range |
+|-------------|--------|-------------|-------------|-------|
+| 124M | LSSAR (p=15) | 5.981 | 6.127 | 0.147 |
+| 124M | Softmax | 5.802 | 6.146 | 0.343 |
+
+This is enough to raise the reproduction to `core_claim_plus`: the same method effect now holds at both the 45M and 124M scales. The caveat is important: unlike the 45M comparison, the 124M LSSAR checkpoint is worse at the training length (`val_loss_1k`) than its Softmax baseline. That means this second-scale result supports the central extrapolation benefit but not the full "without sacrificing training-length quality" side of the paper's claim.
 
 ## Continuation Audit — 2026-04-24 01:39 UTC
 

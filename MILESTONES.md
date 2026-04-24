@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
+
+### [2026-04-24 01:20] - core_claim_plus
+- Completed the queued GPT-2-124M eval-only job on the existing LSSAR and Softmax checkpoints.
+- The second model scale reproduces the same qualitative length-extrapolation effect: LSSAR loss range is 0.147 versus 0.343 for Softmax from 1K to 8K.
+- The 124M result does not preserve the training-length constraint as cleanly as the 45M result, so this supports `core_claim_plus` but not a higher milestone.
 
 ### [2026-04-24 01:39] - core_claim
 - Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.

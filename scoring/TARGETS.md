@@ -25,6 +25,8 @@ The raw metric JSON must contain `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, an
 | Candidate reproduction | 4.903 | 5.023 | 0.119 |
 | Matched reference baseline | 4.931 | 5.484 | 0.552 |
 
+An auxiliary second-scale comparison is also available in `scoring/scores_124m.json`. It shows the same flatter LSSAR curve at 124M scale, but with a noticeably worse `val_loss_1k` than Softmax, so it is documented as supporting evidence rather than the official gym score.
+
 ## Unscored Paper Context
 
 The paper also evaluates long-context retrieval and downstream benchmark performance. The scaled reproduction measured retrieval accuracy but produced all-zero results, so retrieval is intentionally excluded from `scoring/scores.json` to avoid making a failed scaled-down metric part of the gym score. Future work can add it back after obtaining meaningful nonzero results and updating this file, `scoring/EXPERIMENTS.md`, and `scoring/scores.json` together.
