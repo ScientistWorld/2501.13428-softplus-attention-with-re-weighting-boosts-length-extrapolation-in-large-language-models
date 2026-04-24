@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 milestone: core_claim
-gpus: 1
-test: false
-notes: "Run matched softmax/LSSA/LSSAR GPT-2-s ablation with RoPE plus GPT-2-style LayerNorm/biases to validate the paper-faithful architecture and stage-1 LSSA comparison."
+notes: "Final verification passed for a gym-ready core_claim workspace; core_claim_plus remains unsupported by completed scored artifacts."

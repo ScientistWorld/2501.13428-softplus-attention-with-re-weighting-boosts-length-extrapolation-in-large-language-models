@@ -2,6 +2,17 @@
 
 ## Current Status: core_claim achieved
 
+## Final Verification — 2026-04-24 03:35 UTC
+
+Final verification kept the workspace at `core_claim`. The reproduced 45M comparison in `scoring/scores.json` is valid, `scripts/evaluate.sh` works standalone, the train/test split artifacts are consistent, and `scripts/download.sh` contains real, reachable URLs for every external dependency it references.
+
+Two verification findings mattered:
+
+1. the evidence still does not justify `core_claim_plus`, because the more faithful LayerNorm/LSSA/LSSAR ablation job was prepared in code but did not leave behind a completed scored artifact such as `scoring/scores_layernorm_ablation.json`; and
+2. `scoring/EXPERIMENTS.md` and part of `scoring/TARGETS.md` still named the reproduced methods directly, which weakens from-scratch mode by leaking more solution detail than necessary.
+
+I fixed the method-name leakage in the scoring docs and preserved `core_claim` as the verified public milestone. The auxiliary GPT-2-124M comparison remains documented as supporting evidence only.
+
 ## Faithfulness Patch And Next Job — 2026-04-24 03:10 UTC
 
 The inherited implementation reproduced the paper's qualitative loss-flatness effect, but it was not yet a close architectural match to the paper. The two biggest gaps were:

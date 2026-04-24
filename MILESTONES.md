@@ -9,6 +9,11 @@
 - Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
 - Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
 
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
 ### [2026-04-24 02:25] - core_claim
 - Normalized the repo state to match the evidence-backed milestone.
 - Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.

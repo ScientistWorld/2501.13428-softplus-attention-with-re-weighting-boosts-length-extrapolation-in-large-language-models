@@ -2,33 +2,24 @@
 
 ## Initial Assessment
 
-The workspace now supports `core_claim_plus`. The implemented method is the paper's actual two-stage attention algorithm, the matched baseline is present, the reproduced 45M length-extrapolation scores show a substantially flatter 1K-to-8K validation-loss curve for the candidate method than for the baseline, and the later 124M eval-only checkpoint run reproduces the same qualitative effect at a second model scale.
-
-The public gym surface was mostly clean when this verification started. `scoring/scores.json` contained only the meaningfully reproduced `length_extrapolation` experiment, while unreproduced retrieval and downstream results stayed in `scoring/reference.json` as paper context. The method-agnostic files described the long-context language-modeling problem and evaluation without exposing the paper's solution.
+The workspace was broadly healthy: the reproduced `length_extrapolation` result was present in `scoring/scores.json`, `validate.py` passed, train/test split artifacts were consistent, and committed code no longer referenced `shared/`. The claimed `core_claim_plus` milestone was not justified by the artifacts, however. The repository contained an auxiliary 124M comparison, but the newer faithful-ablation follow-up had only been prepared in code and notes, not completed as a scored result.
 
 ## Issues Found
 
-- Minor: `scripts/evaluate.sh` sourced the method runtime bootstrap even though the evaluator only wraps raw metric JSON using the Python standard library. On the login node, this could try to unpack cp310 torch wheels under Python 3.12; it was unnecessary for from-scratch gym scoring.
-- Minor: The split-evaluation pass initially left `action.yaml` without a `milestone` field, which caused the system to read the completion state as `none` even though the repository's validated evidence already supported at least `core_claim`.
-- Cosmetic: The root contains ignored/system-owned entries such as `.venv`, `torchinductor_user`, `README.md`, and `manifest.json`. Tracked deliverable files remain in the expected directories, and these root entries do not affect the gym.
+- Critical: `core_claim_plus` was not evidence-backed. There was no completed scored artifact for the prepared LayerNorm/LSSA/LSSAR ablation run, so the workspace still had only one validated reproduced setting in the official gym-facing outputs.
+- Minor: `scoring/EXPERIMENTS.md` and part of `scoring/TARGETS.md` named the reproduced methods directly, which leaked unnecessary solution detail into files intended to stay method-safe for from-scratch scientists.
 
 ## Fixes Applied
 
-- Removed the bootstrap dependency from `scripts/evaluate.sh`; it now calls only `eval/evaluate_model.py` and works as a standalone raw-metric scorer.
-- Completed and inspected the auxiliary GPT-2-124M eval-only checkpoint comparison, which preserves the core length-extrapolation effect at a second scale even though the training-length constraint is weaker there.
-- Ran the split harness through `scripts/run.sh`, writing `scoring/scores_train.json` and `scoring/scores_test.json` for the official gym experiment and confirming that the held-out slice remains distinct but not collapsed.
-- Restored the milestone field in `action.yaml` so the workspace state is recorded consistently with the validated evidence.
-- Re-ran lightweight checks:
-  - `python3 validate.py --compare`
-  - `bash -n scripts/run.sh scripts/evaluate.sh scripts/reproduce.sh scripts/method.sh scripts/baseline.sh scripts/download.sh environment/setup.sh environment/container.def`
-  - `python3 -m py_compile eval/evaluate_model.py method/checkpoint_eval.py scripts/run_eval.py data/text_dataset.py data/prepare_wikitext.py`
-  - `bash scripts/evaluate.sh scoring/scores.json lssar_p15 tmp/final_verify_scores.json`
+- Kept the verified milestone at `core_claim` and updated the tracking documents to explain why the higher milestone is not yet defensible.
+- Rewrote the method-name references in `scoring/EXPERIMENTS.md` and `scoring/TARGETS.md` to use method-safe labels such as "candidate system" and "matched reference baseline".
+- Verified that `scripts/evaluate.sh` works standalone and that every external URL in `scripts/download.sh` resolves successfully with `curl -I -L`.
 
 ## Final Judgment
 
-The workspace is ready to serve as a gym at `core_claim_plus`. Improve-mode agents can use the implementation, baseline, checkpoints, and reproduction scripts. From-scratch-mode agents can use the problem definition, data, evaluation wrapper, targets, constraints, and direction documents without being shown the paper's solution path.
+This workspace is ready to serve as a gym at `core_claim`. Improve-mode agents have a valid reproduced baseline, reusable evaluation scripts, and a documented constraint/target structure. From-scratch-mode agents get a clean enough problem definition and method-safe scoring documents after the doc cleanup.
 
-- Milestone: core_claim_plus
+- Milestone: core_claim
 - Ready for gym use: yes
-- Confidence: high
-- Key limitation: scaled WikiText-103 reproduction only; retrieval and downstream paper claims are documented but not part of the reproduced gym score, and the auxiliary 124M run does not preserve the training-length constraint as cleanly as the 45M comparison.
+- Confidence: medium
+- Key limitation: only the main scaled length-extrapolation setting is officially scored; the second setting remains auxiliary evidence rather than a validated public benchmark.

@@ -38,10 +38,10 @@ An auxiliary second-scale comparison is also available in `scoring/scores_124m.j
 
 | Slice | Method | Range metric | Relative increase |
 | --- | --- | ---: | ---: |
-| Train (1K to 4K) | `lssar_p15` | 0.051 | 0.010 |
-| Train (1K to 4K) | `softmax` | 0.270 | 0.055 |
-| Test (2K to 8K) | `lssar_p15` | 0.066 | 0.013 |
-| Test (2K to 8K) | `softmax` | 0.427 | 0.084 |
+| Train (1K to 4K) | Candidate system | 0.051 | 0.010 |
+| Train (1K to 4K) | Matched reference baseline | 0.270 | 0.055 |
+| Test (2K to 8K) | Candidate system | 0.066 | 0.013 |
+| Test (2K to 8K) | Matched reference baseline | 0.427 | 0.084 |
 
 The held-out slice is slightly harder for both methods, but not catastrophically so, which makes the split usable for detecting future train-only overfitting.
 
