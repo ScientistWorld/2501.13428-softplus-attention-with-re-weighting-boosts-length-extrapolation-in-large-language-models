@@ -342,7 +342,7 @@ def main():
 
     # Tokenizer
     from transformers import AutoTokenizer
-    tokenizer = AutoTokenizer.from_pretrained('gpt2')
+    tokenizer = AutoTokenizer.from_pretrained('/home/user/data/downloads/tokenizer', local_files_only=True)
     tokenizer.pad_token = tokenizer.eos_token
 
     # Val data

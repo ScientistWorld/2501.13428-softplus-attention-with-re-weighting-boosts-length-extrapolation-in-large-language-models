@@ -22,7 +22,7 @@ mkdir -p /home/user/logs /home/user/scoring
 
 LSSAR_CKPT="/home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt"
 SOFTMAX_CKPT="/home/user/checkpoints/softmax_gpt2-s_b8_10000steps/softmax_best.pt"
-VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
+VAL_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt"
 
 test -f "$LSSAR_CKPT"
 test -f "$SOFTMAX_CKPT"
