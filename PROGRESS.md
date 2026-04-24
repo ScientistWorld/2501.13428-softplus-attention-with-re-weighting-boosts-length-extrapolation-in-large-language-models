@@ -2,6 +2,17 @@
 
 ## Current Status: core_claim achieved
 
+## Next Submission Prep — 2026-04-24 01:18 UTC
+
+The workspace already contains trained GPT-2-124M LSSAR and Softmax checkpoints on the same scaled WikiText-103 setup, but those checkpoints were never turned into a clean scored comparison. I checked the saved training-time evaluation JSONs before preparing the next job:
+
+| Model Scale | Method | val_loss@1K | val_loss@8K | Range |
+|-------------|--------|-------------|-------------|-------|
+| 124M | LSSAR (p=15) | 6.169 | 6.097 | 0.181 |
+| 124M | Softmax | 5.984 | 6.129 | 0.296 |
+
+These stored numbers suggest the same qualitative pattern as the primary 45M reproduction: LSSAR is flatter over 1K→8K than Softmax, though with a somewhat worse training-length loss. I updated `scripts/run.sh` to submit an eval-only job that re-scores the existing 124M checkpoints into `scoring/scores_124m.json`. If that job confirms the pattern under the current evaluation path, the next defensible milestone becomes `core_claim_plus`.
+
 ## Final Verification — 2026-04-10 07:34 UTC
 
 Final verification preserved `core_claim`. The official gym score remains the reproduced 45M length-extrapolation comparison in `scoring/scores.json`; the auxiliary GPT-2-124M checkpoint evaluation was prepared but was not completed as a validated job result, so it does not justify `core_claim_plus`.

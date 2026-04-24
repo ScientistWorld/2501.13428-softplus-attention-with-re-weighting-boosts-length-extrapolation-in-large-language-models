@@ -1,7 +1,7 @@
 #!/bin/bash
 # Eval-only job:
-# 1. Re-evaluate the final reproduced checkpoints into scoring/scores.json.
-# 2. Generate the visible train/test split score files from that real run.
+# 1. Re-evaluate the existing GPT-2-124M checkpoints on the length-extrapolation metric.
+# 2. Write an auxiliary score file for the second reproduced model scale.
 # No training is performed here.
 
 set -euo pipefail
@@ -44,47 +44,26 @@ else
   exit 1
 fi
 
-LSSAR_CKPT="/home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt"
-SOFTMAX_CKPT="/home/user/checkpoints/softmax_gpt2-s_b8_10000steps/softmax_best.pt"
+LSSAR_CKPT="/home/user/checkpoints/lssar_gpt2_p15_fullwt103_steps5000/lssar_best.pt"
+SOFTMAX_CKPT="/home/user/checkpoints/softmax_gpt2_fullwt103_steps5000/softmax_best.pt"
 
 test -f "$LSSAR_CKPT"
 test -f "$SOFTMAX_CKPT"
 
-echo "=== Re-evaluating primary 45M final checkpoints ==="
+echo "=== Re-evaluating GPT-2-124M checkpoints ==="
 python3 /home/user/scripts/run_eval.py \
   --lssar_ckpt "$LSSAR_CKPT" \
   --softmax_ckpt "$SOFTMAX_CKPT" \
-  --model_size "gpt2-s" \
+  --model_size "gpt2" \
   --seq_len 1024 \
   --eval_batches 16 \
   --passkey_trials 0 \
   --val_tokens "$VAL_TOKENS" \
-  --output /home/user/scoring/scores.json \
-  --lssar_scores /home/user/scoring/scores_lssar.json \
-  --softmax_scores /home/user/scoring/scores_softmax.json \
-  2>&1 | tee /home/user/logs/eval_final.log
+  --output /home/user/scoring/scores_124m.json \
+  --lssar_scores /home/user/scoring/scores_124m_lssar.json \
+  --softmax_scores /home/user/scoring/scores_124m_softmax.json \
+  2>&1 | tee /home/user/logs/eval_124m.log
 
-echo "=== Deriving train/test split scores from raw evaluation ==="
-bash /home/user/scripts/evaluate_train.sh \
-  /home/user/scoring/scores.json \
-  /home/user/scoring/scores_train.json \
-  2>&1 | tee /home/user/logs/eval_train_slice.log
-
-bash /home/user/scripts/evaluate_test.sh \
-  /home/user/scoring/scores.json \
-  /home/user/scoring/scores_test.json \
-  2>&1 | tee /home/user/logs/eval_test_slice.log
-
-python3 /home/user/validate.py --compare
-
-echo "=== RAW SCORES ==="
-cat /home/user/scoring/scores.json
-printf '\n'
-
-echo "=== TRAIN SLICE SCORES ==="
-cat /home/user/scoring/scores_train.json
-printf '\n'
-
-echo "=== TEST SLICE SCORES ==="
-cat /home/user/scoring/scores_test.json
+echo "=== AUXILIARY 124M SCORES ==="
+cat /home/user/scoring/scores_124m.json
 printf '\n'
