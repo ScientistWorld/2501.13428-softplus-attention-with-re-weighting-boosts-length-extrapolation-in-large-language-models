@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Eval-only job on the existing GPT-2-124M Softmax and LSSAR checkpoints to verify whether the flatter LSSAR length-extrapolation pattern also holds at the second model scale."
+notes: "Audit restored core_claim on the validated 45M reproduction. Submit the actual eval-only GPT-2-124M checkpoint comparison now, writing scores_124m.json to test whether the same length-extrapolation pattern holds at a second model scale."
