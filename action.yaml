@@ -1,4 +1,4 @@
 action: submit
 gpus: 1
 test: false
-notes: "Retry: clean stale site-packages before bootstrap to fix FileExistsError, then run full eval with passkey."
+notes: "Re-run with passkey disabled, primary metric computed per-slice. Expected: length_extrapolation only in scores, train/test primary metric differs."
