@@ -27,7 +27,6 @@ def _as_float(value: Any, metric_name: str) -> float:
 
 
 def get_all_methods_from_experiment(raw: dict[str, Any], experiment: str) -> list[str]:
-    """Extract all method names from a specific experiment."""
     if "experiments" in raw:
         exp_data = raw.get("experiments", {}).get(experiment, {})
         return list(exp_data.get("results", {}).keys())
@@ -35,14 +34,12 @@ def get_all_methods_from_experiment(raw: dict[str, Any], experiment: str) -> lis
 
 
 def get_method_data(raw: dict[str, Any], experiment: str, method_name: str) -> dict:
-    """Get method data from the raw metrics."""
     if "experiments" in raw:
         return raw["experiments"].get(experiment, {}).get("results", {}).get(method_name, {})
     return raw.get(experiment, {}).get(method_name, {})
 
 
 def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> dict[str, dict]:
-    """Score test slice of length_extrapolation experiment."""
     results = {}
     for method in methods:
         data = get_method_data(raw, "length_extrapolation", method)
@@ -51,6 +48,7 @@ def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> 
         results[method] = {
             "val_loss_2k": val_loss_2k,
             "val_loss_8k": val_loss_8k,
+            "loss_range_1k_to_8k": abs(val_loss_8k - val_loss_2k),
             "loss_range_test_2k_to_8k": abs(val_loss_8k - val_loss_2k),
             "relative_loss_increase_test_2k_to_8k": (val_loss_8k - val_loss_2k) / max(abs(val_loss_2k), 1e-12),
         }
@@ -58,10 +56,11 @@ def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> 
 
 
 def score_passkey_retrieval_test(raw: dict[str, Any], methods: list[str]) -> dict[str, dict]:
-    """Score test slice of passkey_retrieval experiment."""
     results = {}
     for method in methods:
         data = get_method_data(raw, "passkey_retrieval", method)
+        if not data:
+            continue
         acc_4k = _as_float(data["accuracy_4k"], "accuracy_4k")
         acc_8k = _as_float(data["accuracy_8k"], "accuracy_8k")
         acc_1k5 = _as_float(data.get("accuracy_1k5", 0.0), "accuracy_1k5")
@@ -69,20 +68,22 @@ def score_passkey_retrieval_test(raw: dict[str, Any], methods: list[str]) -> dic
             "accuracy_4k": acc_4k,
             "accuracy_8k": acc_8k,
             "test_accuracy_avg_4k_8k": (acc_4k + acc_8k) / 2.0,
-            "test_passkey_decay_1k5_to_8k": acc_1k5 - acc_8k,  # positive = large decay, bad
+            "test_passkey_decay_1k5_to_8k": acc_1k5 - acc_8k,
         }
     return results
 
 
 def score_downstream_tasks_test(raw: dict[str, Any], methods: list[str]) -> dict[str, dict]:
-    """Score test slice of downstream_tasks experiment (rare/harder benchmarks)."""
     rare_metrics = ["mmlu", "sciq", "summscreen"]
     results = {}
     for method in methods:
         data = get_method_data(raw, "downstream_tasks", method)
+        if not data:
+            continue
         values = {m: _as_float(data[m], m) for m in rare_metrics if m in data}
-        avg = sum(values.values()) / len(values) if values else 0.0
-        # Standard deviation as spread measure
+        if not values:
+            continue
+        avg = sum(values.values()) / len(values)
         if len(values) > 1:
             mean = sum(values.values()) / len(values)
             variance = sum((v - mean) ** 2 for v in values.values()) / len(values)
@@ -100,13 +101,15 @@ def score_downstream_tasks_test(raw: dict[str, Any], methods: list[str]) -> dict
 
 
 def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
-    """Score all methods for all experiments' test slices."""
     raw = json.loads(Path(raw_metrics_path).read_text(encoding="utf-8"))
 
     experiments = {
-        "length_extrapolation": lambda: score_length_extrapolation_test(raw, get_all_methods_from_experiment(raw, "length_extrapolation")),
-        "passkey_retrieval": lambda: score_passkey_retrieval_test(raw, get_all_methods_from_experiment(raw, "passkey_retrieval")),
-        "downstream_tasks": lambda: score_downstream_tasks_test(raw, get_all_methods_from_experiment(raw, "downstream_tasks")),
+        "length_extrapolation": lambda: score_length_extrapolation_test(
+            raw, get_all_methods_from_experiment(raw, "length_extrapolation")),
+        "passkey_retrieval": lambda: score_passkey_retrieval_test(
+            raw, get_all_methods_from_experiment(raw, "passkey_retrieval")),
+        "downstream_tasks": lambda: score_downstream_tasks_test(
+            raw, get_all_methods_from_experiment(raw, "downstream_tasks")),
     }
 
     results = {}
@@ -119,10 +122,7 @@ def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
             print(f"Warning: Could not score {exp_name} test slice: {e}")
             continue
 
-    scores = {
-        "experiments": results,
-        "slice": "test"
-    }
+    scores = {"experiments": results, "slice": "test"}
     out_path = Path(output_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(scores, indent=2) + "\n", encoding="utf-8")

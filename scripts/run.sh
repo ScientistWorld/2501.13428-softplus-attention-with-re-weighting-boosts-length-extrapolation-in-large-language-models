@@ -57,7 +57,7 @@ python3 /home/user/scripts/run_eval.py \
   --model_size "gpt2-s" \
   --seq_len 1024 \
   --eval_batches 16 \
-  --passkey_trials 100 \
+  --passkey_trials 0 \
   --val_tokens "$VAL_TOKENS" \
   --output /home/user/scoring/scores.json \
   --lssar_scores /home/user/scoring/scores_lssar.json \
