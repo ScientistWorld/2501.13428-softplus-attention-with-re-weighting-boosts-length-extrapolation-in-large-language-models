@@ -43,16 +43,23 @@ def score_length_extrapolation_train(raw: dict[str, Any], methods: list[str]) ->
     for method in methods:
         data = get_method_data(raw, "length_extrapolation", method)
         val_loss_1k = _as_float(data["val_loss_1k"], "val_loss_1k")
+        val_loss_2k = _as_float(data["val_loss_2k"], "val_loss_2k")
         val_loss_4k = _as_float(data["val_loss_4k"], "val_loss_4k")
+        val_loss_8k = _as_float(data["val_loss_8k"], "val_loss_8k")
         results[method] = {
             "val_loss_1k": val_loss_1k,
             "val_loss_4k": val_loss_4k,
-            # The benchmark contract expects the shared primary metric key to
-            # exist in both split files; here it is instantiated on the
-            # visible train probe rather than the full 1K→8K range.
+            # Shared primary metric key — instantiated on visible train probe range.
             "loss_range_1k_to_8k": abs(val_loss_4k - val_loss_1k),
             "loss_range_train_1k_to_4k": abs(val_loss_4k - val_loss_1k),
             "relative_loss_increase_train_1k_to_4k": (val_loss_4k - val_loss_1k) / max(abs(val_loss_1k), 1e-12),
+            # Anti-shortcut: per-token slope in train slice (1k→4k).
+            "loss_slope_per_1k_train": (val_loss_4k - val_loss_1k) / 3.0,
+            # Anti-shortcut: compare train-slope to test-slope (2k→8k from same data).
+            # A method that gamed train would show a large gap (steep test slope, flat train slope).
+            "cross_slice_slope_gap": (
+                (val_loss_8k - val_loss_2k) / 6.0 - (val_loss_4k - val_loss_1k) / 3.0
+            ),
         }
     return results
 

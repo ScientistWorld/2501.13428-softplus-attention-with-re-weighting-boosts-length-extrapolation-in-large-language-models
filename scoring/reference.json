@@ -29,6 +29,21 @@
           "higher_is_better": false,
           "coefficient": -0.8,
           "description": "Held-out test-slice relative degradation, included to detect methods tuned only to the visible sequence lengths."
+        },
+        "loss_slope_per_1k_train": {
+          "higher_is_better": false,
+          "coefficient": -2.0,
+          "description": "Per-1K-token loss slope in the visible train slice (1K→4K). Lower slope = flatter = better extrapolation within the training regime."
+        },
+        "loss_slope_per_1k_test": {
+          "higher_is_better": false,
+          "coefficient": -2.0,
+          "description": "Per-1K-token loss slope in the held-out test slice (2K→8K). Independent of train-slope; proxies out-of-training generalization."
+        },
+        "cross_slice_slope_gap": {
+          "higher_is_better": false,
+          "coefficient": -1.5,
+          "description": "Difference between test-slope (2K→8K) and train-slope (1K→4K) per 1K-token. Positive = test degrades faster than train; near-zero = method is genuinely length-flat, not gamed."
         }
       },
       "results": {

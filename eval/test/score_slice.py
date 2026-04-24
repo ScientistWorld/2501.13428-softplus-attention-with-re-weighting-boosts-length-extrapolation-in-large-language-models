@@ -43,17 +43,24 @@ def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> 
     results = {}
     for method in methods:
         data = get_method_data(raw, "length_extrapolation", method)
+        val_loss_1k = _as_float(data["val_loss_1k"], "val_loss_1k")
         val_loss_2k = _as_float(data["val_loss_2k"], "val_loss_2k")
+        val_loss_4k = _as_float(data["val_loss_4k"], "val_loss_4k")
         val_loss_8k = _as_float(data["val_loss_8k"], "val_loss_8k")
         results[method] = {
             "val_loss_2k": val_loss_2k,
             "val_loss_8k": val_loss_8k,
-            # The benchmark contract expects the shared primary metric key to
-            # exist in both split files; here it is instantiated on the
-            # held-out test probe rather than the full 1K→8K range.
+            # Shared primary metric key — instantiated on held-out test probe range.
             "loss_range_1k_to_8k": abs(val_loss_8k - val_loss_2k),
             "loss_range_test_2k_to_8k": abs(val_loss_8k - val_loss_2k),
             "relative_loss_increase_test_2k_to_8k": (val_loss_8k - val_loss_2k) / max(abs(val_loss_2k), 1e-12),
+            # Anti-shortcut: per-token slope in test slice (2k→8k).
+            "loss_slope_per_1k_test": (val_loss_8k - val_loss_2k) / 6.0,
+            # Anti-shortcut: compare test-slope to train-slope (1k→4k from same data).
+            # A genuinely flat method has similar slopes on both; a shortcut doesn't.
+            "cross_slice_slope_gap": (
+                (val_loss_8k - val_loss_2k) / 6.0 - (val_loss_4k - val_loss_1k) / 3.0
+            ),
         }
     return results
 
