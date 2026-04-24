@@ -15,6 +15,22 @@
           "relative_loss_increase_test_2k_to_8k": 0.08448567873610968
         }
       }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_p15": {
+          "accuracy_4k": 0.0,
+          "accuracy_8k": 0.0,
+          "test_accuracy_avg_4k_8k": 0.0,
+          "test_passkey_decay_1k5_to_8k": 0.0
+        },
+        "softmax": {
+          "accuracy_4k": 0.0,
+          "accuracy_8k": 0.0,
+          "test_accuracy_avg_4k_8k": 0.0,
+          "test_passkey_decay_1k5_to_8k": 0.0
+        }
+      }
     }
   },
   "slice": "test"

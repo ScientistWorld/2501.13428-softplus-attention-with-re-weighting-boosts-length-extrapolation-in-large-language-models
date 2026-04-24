@@ -15,6 +15,22 @@
           "relative_loss_increase_train_1k_to_4k": 0.05478329620918106
         }
       }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_p15": {
+          "accuracy_1k": 0.0,
+          "accuracy_1k5": 0.0,
+          "train_accuracy_avg_1k_1k5": 0.0,
+          "train_passkey_stability_1k_to_1k5": 0.0
+        },
+        "softmax": {
+          "accuracy_1k": 0.0,
+          "accuracy_1k5": 0.0,
+          "train_accuracy_avg_1k_1k5": 0.0,
+          "train_passkey_stability_1k_to_1k5": 0.0
+        }
+      }
     }
   },
   "slice": "train"
