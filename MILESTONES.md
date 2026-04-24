@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
 ### [2026-04-24 01:18] - method_runs
 - Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
 - Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.

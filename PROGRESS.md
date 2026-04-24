@@ -2,6 +2,12 @@
 
 ## Current Status: core_claim achieved
 
+## Continuation Audit — 2026-04-24 01:39 UTC
+
+The inherited workspace is intact at `core_claim`. The method code in `method/lssar_attention.py` and `method/gpt_lssar.py` is not a surrogate: it implements the paper's two-stage LSSAR computation with cosine-normalized Q/K, Softplus-based first-stage attention, dynamic length scaling, and the second-stage `ReLU^p` sharpening.
+
+The validated reproduced result remains the 45M scaled comparison already in the repository. Job records show the last successful evaluation run was still the 45M checkpoint pair; the planned GPT-2-124M follow-up had been prepared in the repo state but had not actually produced a finished `scores_124m.json` artifact. I therefore restored `core_claim` based on the validated 45M run and cleaned one packaging inconsistency: the official `scoring/scores.json` now contains only the reproduced `length_extrapolation` experiment, matching `scoring/TARGETS.md` and `scoring/EXPERIMENTS.md`.
+
 ## Next Submission Prep — 2026-04-24 01:18 UTC
 
 The workspace already contains trained GPT-2-124M LSSAR and Softmax checkpoints on the same scaled WikiText-103 setup, but those checkpoints were never turned into a clean scored comparison. I checked the saved training-time evaluation JSONs before preparing the next job:
