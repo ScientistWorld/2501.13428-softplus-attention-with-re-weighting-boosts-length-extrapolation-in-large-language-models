@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-24 09:10] - core_claim
+- Re-opened the workflow because the strongest supported milestone is still `core_claim` and the previous `done` state would have ended the paper too early.
+- Replaced the redundant re-evaluation `run.sh` with a real GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the current GPT-2-style backbone and writes an auxiliary merged score file.
+- Fixed two reproducibility issues while preparing that job: the training scripts now prefer the tracked WikiText-103 tensors that actually exist in the repo, and the `gpt2-xl` preset now matches the standard GPT-2 355M depth.
+
 ### [2026-04-24 08:58] - core_claim
 - Final gym verification kept the milestone at `core_claim` and confirmed the scored 45M comparison remains the only official reproduced benchmark result.
 - Tightened the scoring contract so train/test split diagnostics stay available for anti-shortcut inspection but no longer contribute to the public benchmark objective.

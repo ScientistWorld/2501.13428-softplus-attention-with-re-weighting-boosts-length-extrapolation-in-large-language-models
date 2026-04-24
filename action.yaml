@@ -1,7 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: submit
+gpus: 1
+test: true
 milestone: core_claim
-notes: "Final verification complete. The workspace is gym-ready at core_claim, validate.py passes, and auxiliary split diagnostics no longer affect the public benchmark objective."
+notes: "Train matched 45M softmax/LSSA/LSSAR runs under the current GPT-2-style backbone, then merge the auxiliary ablation result into scoring/scores_layernorm_ablation.json."

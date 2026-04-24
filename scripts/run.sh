@@ -1,5 +1,5 @@
 #!/bin/bash
-# Re-evaluate the shipped final checkpoints, then regenerate the split scores.
+# Train a matched softmax/LSSA/LSSAR ablation under the current GPT-2+RoPE backbone.
 
 set -euo pipefail
 
@@ -20,39 +20,64 @@ source /home/user/scripts/bootstrap_python.sh
 
 mkdir -p /home/user/logs /home/user/scoring
 
-LSSAR_CKPT="/home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt"
-SOFTMAX_CKPT="/home/user/checkpoints/softmax_gpt2-s_b8_10000steps/softmax_best.pt"
-VAL_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt"
-
-test -f "$LSSAR_CKPT"
-test -f "$SOFTMAX_CKPT"
+TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
+VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
+test -f "$TRAIN_TOKENS"
 test -f "$VAL_TOKENS"
 
-echo "=== Re-evaluating primary 45M final checkpoints ==="
-python3 /home/user/scripts/run_eval.py \
-  --lssar_ckpt "$LSSAR_CKPT" \
-  --softmax_ckpt "$SOFTMAX_CKPT" \
-  --model_size gpt2-s \
-  --seq_len 1024 \
-  --eval_batches 8 \
-  --val_tokens "$VAL_TOKENS" \
-  --output /home/user/scoring/scores.json \
-  --lssar_scores /home/user/scoring/scores_lssar.json \
-  --softmax_scores /home/user/scoring/scores_softmax.json \
-  2>&1 | tee /home/user/logs/run_eval.log
+MODEL_SIZE="gpt2-s"
+BATCH_SIZE=8
+EVAL_BATCH_SIZE=4
+MAX_STEPS=5000
+P=15.0
 
-echo "=== Deriving visible train slice ==="
-bash /home/user/scripts/evaluate_train.sh \
-  /home/user/scoring/scores.json \
-  /home/user/scoring/scores_train.json \
-  2>&1 | tee /home/user/logs/evaluate_train.log
+run_variant() {
+  local model_type="$1"
+  local ckpt_dir="$2"
+  local log_file="$3"
 
-echo "=== Deriving held-out test slice ==="
-bash /home/user/scripts/evaluate_test.sh \
-  /home/user/scoring/scores.json \
-  /home/user/scoring/scores_test.json \
-  2>&1 | tee /home/user/logs/evaluate_test.log
+  MODEL_TYPE="$model_type" \
+  MODEL_SIZE="$MODEL_SIZE" \
+  BATCH_SIZE="$BATCH_SIZE" \
+  EVAL_BATCH_SIZE="$EVAL_BATCH_SIZE" \
+  MAX_STEPS="$MAX_STEPS" \
+  P="$P" \
+  TRAIN_TOKENS="$TRAIN_TOKENS" \
+  VAL_TOKENS="$VAL_TOKENS" \
+  CHECKPOINT_DIR="$ckpt_dir" \
+  bash /home/user/scripts/method.sh 2>&1 | tee "$log_file"
+}
 
-echo "=== Validating score consistency ==="
-python3 /home/user/validate.py --compare \
-  2>&1 | tee /home/user/logs/validate_compare.log
+echo "=== Running matched 45M ablation ==="
+run_variant "softmax" "/home/user/checkpoints/softmax_gpt2-s_layernorm_steps5000" "/home/user/logs/softmax_gpt2-s_layernorm_steps5000.log"
+run_variant "lssa" "/home/user/checkpoints/lssa_gpt2-s_layernorm_steps5000" "/home/user/logs/lssa_gpt2-s_layernorm_steps5000.log"
+run_variant "lssar" "/home/user/checkpoints/lssar_gpt2-s_layernorm_steps5000" "/home/user/logs/lssar_gpt2-s_layernorm_steps5000.log"
+
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+score_paths = {
+    "softmax": Path("/home/user/scoring/scores_softmax.json"),
+    "lssa": Path("/home/user/scoring/scores_lssa.json"),
+    "lssar_p15": Path("/home/user/scoring/scores_lssar.json"),
+}
+
+combined = {
+    "experiments": {
+        "length_extrapolation": {
+            "results": {}
+        }
+    }
+}
+
+for method_name, path in score_paths.items():
+    payload = json.loads(path.read_text())
+    results = payload.get("experiments", {}).get("length_extrapolation", {}).get("results", {})
+    combined["experiments"]["length_extrapolation"]["results"].update(results)
+
+output_path = Path("/home/user/scoring/scores_layernorm_ablation.json")
+output_path.write_text(json.dumps(combined, indent=2) + "\n")
+print(json.dumps(combined, indent=2))
+print(f"Wrote {output_path}")
+PY

@@ -2,6 +2,17 @@
 
 ## Current Status: core_claim achieved
 
+## In-Flight Submission — 2026-04-24 09:10 UTC
+
+I prepared the next GPU job instead of stopping on the already-supported 45M pair. The submission now runs a matched `softmax` / `lssa` / `lssar` ablation under the current GPT-2-style LayerNorm+RoPE backbone and writes the merged auxiliary result to `scoring/scores_layernorm_ablation.json`.
+
+Two low-cost fidelity fixes were included with that submission:
+
+- `scripts/method.sh` and `scripts/baseline.sh` now default to the tracked WikiText-103 tensors in `data/wikitext-103/` before falling back to legacy or smoke paths.
+- `method/gpt_lssar.py` now uses the standard GPT-2 355M layer count for the `gpt2-xl` preset instead of the previous oversized 36-layer setting.
+
+If this ablation preserves the expected ordering and long-context flattening, it will become the first honest candidate for moving beyond the current single-setting `core_claim`.
+
 ## Final Audit And Stop Decision — 2026-04-24 08:55 UTC
 
 I re-read the paper, re-checked the active implementation, and re-ran the repository validation path (`python3 validate.py --compare`). The current workspace still honestly supports `core_claim` and does not justify a higher milestone.

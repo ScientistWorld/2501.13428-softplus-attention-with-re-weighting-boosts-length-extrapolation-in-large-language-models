@@ -34,8 +34,14 @@ SAVE_EVERY=0
 LR=1e-4
 SEED=42
 RESUME="${RESUME:-}"
-DEFAULT_TRAIN_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/train_tokens.pt"
-DEFAULT_VAL_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt"
+DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103/train_tokens.pt"
+DEFAULT_VAL_TOKENS="/home/user/data/wikitext-103/valid_tokens.pt"
+if [ ! -f "$DEFAULT_TRAIN_TOKENS" ]; then
+    DEFAULT_TRAIN_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/train_tokens.pt"
+fi
+if [ ! -f "$DEFAULT_VAL_TOKENS" ]; then
+    DEFAULT_VAL_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt"
+fi
 if [ ! -f "$DEFAULT_TRAIN_TOKENS" ]; then
     DEFAULT_TRAIN_TOKENS="/home/user/data/wikitext-103-smoke/train_tokens.pt"
 fi

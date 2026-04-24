@@ -484,5 +484,5 @@ def create_model(model_type: str = 'lssar', p: float = 15.0,
 MODEL_CONFIGS = {
     'gpt2-s': dict(n_layers=6, n_heads=6, d_model=384),     # ~45M params
     'gpt2': dict(n_layers=12, n_heads=12, d_model=768),     # ~124M params
-    'gpt2-xl': dict(n_layers=36, n_heads=16, d_model=1024), # ~355M params
+    'gpt2-xl': dict(n_layers=24, n_heads=16, d_model=1024), # ~355M params
 }
