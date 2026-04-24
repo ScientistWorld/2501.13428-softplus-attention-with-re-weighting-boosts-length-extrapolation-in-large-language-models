@@ -2,6 +2,15 @@
 
 ## Current Status: core_claim achieved
 
+## Explicit Core-Claim Recheck — 2026-04-24 08:42 UTC
+
+The previous job only re-scored the train/test split from the already-existing `scoring/scores.json`, which was enough to validate the split design but not enough to satisfy the final milestone bookkeeping. I rewired `scripts/run.sh` back to an actual checkpoint-evaluation job over the shipped 45M final pair:
+
+- `/home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt`
+- `/home/user/checkpoints/softmax_gpt2-s_b8_10000steps/softmax_best.pt`
+
+The next submitted job will regenerate `scoring/scores.json` from those checkpoints with `scripts/run_eval.py`, then rebuild `scoring/scores_train.json` and `scoring/scores_test.json` from the fresh method outputs. This keeps the public `core_claim` tied to a real method run while preserving the finalized anti-shortcut split.
+
 ## Final Verification — 2026-04-24 03:35 UTC
 
 Final verification kept the workspace at `core_claim`. The reproduced 45M comparison in `scoring/scores.json` is valid, `scripts/evaluate.sh` works standalone, the train/test split artifacts are consistent, and `scripts/download.sh` contains real, reachable URLs for every external dependency it references.

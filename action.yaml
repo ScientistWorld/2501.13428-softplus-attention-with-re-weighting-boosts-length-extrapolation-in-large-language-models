@@ -1,6 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-notes: "length-based 1K→4K train vs 2K→8K test split; 6 train metrics and 7 test metrics for the active experiment; candidate test/train range ratio 1.29x vs baseline 1.58x with hidden slope-gap 0.006 vs 0.019; caveat: only length_extrapolation is active in the official gym score."
+action: submit
+gpus: 1
+milestone: core_claim
+notes: "Re-evaluate the shipped 45M LSSAR and Softmax final checkpoints into scoring/scores.json, then regenerate scores_{train,test}.json and validate the split against the explicit core-claim artifact."
