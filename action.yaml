@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Audit restored core_claim on the validated 45M reproduction. Submit the actual eval-only GPT-2-124M checkpoint comparison now, writing scores_124m.json to test whether the same length-extrapolation pattern holds at a second model scale."
+action: done
+milestone: core_claim_plus
+notes: "Validated the queued GPT-2-124M auxiliary evaluation. LSSAR stays flatter than Softmax at both 45M and 124M, but the 124M run has worse training-length loss and passkey remains all-zero, so the honest stopping point is core_claim_plus."
