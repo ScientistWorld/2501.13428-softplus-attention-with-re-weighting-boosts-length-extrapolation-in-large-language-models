@@ -12,18 +12,6 @@ from typing import Optional
 from method.lssar_attention import LSSARAttentionFallback
 
 
-class RMSNorm(nn.Module):
-    """Root Mean Square Layer Normalization"""
-    def __init__(self, dim: int, eps: float = 1e-6):
-        super().__init__()
-        self.eps = eps
-        self.weight = nn.Parameter(torch.ones(dim))
-
-    def forward(self, x):
-        norm = x.pow(2).mean(-1, keepdim=True).add(self.eps).rsqrt()
-        return x * norm * self.weight
-
-
 class RoPE(nn.Module):
     """Rotary Position Embedding"""
     def __init__(self, dim: int, base: int = 10000):
@@ -58,13 +46,13 @@ class LSSARBlock(nn.Module):
     """Transformer block with LSSAR attention"""
     def __init__(self, d_model: int, n_heads: int, p: float = 15.0, resid_dropout: float = 0.1):
         super().__init__()
-        self.attn_norm = RMSNorm(d_model)
-        self.attn = LSSARAttentionFallback(d_model, n_heads, p=p, causal=True)
-        self.ffn_norm = RMSNorm(d_model)
+        self.attn_norm = nn.LayerNorm(d_model, eps=1e-5)
+        self.attn = LSSARAttentionFallback(d_model, n_heads, p=p, causal=True, use_reweighting=True)
+        self.ffn_norm = nn.LayerNorm(d_model, eps=1e-5)
         self.ffn = nn.Sequential(
-            nn.Linear(d_model, 4 * d_model),
+            nn.Linear(d_model, 4 * d_model, bias=True),
             nn.GELU(),
-            nn.Linear(4 * d_model, d_model),
+            nn.Linear(4 * d_model, d_model, bias=True),
             nn.Dropout(resid_dropout),
         )
         self.attn_dropout = nn.Dropout(resid_dropout)
@@ -77,6 +65,40 @@ class LSSARBlock(nn.Module):
         x = x + h
 
         # Pre-norm FFN
+        h = self.ffn_norm(x)
+        h = self.ffn(h)
+        x = x + h
+        return x
+
+
+class LSSABlock(nn.Module):
+    """Transformer block with stage-1-only LSSA attention."""
+
+    def __init__(self, d_model: int, n_heads: int, resid_dropout: float = 0.1):
+        super().__init__()
+        self.attn_norm = nn.LayerNorm(d_model, eps=1e-5)
+        self.attn = LSSARAttentionFallback(
+            d_model,
+            n_heads,
+            p=1.0,
+            causal=True,
+            use_reweighting=False,
+        )
+        self.ffn_norm = nn.LayerNorm(d_model, eps=1e-5)
+        self.ffn = nn.Sequential(
+            nn.Linear(d_model, 4 * d_model, bias=True),
+            nn.GELU(),
+            nn.Linear(4 * d_model, d_model, bias=True),
+            nn.Dropout(resid_dropout),
+        )
+        self.attn_dropout = nn.Dropout(resid_dropout)
+
+    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        h = self.attn_norm(x)
+        h = self.attn(h, attention_mask)
+        h = self.attn_dropout(h)
+        x = x + h
+
         h = self.ffn_norm(x)
         h = self.ffn(h)
         x = x + h
@@ -115,7 +137,7 @@ class RoPEGPTLSSAR(nn.Module):
             for _ in range(n_layers)
         ])
 
-        self.ln_f = RMSNorm(d_model)
+        self.ln_f = nn.LayerNorm(d_model, eps=1e-5)
         self.lm_head = nn.Linear(d_model, vocab_size, bias=False)
 
         # Tie weights
@@ -206,10 +228,10 @@ class RoPEMultiHeadAttention(nn.Module):
         self.head_dim = d_model // n_heads
         self.causal = causal
 
-        self.q_proj = nn.Linear(d_model, d_model, bias=False)
-        self.k_proj = nn.Linear(d_model, d_model, bias=False)
-        self.v_proj = nn.Linear(d_model, d_model, bias=False)
-        self.o_proj = nn.Linear(d_model, d_model, bias=False)
+        self.q_proj = nn.Linear(d_model, d_model, bias=True)
+        self.k_proj = nn.Linear(d_model, d_model, bias=True)
+        self.v_proj = nn.Linear(d_model, d_model, bias=True)
+        self.o_proj = nn.Linear(d_model, d_model, bias=True)
 
         self.rope = RoPE(self.head_dim)
         self._rope_cache = None
@@ -249,13 +271,13 @@ class SoftmaxBlock(nn.Module):
     """Transformer block with standard Softmax attention and RoPE (baseline)"""
     def __init__(self, d_model: int, n_heads: int, resid_dropout: float = 0.1):
         super().__init__()
-        self.attn_norm = RMSNorm(d_model)
+        self.attn_norm = nn.LayerNorm(d_model, eps=1e-5)
         self.attn = RoPEMultiHeadAttention(d_model, n_heads, causal=True)
-        self.ffn_norm = RMSNorm(d_model)
+        self.ffn_norm = nn.LayerNorm(d_model, eps=1e-5)
         self.ffn = nn.Sequential(
-            nn.Linear(d_model, 4 * d_model),
+            nn.Linear(d_model, 4 * d_model, bias=True),
             nn.GELU(),
-            nn.Linear(4 * d_model, d_model),
+            nn.Linear(4 * d_model, d_model, bias=True),
             nn.Dropout(resid_dropout),
         )
         self.attn_dropout = nn.Dropout(resid_dropout)
@@ -300,7 +322,7 @@ class RoPEGPTSoftmax(nn.Module):
             for _ in range(n_layers)
         ])
 
-        self.ln_f = RMSNorm(d_model)
+        self.ln_f = nn.LayerNorm(d_model, eps=1e-5)
         self.lm_head = nn.Linear(d_model, vocab_size, bias=False)
         self.lm_head.weight = self.embed.weight
 
@@ -342,6 +364,76 @@ class RoPEGPTSoftmax(nn.Module):
         return {'logits': logits, 'loss': loss}
 
 
+class RoPEGPTLSSA(nn.Module):
+    """GPT-2 style model with RoPE and stage-1-only LSSA attention."""
+
+    def __init__(
+        self,
+        vocab_size: int = 50257,
+        context_len: int = 1024,
+        n_layers: int = 12,
+        n_heads: int = 12,
+        d_model: int = 768,
+        resid_dropout: float = 0.1,
+        emb_dropout: float = 0.1,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.context_len = context_len
+        self.n_layers = n_layers
+        self.n_heads = n_heads
+        self.d_model = d_model
+
+        self.embed = nn.Embedding(vocab_size, d_model)
+        self.rope = RoPE(d_model // n_heads)
+        self.emb_dropout = nn.Dropout(emb_dropout)
+
+        self.blocks = nn.ModuleList([
+            LSSABlock(d_model, n_heads, resid_dropout=resid_dropout)
+            for _ in range(n_layers)
+        ])
+
+        self.ln_f = nn.LayerNorm(d_model, eps=1e-5)
+        self.lm_head = nn.Linear(d_model, vocab_size, bias=False)
+        self.lm_head.weight = self.embed.weight
+
+        self.apply(self._init_weights)
+
+    def _init_weights(self, module):
+        if isinstance(module, nn.Linear):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                torch.nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+
+    def forward(self, idx: torch.Tensor, targets: Optional[torch.Tensor] = None) -> dict:
+        _, L = idx.shape
+
+        x = self.embed(idx)
+        x = self.emb_dropout(x)
+
+        cos, sin = self.rope(x, L)
+        for block in self.blocks:
+            block.attn._rope_cache = (cos, sin)
+
+        for block in self.blocks:
+            x = block(x)
+
+        x = self.ln_f(x)
+        logits = self.lm_head(x)
+
+        loss = None
+        if targets is not None:
+            loss = F.cross_entropy(
+                logits.reshape(-1, self.vocab_size),
+                targets.reshape(-1),
+                reduction="mean",
+            )
+
+        return {"logits": logits, "loss": loss}
+
+
 def create_model(model_type: str = 'lssar', p: float = 15.0,
                   vocab_size: int = 50257, context_len: int = 1024,
                   n_layers: int = 12, n_heads: int = 12, d_model: int = 768,
@@ -370,6 +462,14 @@ def create_model(model_type: str = 'lssar', p: float = 15.0,
             vocab_size=vocab_size, context_len=context_len,
             n_layers=n_layers, n_heads=n_heads, d_model=d_model,
             p=p
+        )
+    elif model_type == 'lssa':
+        return RoPEGPTLSSA(
+            vocab_size=vocab_size,
+            context_len=context_len,
+            n_layers=n_layers,
+            n_heads=n_heads,
+            d_model=d_model,
         )
     elif model_type == 'softmax':
         return RoPEGPTSoftmax(

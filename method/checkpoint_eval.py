@@ -17,6 +17,7 @@ from transformers import AutoTokenizer
 sys.path.insert(0, "/home/user")
 
 from data.text_dataset import create_dataloader
+from method.gpt_lssar import MODEL_CONFIGS, create_model as build_model
 
 
 def _row_l1_normalize(x: torch.Tensor, eps: float = 1e-12) -> torch.Tensor:
@@ -238,23 +239,23 @@ class RoPEGPTModel(nn.Module):
         return {"logits": logits, "loss": loss}
 
 
-MODEL_CONFIGS = {
-    "gpt2-s": dict(n_layers=6, n_heads=6, d_model=384),
-    "gpt2": dict(n_layers=12, n_heads=12, d_model=768),
-    "gpt2-xl": dict(n_layers=36, n_heads=16, d_model=1024),
-}
-
-
-def create_model(model_type: str, model_size: str, p: float, device: torch.device) -> nn.Module:
+def create_model(
+    model_type: str,
+    model_size: str,
+    p: float,
+    device: torch.device,
+    context_len: int,
+) -> nn.Module:
     cfg = MODEL_CONFIGS[model_size]
-    attention_type = "lssar" if model_type == "lssar" else "softmax"
-    return RoPEGPTModel(
+    return build_model(
+        model_type=model_type,
+        model_size=model_size,
+        p=p,
         vocab_size=50257,
+        context_len=context_len,
         n_layers=cfg["n_layers"],
         n_heads=cfg["n_heads"],
         d_model=cfg["d_model"],
-        attention_type=attention_type,
-        p=p,
     ).to(device)
 
 
@@ -399,7 +400,13 @@ def evaluate_model(
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = create_model(model_type=model_type, model_size=model_size, p=p, device=device)
+    model = create_model(
+        model_type=model_type,
+        model_size=model_size,
+        p=p,
+        device=device,
+        context_len=seq_len,
+    )
     checkpoint = torch.load(checkpoint_path, map_location=device)
     state_dict = checkpoint["model"] if "model" in checkpoint else checkpoint
     model.load_state_dict(state_dict)

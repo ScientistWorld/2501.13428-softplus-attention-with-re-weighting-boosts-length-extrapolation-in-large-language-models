@@ -259,7 +259,14 @@ class LSSARAttentionFallback(nn.Module):
     Stores N and O matrices as buffers so they move with the model to GPU/CPU.
     """
 
-    def __init__(self, d_model: int, n_heads: int, p: float = 15.0, causal: bool = True):
+    def __init__(
+        self,
+        d_model: int,
+        n_heads: int,
+        p: float = 15.0,
+        causal: bool = True,
+        use_reweighting: bool = True,
+    ):
         super().__init__()
         assert d_model % n_heads == 0
         self.d_model = d_model
@@ -267,11 +274,12 @@ class LSSARAttentionFallback(nn.Module):
         self.head_dim = d_model // n_heads
         self.p = p
         self.causal = causal
+        self.use_reweighting = use_reweighting
 
-        self.q_proj = nn.Linear(d_model, d_model, bias=False)
-        self.k_proj = nn.Linear(d_model, d_model, bias=False)
-        self.v_proj = nn.Linear(d_model, d_model, bias=False)
-        self.o_proj = nn.Linear(d_model, d_model, bias=False)
+        self.q_proj = nn.Linear(d_model, d_model, bias=True)
+        self.k_proj = nn.Linear(d_model, d_model, bias=True)
+        self.v_proj = nn.Linear(d_model, d_model, bias=True)
+        self.o_proj = nn.Linear(d_model, d_model, bias=True)
 
         # These will be set during first forward pass
         self._n_matrix = None
@@ -307,8 +315,10 @@ class LSSARAttentionFallback(nn.Module):
         # Stage 1: LSSA
         A = self._lssa_stage(Q, K, L)
 
-        # Stage 2: Sharpening
-        A = self._sharpen_stage(A, L)
+        # Stage 2 is enabled only for LSSAR. LSSA returns the stage-1
+        # distribution directly after the row-wise l1 normalization.
+        if self.use_reweighting:
+            A = self._sharpen_stage(A, L)
 
         # Apply to values
         out = torch.matmul(A, V)

@@ -1,7 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 milestone: core_claim
-gpus: 0
-notes: "Normalized the public repo state to the evidence-backed core_claim milestone and fixed scripts/reproduce.sh so final scores are written through the official scripts/evaluate.sh contract."
+gpus: 1
+test: false
+notes: "Run matched softmax/LSSA/LSSAR GPT-2-s ablation with RoPE plus GPT-2-style LayerNorm/biases to validate the paper-faithful architecture and stage-1 LSSA comparison."

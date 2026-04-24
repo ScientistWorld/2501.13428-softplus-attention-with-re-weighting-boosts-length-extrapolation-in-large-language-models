@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
 ### [2026-04-24 02:25] - core_claim
 - Normalized the repo state to match the evidence-backed milestone.
 - Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.

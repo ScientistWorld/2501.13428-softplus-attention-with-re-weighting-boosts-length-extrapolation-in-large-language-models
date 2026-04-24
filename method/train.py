@@ -110,7 +110,7 @@ def evaluate_lengths(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model_type", choices=["lssar", "softmax"], default="lssar")
+    parser.add_argument("--model_type", choices=["lssar", "lssa", "softmax"], default="lssar")
     parser.add_argument("--model_size", choices=list(MODEL_CONFIGS.keys()), default="gpt2")
     parser.add_argument("--p", type=float, default=15.0)
     parser.add_argument("--train_tokens", type=str, default=None)

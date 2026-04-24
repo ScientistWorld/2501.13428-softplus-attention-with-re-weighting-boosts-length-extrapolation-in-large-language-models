@@ -24,7 +24,7 @@ mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
 source /home/user/scripts/bootstrap_python.sh
 
 MODEL_TYPE="softmax"
-MODEL_SIZE="gpt2-s"  # Smaller model for faster iteration
+MODEL_SIZE="${MODEL_SIZE:-gpt2-s}"
 SEQ_LEN=1024
 BATCH_SIZE="${BATCH_SIZE:-4}"
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-2}"
@@ -33,6 +33,7 @@ EVAL_EVERY=200
 SAVE_EVERY=0
 LR=1e-4
 SEED=42
+RESUME="${RESUME:-}"
 DEFAULT_TRAIN_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/train_tokens.pt"
 DEFAULT_VAL_TOKENS="/home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt"
 if [ ! -f "$DEFAULT_TRAIN_TOKENS" ]; then
@@ -44,7 +45,7 @@ fi
 TRAIN_TOKENS="${TRAIN_TOKENS:-$DEFAULT_TRAIN_TOKENS}"
 VAL_TOKENS="${VAL_TOKENS:-$DEFAULT_VAL_TOKENS}"
 
-CKPT_DIR="/home/user/checkpoints/softmax_${MODEL_SIZE}"
+CKPT_DIR="${CHECKPOINT_DIR:-/home/user/checkpoints/softmax_${MODEL_SIZE}}"
 mkdir -p "$CKPT_DIR"
 
 echo "=========================================="
@@ -60,21 +61,29 @@ echo "checkpoint_dir: $CKPT_DIR"
 echo "=========================================="
 
 # Run training
-python3 -m method.train \
-    --model_type="$MODEL_TYPE" \
-    --model_size="$MODEL_SIZE" \
-    --seq_len="$SEQ_LEN" \
-    --batch_size="$BATCH_SIZE" \
-    --eval_batch_size="$EVAL_BATCH_SIZE" \
-    --max_steps="$MAX_STEPS" \
-    --eval_every="$EVAL_EVERY" \
-    --save_every="$SAVE_EVERY" \
-    --lr="$LR" \
-    --seed="$SEED" \
-    --train_tokens="$TRAIN_TOKENS" \
-    --val_tokens="$VAL_TOKENS" \
-    --checkpoint_dir="$CKPT_DIR" \
+TRAIN_ARGS=(
+    --model_type="$MODEL_TYPE"
+    --model_size="$MODEL_SIZE"
+    --seq_len="$SEQ_LEN"
+    --batch_size="$BATCH_SIZE"
+    --eval_batch_size="$EVAL_BATCH_SIZE"
+    --max_steps="$MAX_STEPS"
+    --eval_every="$EVAL_EVERY"
+    --save_every="$SAVE_EVERY"
+    --lr="$LR"
+    --seed="$SEED"
+    --train_tokens="$TRAIN_TOKENS"
+    --val_tokens="$VAL_TOKENS"
+    --checkpoint_dir="$CKPT_DIR"
     --output_dir="$CKPT_DIR"
+)
+
+if [ -n "$RESUME" ]; then
+    TRAIN_ARGS+=(--resume "$RESUME")
+fi
+
+python3 -m method.train \
+    "${TRAIN_ARGS[@]}"
 
 # Find best checkpoint
 BEST_CKPT=$(ls -t "$CKPT_DIR"/softmax_best.pt 2>/dev/null || ls -t "$CKPT_DIR"/*_best.pt 2>/dev/null | head -1)

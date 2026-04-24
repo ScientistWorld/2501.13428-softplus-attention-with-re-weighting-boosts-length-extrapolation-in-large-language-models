@@ -2,6 +2,17 @@
 
 ## Current Status: core_claim achieved
 
+## Faithfulness Patch And Next Job — 2026-04-24 03:10 UTC
+
+The inherited implementation reproduced the paper's qualitative loss-flatness effect, but it was not yet a close architectural match to the paper. The two biggest gaps were:
+
+1. the model backbone had drifted away from GPT-2 by using `RMSNorm` and bias-free projections, even though the paper describes GPT-2 with RoPE replacing positional embeddings; and
+2. there was no executable `lssa` path, so the stage-1-only ablation from Table 1 could not be run.
+
+I patched `method/gpt_lssar.py` and `method/lssar_attention.py` to use a GPT-2-style LayerNorm/bias configuration while keeping RoPE and the paper's attention equations intact. I also added an explicit `lssa` mode by running the LSSA stage without the second-stage re-weighting. `method/train.py`, `method/checkpoint_eval.py`, `scripts/method.sh`, and `scripts/run.sh` were updated so `softmax`, `lssa`, and `lssar` can now be trained and scored under the same codepath.
+
+The next submitted job is a matched ablation run on the scaled WikiText-103 setup. It trains `softmax`, `lssa`, and `lssar` at the same 45M scale under the patched backbone and writes an auxiliary comparison file `scoring/scores_layernorm_ablation.json`. This does not change the public milestone yet; it is a validation job for stronger method fidelity.
+
 ## Auxiliary GPT-2-124M Result — 2026-04-24 01:20 UTC
 
 The queued eval-only job on the existing GPT-2-124M checkpoints completed successfully and wrote `scoring/scores_124m.json`. This reproduces the paper's main qualitative effect at a second model scale: LSSAR remains much flatter over 1K→8K evaluation contexts than the matched Softmax baseline.

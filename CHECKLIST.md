@@ -18,6 +18,7 @@
 ## Code
 - [x] Evaluation code in `eval/evaluate_model.py`
 - [x] Method implementation in `method/lssar_attention.py`, `method/gpt_lssar.py`, `method/train.py`
+- [x] Executable `lssa` ablation path added alongside `lssar` and `softmax`
 
 ## Scripts
 - [x] `scripts/evaluate.sh` — self-contained evaluation
@@ -41,4 +42,4 @@
 ## Milestones
 - [x] `method_runs` — LSSAR code executes end-to-end without errors
 - [x] `core_claim` — Length extrapolation reproduced (LSSAR 0.12 range vs Softmax 0.55 range at 1K→8K)
-- [x] `core_claim_plus` — Auxiliary GPT-2-124M scaled evaluation completed and also shows a flatter long-context loss curve
+- [ ] `core_claim_plus` — Auxiliary GPT-2-124M scaled evaluation completed and also shows a flatter long-context loss curve
