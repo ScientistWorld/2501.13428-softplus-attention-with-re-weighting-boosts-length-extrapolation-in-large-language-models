@@ -2,27 +2,28 @@
 
 ## Initial Assessment
 
-The workspace started in a mostly usable state at `core_claim`. The scored 45M length-extrapolation comparison was present in `scoring/scores.json`, `python3 validate.py --compare` passed, the evaluation code was independent from `method/`, and the train/test split artifacts were structurally consistent. The remaining problems were in the gym contract itself: one scoring document still leaked method names, and `scoring/reference.json` assigned nonzero benchmark weight to designer-added split diagnostics rather than reserving the public objective for the paper's main scientific quantity.
+The workspace started in a usable `core_claim` state, and that milestone is justified. The reproduced 45M comparison in `scoring/scores.json` is checkpoint-backed, `python3 validate.py --compare` passes, the public scoring objective is centered on the length-extrapolation claim, and the problem-definition files remain method-agnostic enough for from-scratch use. The main work in this verification pass was checking portability and gym hygiene rather than repairing the scientific result.
 
 ## Issues Found
 
-- Critical: `scoring/reference.json` gave nonzero coefficients to train/test split diagnostics such as slice-local loss ranges, relative increases, slope diagnostics, and cross-slice gap metrics. Those fields are useful for anti-shortcut inspection, but they should not steer the public benchmark objective.
-- Minor: `scoring/TARGETS.md` still contained explicit reproduced method names, which leaked unnecessary solution information into a high-level scientist-facing file.
-- Minor: the split artifacts (`scores_train.json` and `scores_test.json`) are post-processed views of `scores.json`, not additional reproduced experiments. That needed to be stated more clearly in the docs so future agents do not over-interpret them.
-- Minor: `scripts/download.sh` is self-contained and all URLs resolve, but it still depends on a local parquet-conversion dependency (`pyarrow`) during download. This is a packaging smell, but it does not invalidate the current `core_claim` workspace because the checked-in environment already supports the existing flow.
+- Critical: None.
+- Minor: the previous turn left `action.yaml` in a pending `submit` state even though this pass is a final verification pass.
+- Minor: generated cache directories (`__pycache__`, `torchinductor_*`) were present in the workspace and did not belong in the final gym snapshot.
+- Minor: some large fetched artifacts still live under tracked `data/` paths instead of exclusively under `data/downloads/`. This is structural debt rather than a portability break because the committed workspace is self-contained and `scripts/download.sh` is shared-free and fully resolvable.
+- Minor: the runtime Python environment still relies on `scripts/bootstrap_python.sh` to unpack the offline wheelhouse. The current environment works, but this is less clean than having all Python packages installed directly in `environment/setup.sh`.
 
 ## Fixes Applied
 
-- Set the coefficients of all designer-added train/test split diagnostics in `scoring/reference.json` to `0.0` and rewrote their descriptions so they are explicitly auxiliary checks rather than part of the public gym objective.
-- Tightened `scoring/TARGETS.md` to remove method-name leakage and clarified that the split diagnostics are auxiliary inspection signals, not benchmark-ranking targets.
-- Updated `scoring/EXPERIMENTS.md` so it explicitly describes the train/test files as anti-shortcut instrumentation instead of extra reproduced experiments.
-- Re-ran `python3 validate.py --compare` after the scoring-contract edits to confirm the workspace still validates cleanly.
+- Re-verified the public contract instead of changing it unnecessarily: `validate.py --compare` still passes, experiment names match, the split artifacts are structurally consistent, and all explicit URLs in `scripts/download.sh` resolve successfully with `curl -I -L`.
+- Removed generated cache directories so the workspace is cleaner for downstream agents.
+- Updated `action.yaml` to the correct terminal `done` state for this verification pass.
+- Rewrote this report to reflect the current workspace rather than the previous verifier's notes.
 
 ## Final Judgment
 
-This workspace is ready to serve as a gym at `core_claim`. Improve-mode agents have a valid scored baseline and reusable evaluation entrypoints. From-scratch-mode agents have a method-agnostic problem statement, method-safe scoring docs, and a public objective centered on the paper's actual length-extrapolation claim rather than on auxiliary diagnostics.
+This workspace is ready to serve as a gym at `core_claim`. Improve-mode agents have a real scored baseline, reproducible scripts, and split diagnostics that can catch obvious train-slice gaming. From-scratch-mode agents can read the problem, evaluation, and scoring documentation without being told the paper's specific architecture. I did not find a scoring bug, fabricated result, or evaluation-coupling problem severe enough to justify a downgrade.
 
 - Milestone: core_claim
 - Ready for gym use: yes
 - Confidence: medium
-- Key limitation: only the main scaled length-extrapolation setting is officially scored; the auxiliary second-scale result and split diagnostics remain supporting evidence, not additional public benchmark targets.
+- Key limitation: only the main scaled length-extrapolation setting is officially scored; retrieval and downstream results remain paper context rather than reproduced public benchmark targets.
