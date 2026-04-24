@@ -1,7 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 milestone: core_claim
-notes: "Re-evaluate the shipped 45M LSSAR and Softmax final checkpoints into scoring/scores.json, then regenerate scores_{train,test}.json and validate the split against the explicit core-claim artifact."
+notes: "Aligned fresh-clone artifact paths with data/downloads and forced offline local-tokenizer evaluation."
