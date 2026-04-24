@@ -2,6 +2,22 @@
 
 ## Current Status: core_claim achieved
 
+## Final Audit And Stop Decision — 2026-04-24 08:55 UTC
+
+I re-read the paper, re-checked the active implementation, and re-ran the repository validation path (`python3 validate.py --compare`). The current workspace still honestly supports `core_claim` and does not justify a higher milestone.
+
+What I confirmed in this final audit:
+
+- `method/lssar_attention.py` implements the paper's actual two-stage attention computation: RoPE-applied Q/K, l2 normalization, stage-1 `Softplus((log d * log N) * QK^T)` with row-wise l1 normalization, followed by stage-2 `(ReLU(A * N - O))^p` re-weighting and a second l1 normalization.
+- `method/gpt_lssar.py` uses the method implementation for `lssar` and `lssa`, and the shipped scored comparison remains the 45M scaled Softmax-vs-LSSAR run.
+- `eval/evaluate_model.py` remains method-agnostic, `validate.py --compare` passes, and the public score file still reflects a real checkpoint-derived result rather than copied paper numbers.
+
+Why I am stopping at `core_claim`:
+
+- The main reproduced claim is already demonstrated by the official score: the candidate system is substantially flatter from 1K to 8K than the matched Softmax baseline while staying competitive at 1K.
+- The repository does not contain a second completed scored artifact strong enough to raise the milestone to `core_claim_plus`.
+- With the remaining budget and the current packaged state, the highest-value action is to preserve the validated gym rather than submit another exploratory job that is unlikely to change the milestone.
+
 ## Explicit Core-Claim Recheck — 2026-04-24 08:42 UTC
 
 The previous job only re-scored the train/test split from the already-existing `scoring/scores.json`, which was enough to validate the split design but not enough to satisfy the final milestone bookkeeping. I rewired `scripts/run.sh` back to an actual checkpoint-evaluation job over the shipped 45M final pair:

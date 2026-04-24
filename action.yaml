@@ -2,6 +2,6 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
-gpus: 1
+gpus: 0
 milestone: core_claim
-notes: "Aligned fresh-clone artifact paths with data/downloads and forced offline local-tokenizer evaluation."
+notes: "Final audit complete. The workspace honestly supports core_claim via the scored 45M Softmax-vs-LSSAR checkpoint comparison, validate.py passes, and there is no finished second scored artifact strong enough to claim core_claim_plus."

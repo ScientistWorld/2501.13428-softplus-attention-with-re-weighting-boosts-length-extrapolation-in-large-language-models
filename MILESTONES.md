@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-24 08:55] - core_claim
+- Re-read the paper and re-audited the active implementation against the LSSA/LSSAR equations.
+- Re-validated the scored artifact with `python3 validate.py --compare` and confirmed the public score still comes from a real checkpoint evaluation.
+- Chose to stop at `core_claim` because the 45M reproduction is gym-ready and there is no second completed scored artifact that would honestly justify `core_claim_plus`.
+
 ### [2026-04-24 03:10] - core_claim
 - Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
 - Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
