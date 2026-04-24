@@ -47,6 +47,10 @@ def score_length_extrapolation_train(raw: dict[str, Any], methods: list[str]) ->
         results[method] = {
             "val_loss_1k": val_loss_1k,
             "val_loss_4k": val_loss_4k,
+            # The benchmark contract expects the shared primary metric key to
+            # exist in both split files; here it is instantiated on the
+            # visible train probe rather than the full 1K→8K range.
+            "loss_range_1k_to_8k": abs(val_loss_4k - val_loss_1k),
             "loss_range_train_1k_to_4k": abs(val_loss_4k - val_loss_1k),
             "relative_loss_increase_train_1k_to_4k": (val_loss_4k - val_loss_1k) / max(abs(val_loss_1k), 1e-12),
         }

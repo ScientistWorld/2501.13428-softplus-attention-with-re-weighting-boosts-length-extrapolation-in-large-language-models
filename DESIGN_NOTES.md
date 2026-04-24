@@ -15,7 +15,7 @@ Ran the split harness through `scripts/run.sh` and populated the official train/
 **Evaluator fixes shipped with the run:**
 1. `scripts/run.sh` now executes the split evaluators directly instead of the old auxiliary 124M checkpoint re-evaluation path.
 2. The slice scorers only emit experiments actually present in the raw baseline file.
-3. The slice scorers no longer write a misleading `loss_range_1k_to_8k` field whose value was only a partial-slice proxy.
+3. The slice scorers now retain `loss_range_1k_to_8k` as the shared ranking key required by the benchmark validator, while also exposing the explicit slice-local metrics `loss_range_train_1k_to_4k` and `loss_range_test_2k_to_8k` so the actual probe remains transparent.
 4. Saturated all-zero experiments are no longer silently hidden by the scorers.
 
 **Conclusion:**

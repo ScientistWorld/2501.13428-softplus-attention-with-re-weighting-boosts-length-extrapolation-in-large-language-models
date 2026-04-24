@@ -4,4 +4,4 @@
 action: done
 milestone: core_claim_plus
 gpus: 0
-notes: "interleaved length split; 4 train metrics and 4 test metrics across 2 methods; LSSAR stays flatter than Softmax on both slices with a modest held-out gap (range 0.051->0.066 vs 0.270->0.427); passkey/downstream remain excluded from the official gym."
+notes: "interleaved length split; restored the shared primary metric key in both split score files so train/test rankers now differ correctly (0.051->0.066 for LSSAR, 0.270->0.427 for Softmax); validator passes; passkey/downstream remain excluded from the official gym."

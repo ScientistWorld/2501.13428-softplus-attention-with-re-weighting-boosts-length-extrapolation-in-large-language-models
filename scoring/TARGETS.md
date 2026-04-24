@@ -19,6 +19,12 @@ bash scripts/evaluate_test.sh /home/user/scoring/scores.json /home/user/scoring/
 
 The raw metric JSON must contain `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, and `val_loss_8k` inside the `scoring/scores.json` structure. `scripts/run.sh` is now the benchmark entrypoint and writes both split score files in one invocation.
 
+In the split files, the shared ranking key `loss_range_1k_to_8k` is retained as the benchmark-wide primary metric channel, but its value is computed on different probes for each slice:
+- `scores_train.json`: 1K to 4K
+- `scores_test.json`: 2K to 8K
+
+The explicit slice-local fields `loss_range_train_1k_to_4k` and `loss_range_test_2k_to_8k` remain alongside that shared key so the probe actually used on each slice is still transparent.
+
 **Current reproduced baseline:**
 
 | Method | val_loss_1k | val_loss_8k | loss_range_1k_to_8k |

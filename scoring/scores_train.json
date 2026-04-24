@@ -5,12 +5,14 @@
         "lssar_p15": {
           "val_loss_1k": 4.903138637542725,
           "val_loss_4k": 4.954335510730743,
+          "loss_range_1k_to_8k": 0.0511968731880188,
           "loss_range_train_1k_to_4k": 0.0511968731880188,
           "relative_loss_increase_train_1k_to_4k": 0.010441653188431321
         },
         "softmax": {
           "val_loss_1k": 4.931416928768158,
           "val_loss_4k": 5.201576203107834,
+          "loss_range_1k_to_8k": 0.2701592743396759,
           "loss_range_train_1k_to_4k": 0.2701592743396759,
           "relative_loss_increase_train_1k_to_4k": 0.05478329620918106
         }

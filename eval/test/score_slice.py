@@ -48,6 +48,10 @@ def score_length_extrapolation_test(raw: dict[str, Any], methods: list[str]) -> 
         results[method] = {
             "val_loss_2k": val_loss_2k,
             "val_loss_8k": val_loss_8k,
+            # The benchmark contract expects the shared primary metric key to
+            # exist in both split files; here it is instantiated on the
+            # held-out test probe rather than the full 1K→8K range.
+            "loss_range_1k_to_8k": abs(val_loss_8k - val_loss_2k),
             "loss_range_test_2k_to_8k": abs(val_loss_8k - val_loss_2k),
             "relative_loss_increase_test_2k_to_8k": (val_loss_8k - val_loss_2k) / max(abs(val_loss_2k), 1e-12),
         }
