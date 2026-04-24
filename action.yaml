@@ -1,7 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
-test: false
-notes: "Run evaluate_{train,test}.sh on scoring/scores.json, write scores_{train,test}.json, and validate the split after removing train-slice test leakage."
+notes: "length-based 1K→4K train vs 2K→8K test split; 6 train metrics and 7 test metrics for the active experiment; candidate test/train range ratio 1.29x vs baseline 1.58x with hidden slope-gap 0.006 vs 0.019; caveat: only length_extrapolation is active in the official gym score."

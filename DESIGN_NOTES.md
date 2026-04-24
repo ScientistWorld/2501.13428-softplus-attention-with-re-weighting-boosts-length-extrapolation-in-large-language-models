@@ -1,59 +1,62 @@
-# Design Notes — Iteration 5 (Designer Stage 2)
+# Design Notes — Iteration 6 (Designer Run And Finalization)
 
-## What I checked and what I changed
+## What the real run showed
 
-### Audit of Stage 1 (Designer Stage 1) output
+The split harness completed successfully in job `85b4bc5b-5b2` and wrote both `scoring/scores_train.json` and `scoring/scores_test.json`. Validation passed after the run, including:
 
-I reviewed every piece of the first-pass train/test split:
+1. `eval/train` and `eval/test` independence
+2. matching method-key sets across train and test
+3. non-identical train/test values
+4. primary-metric differentiation on the visible train slice
 
-1. **Split style**: Length-based (train=1k+4k, test=2k+8k) — appropriate for a length-extrapolation paper. Validates against the core scientific claim.
-2. **Script integrity**: `evaluate_train.sh` invokes `eval.train.score_slice`; `evaluate_test.sh` invokes `eval.test.score_slice`. Both write to the correct output files. No copy-paste bug found.
-3. **No hardcoded defaults**: Both scripts enumerate all methods from the input JSON. No `METHOD_NAME="${3:-fixed}"` pattern.
-4. **No cross-imports**: Grepped `eval/train/` for `from eval.test` and vice versa — neither imports from the other.
-5. **No paper-agreement metrics**: Searched `reference.json` for forbidden terms — none found. All metrics measure the underlying scientific quantity.
-6. **Stub score files**: Verified `scores_train.json` and `scores_test.json` are absent (removed by prior commit).
-7. **Scripts parse**: `bash -n` passes on both. Python files compile.
-8. **Method enumeration**: Both slices enumerate the same methods (`lssar_p15`, `softmax`).
+The finalized split remains a length-based extrapolation benchmark:
 
-The design was solid at Stage 1. I made one targeted improvement.
+- train slice: 1K to 4K probes
+- test slice: 2K to 8K probes
 
-### Change: Cross-slice slope gap and per-1k slope metrics
+## Runtime issue found and fixed before the final run
 
-**Problem caught**: The train/test split uses two disjoint length windows (1k→4k train, 2k→8k test). A shortcutting agent could optimize for a flat train slope (1k→4k) without achieving genuine length-flatness, because the test slope (2k→8k) is never visible during development. The gap between train and test slopes would be a more powerful signal than either slope alone.
+The prior Stage 2 design exposed `cross_slice_slope_gap` in the visible train slice and defined it as a signed difference. That created two problems:
 
-**Fix applied**:
-- Added `loss_slope_per_1k_train` (train slice): per-1K-token slope in the visible window. Available to the agent during development.
-- Added `loss_slope_per_1k_test` (test slice): per-1K-token slope in the held-out window. Hidden from the agent.
-- Added `cross_slice_slope_gap` (both slices): `test_slope - train_slope`. Detects whether the method degrades differently in the unseen window. Near-zero = genuinely flat. Large positive = method is gamed toward the train window.
+1. **Leakage**: the visible file included a quantity derived from held-out 2K→8K behavior.
+2. **Wrong optimization direction**: a negative signed gap could look artificially good even when its magnitude was larger.
 
-These three metrics are computed from the same underlying raw data (`val_loss_1k/2k/4k/8k`) that `scores.json` already contains. No new evaluator runs needed.
+I fixed both before submitting the final scoring job:
 
-**Coefficients assigned**: `loss_slope_per_1k_train` and `loss_slope_per_1k_test` at -2.0 each (moderate but meaningful penalty per unit of slope). `cross_slice_slope_gap` at -1.5 (moderate penalty on inconsistency).
+- removed `cross_slice_slope_gap` from `eval/train/score_slice.py`
+- kept `cross_slice_slope_gap` only in `eval/test/score_slice.py`
+- redefined it as an absolute slope mismatch so near-zero is always best
+- updated `scoring/reference.json` to match the new meaning
 
-### Verified behavior on current data
+This preserves the anti-shortcut goal while keeping the visible slice clean.
 
-- `lssar_p15`: train_slope=0.017, test_slope=0.011, gap≈-0.006 (test slightly flatter than train — consistent with genuine length-flatness).
-- `softmax`: train_slope=0.090, test_slope=0.071, gap≈-0.019 (degrades more steeply in both windows, but gap is larger).
+## Final real-run baseline
 
-`cross_slice_slope_gap` favors softmax here (more negative = lower = better per the coefficient), but `loss_slope_per_1k_test` carries the real signal — LSSAR's test slope is 6.5x smaller than softmax's.
+### Train slice (`scores_train.json`)
 
-### Coverage vs. `reference.json`
+- `lssar_p15`: range 0.0512, relative increase 0.0104, slope 0.0171
+- `softmax`: range 0.2702, relative increase 0.0548, slope 0.0901
 
-- All metrics in `reference.json` are actually computed by the eval code (verified by simulating scorers with current data).
-- The three new metrics were added to `reference.json` inside the existing `length_extrapolation` experiment.
-- No new experiments created.
+### Test slice (`scores_test.json`)
 
-## Runtime concerns for the next iteration
+- `lssar_p15`: range 0.0660, relative increase 0.0133, slope 0.0110, cross-slice gap 0.0061
+- `softmax`: range 0.4272, relative increase 0.0845, slope 0.0712, cross-slice gap 0.0189
 
-1. **`cross_slice_slope_gap` definition**: Both train and test slices compute `cross_slice_slope_gap` using all four raw values (1k/2k/4k/8k), even though each slice only exposes two directly. This is correct — both slices see the same underlying data, and the gap is a cross-slice diagnostic. Both will contain the same gap value (it's a property of the method, not the slice).
+## Interpretation
 
-2. **Passkey and downstream experiments**: `checkpoint_eval.py` only computes `length_extrapolation` and `passkey_retrieval`. The `downstream_tasks` experiment in `reference.json` has no backing evaluator yet. The scorer handles it gracefully (skips if the experiment isn't in the input data), so scoring won't break — but no downstream scores will appear until a runner adds the evaluator.
+The split behaves as intended on the frozen reproduced method:
 
-3. **Metric saturation**: All length-extrapolation metrics are loss-based (bounded below by 0, unbounded above). They won't saturate at 0 or 100.
+- the candidate system remains much flatter than the matched baseline on both slices
+- the held-out slice is modestly harder, not catastrophically harder
+- the hidden slope-gap diagnostic favors the candidate system and would penalize train-only tuning
 
-4. **Script entry-point conventions**: `evaluate_train.sh` and `evaluate_test.sh` both accept `raw_metrics_json` (default: `scores.json`) and `output` (default: `scores_train.json`/`scores_test.json`). Matches the `evaluate.sh` contract. A future agent can call either script without knowing which slice it runs.
+Using the primary range metric, the test/train ratio is:
 
-## Prior iteration context
+- `lssar_p15`: 1.29x
+- `softmax`: 1.58x
 
-- **Iteration 8 (Designer Stage 1)**: Extended the split to cover all 3 paper experiments (length_extrapolation, passkey_retrieval, downstream_tasks) and added corresponding train/test metrics to `reference.json`. Found that `scores.json` only contains `length_extrapolation`, so the other two experiments are correctly skipped by the scorers but will activate when data is available.
-- **Iteration 9 (Runner)**: Executed the split harness and confirmed both slice files are written, method sets match, and the split is auditable. Identified that passkey and downstream remain excluded from the official gym until more scored data is produced.
+That gap is large enough to make test distinct, but small enough that the benchmark is still measuring the same scientific quantity.
+
+## Coverage caveat
+
+Only `length_extrapolation` is active in the official gym score. `passkey_retrieval` and `downstream_tasks` still exist in `scoring/reference.json` for paper context, but they do not appear in `scoring/scores.json` and therefore are not part of the competitive benchmark yet.

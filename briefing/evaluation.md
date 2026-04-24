@@ -9,6 +9,11 @@ This file defines how success is measured. It intentionally describes the task a
 - **Reported fields:** `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, `val_loss_8k`, and `loss_range_1k_to_8k`.
 - **Success indicator:** `loss_range_1k_to_8k` should be small while `val_loss_1k` remains competitive with the matched reference baseline.
 
+The benchmark split exposes this metric through two different windows:
+
+- `eval/train/`: visible 1K→4K flatness signals
+- `eval/test/`: held-out 2K→8K flatness signals plus a hidden slope-consistency diagnostic
+
 ## Secondary Paper Targets
 
 The paper also reports long-context retrieval and downstream benchmark results. These remain useful context in `scoring/reference.json`, but the current reproduced gym score uses length extrapolation only because the scaled reproduction did not produce meaningful nonzero retrieval accuracy.

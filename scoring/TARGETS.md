@@ -24,6 +24,7 @@ In the split files, the shared ranking key `loss_range_1k_to_8k` is retained as 
 - `scores_test.json`: 2K to 8K
 
 The explicit slice-local fields `loss_range_train_1k_to_4k` and `loss_range_test_2k_to_8k` remain alongside that shared key so the probe actually used on each slice is still transparent.
+The train slice intentionally excludes the cross-slice consistency diagnostic so a future improve-mode agent cannot see held-out behavior while tuning. The held-out test slice adds `cross_slice_slope_gap`, which measures the absolute mismatch between the visible 1K→4K slope and the hidden 2K→8K slope.
 
 **Current reproduced baseline:**
 
@@ -44,6 +45,7 @@ An auxiliary second-scale comparison is also available in `scoring/scores_124m.j
 | Test (2K to 8K) | Matched reference baseline | 0.427 | 0.084 |
 
 The held-out slice is slightly harder for both methods, but not catastrophically so, which makes the split usable for detecting future train-only overfitting.
+The hidden slope-mismatch metric also separates the methods cleanly on the real run: 0.006 for the candidate system versus 0.019 for the matched baseline.
 
 ## Unscored Paper Context
 
