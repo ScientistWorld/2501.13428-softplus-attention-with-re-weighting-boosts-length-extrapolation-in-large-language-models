@@ -4,4 +4,4 @@
 action: done
 milestone: core_claim_plus
 gpus: 0
-notes: "interleaved length split; restored the shared primary metric key in both split score files so train/test rankers now differ correctly (0.051->0.066 for LSSAR, 0.270->0.427 for Softmax); validator passes; passkey/downstream remain excluded from the official gym."
+notes: "Repointed public downloads and runtime defaults to data/downloads/, replaced HF helper fetches with executable public wget commands, and removed the blanket data/ gitignore rule in favor of specific generated-data ignores."
