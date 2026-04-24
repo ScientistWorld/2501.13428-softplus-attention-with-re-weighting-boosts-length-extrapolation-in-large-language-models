@@ -116,8 +116,17 @@ def write_scores(raw_metrics_path: str, output_path: str) -> dict[str, Any]:
     for exp_name, scorer in experiments.items():
         try:
             exp_results = scorer()
-            if exp_results:
-                results[exp_name] = {"results": exp_results}
+            if not exp_results:
+                continue
+            # Skip saturated experiments where all values are zero
+            all_zero = all(
+                all(v == 0.0 for v in metrics.values() if isinstance(v, (int, float)))
+                for metrics in exp_results.values()
+            )
+            if all_zero:
+                print(f"Skipping {exp_name} test slice: all values are zero (saturated)")
+                continue
+            results[exp_name] = {"results": exp_results}
         except Exception as e:
             print(f"Warning: Could not score {exp_name} test slice: {e}")
             continue
