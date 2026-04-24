@@ -2,7 +2,28 @@
 
 ## Iterations Summary
 
-### Iteration 8 (current)
+### Iteration 9 (current)
+Ran the split harness through `scripts/run.sh` and populated the official train/test baseline files.
+
+**Observed results:**
+1. Both `scoring/scores_train.json` and `scoring/scores_test.json` were written successfully for the official `length_extrapolation` experiment.
+2. Method sets match exactly across slices: `lssar_p15`, `softmax`.
+3. The held-out slice is meaningfully different but not collapsed:
+   - `lssar_p15`: range 0.051 (train) vs 0.066 (test)
+   - `softmax`: range 0.270 (train) vs 0.427 (test)
+
+**Evaluator fixes shipped with the run:**
+1. `scripts/run.sh` now executes the split evaluators directly instead of the old auxiliary 124M checkpoint re-evaluation path.
+2. The slice scorers only emit experiments actually present in the raw baseline file.
+3. The slice scorers no longer write a misleading `loss_range_1k_to_8k` field whose value was only a partial-slice proxy.
+4. Saturated all-zero experiments are no longer silently hidden by the scorers.
+
+**Conclusion:**
+- The current official gym remains a one-experiment split on length extrapolation.
+- The split is now auditable and usable as an anti-shortcut baseline.
+- Passkey retrieval and downstream tasks remain excluded from the official gym because the reproduced raw score file does not provide meaningful scored results for them.
+
+### Iteration 8
 Improved the train/test evaluation split to cover all 3 paper experiments:
 
 **Improvements made:**

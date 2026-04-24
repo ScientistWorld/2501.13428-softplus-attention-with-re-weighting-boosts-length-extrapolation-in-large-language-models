@@ -10,13 +10,14 @@ Every experiment listed here corresponds to an entry in `scoring/scores.json`.
 
 **Constraint metric:** `val_loss_1k`, lower is better. A method must remain competitive at the training length; a flat but uniformly bad model is not a successful solution.
 
-**How to run evaluation:** provide a raw metric JSON file and the method name to score:
+**How to run evaluation:** the split harness scores every method already present in `scoring/scores.json`:
 
 ```bash
-bash scripts/evaluate.sh <raw_metrics_json> <method_name> <output_path>
+bash scripts/evaluate_train.sh /home/user/scoring/scores.json /home/user/scoring/scores_train.json
+bash scripts/evaluate_test.sh /home/user/scoring/scores.json /home/user/scoring/scores_test.json
 ```
 
-The raw metric JSON must contain `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, and `val_loss_8k`, either at top level, inside `length_extrapolation`, or inside a compatible `scores.json` structure. For the existing reproduced checkpoints, `scripts/run.sh` runs the solution-side checkpoint evaluator and writes `scoring/scores.json`.
+The raw metric JSON must contain `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, and `val_loss_8k` inside the `scoring/scores.json` structure. `scripts/run.sh` is now the benchmark entrypoint and writes both split score files in one invocation.
 
 **Current reproduced baseline:**
 
@@ -26,6 +27,17 @@ The raw metric JSON must contain `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, an
 | Matched reference baseline | 4.931 | 5.484 | 0.552 |
 
 An auxiliary second-scale comparison is also available in `scoring/scores_124m.json`. It shows the same flatter LSSAR curve at 124M scale, but with a noticeably worse `val_loss_1k` than Softmax, so it is documented as supporting evidence rather than the official gym score.
+
+**Current train/test split baseline from the real run:**
+
+| Slice | Method | Range metric | Relative increase |
+| --- | --- | ---: | ---: |
+| Train (1K to 4K) | `lssar_p15` | 0.051 | 0.010 |
+| Train (1K to 4K) | `softmax` | 0.270 | 0.055 |
+| Test (2K to 8K) | `lssar_p15` | 0.066 | 0.013 |
+| Test (2K to 8K) | `softmax` | 0.427 | 0.084 |
+
+The held-out slice is slightly harder for both methods, but not catastrophically so, which makes the split usable for detecting future train-only overfitting.
 
 ## Unscored Paper Context
 

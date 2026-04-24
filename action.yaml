@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-milestone: core_claim_plus
+action: done
 gpus: 0
-test: false
-notes: "Run scripts/evaluate_{train,test}.sh via scripts/run.sh on the existing scoring/scores.json baseline; populate fresh split score files and logs for the official length-extrapolation gym slice."
+notes: "interleaved length split; 4 train metrics and 4 test metrics across 2 methods; LSSAR stays flatter than Softmax on both slices with a modest held-out gap (range 0.051->0.066 vs 0.270->0.427); passkey/downstream remain excluded from the official gym."

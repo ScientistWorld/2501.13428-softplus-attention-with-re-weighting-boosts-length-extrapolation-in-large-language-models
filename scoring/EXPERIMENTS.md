@@ -6,4 +6,8 @@ Tests whether a trained autoregressive language model keeps validation loss stab
 
 This is the only reproduced experiment included in `scoring/scores.json`. Paper-reported retrieval and downstream results remain in `scoring/reference.json` for context, but they are not part of the reproduced gym score until they are meaningfully reproduced.
 
+The train/test split exposes different extrapolation intervals rather than copy-pasting the full score: `scores_train.json` measures 1K to 4K behavior, while `scores_test.json` measures 2K to 8K behavior. A real improvement should reduce loss growth on both slices. A shortcut that targets only the visible train slice should widen the gap between those two files.
+
+On the current baseline, `lssar_p15` remains flatter than `softmax` on both slices, and the test slice is only modestly worse than train for each method. That is the intended regime for the gym: the held-out slice is distinct enough to catch shortcutting, but not so hard that the reproduction collapses.
+
 An auxiliary second-scale checkpoint comparison is stored in `scoring/scores_124m.json`. It reproduces the flatter long-context loss curve at 124M scale, but it is kept outside the official gym score because the training-length constraint is worse there than in the main 45M comparison.
