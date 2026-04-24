@@ -43,15 +43,57 @@ fi
 echo "LSSAR checkpoint: $LSSAR_CKPT"
 echo "Softmax checkpoint: $SOFTMAX_CKPT"
 
-python3 /home/user/scripts/run_eval.py \
-  --lssar_ckpt "$LSSAR_CKPT" \
-  --softmax_ckpt "$SOFTMAX_CKPT" \
+RAW_LSSAR="/home/user/scoring/raw_lssar_metrics.json"
+RAW_SOFTMAX="/home/user/scoring/raw_softmax_metrics.json"
+TMP_LSSAR="/home/user/scoring/reproduce_lssar_scores.json"
+TMP_SOFTMAX="/home/user/scoring/reproduce_softmax_scores.json"
+
+python3 -m method.checkpoint_eval \
+  --checkpoint "$LSSAR_CKPT" \
+  --model_type lssar \
+  --model_size gpt2-s \
+  --p 15.0 \
+  --seq_len 1024 \
+  --eval_batches 8 \
+  --val_tokens /home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt \
+  --output "$RAW_LSSAR"
+
+python3 -m method.checkpoint_eval \
+  --checkpoint "$SOFTMAX_CKPT" \
+  --model_type softmax \
   --model_size gpt2-s \
   --seq_len 1024 \
   --eval_batches 8 \
-  --passkey_trials 100 \
   --val_tokens /home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt \
-  --output /home/user/scoring/scores.json
+  --output "$RAW_SOFTMAX"
+
+bash scripts/evaluate.sh "$RAW_LSSAR" "lssar_p15" "$TMP_LSSAR"
+bash scripts/evaluate.sh "$RAW_SOFTMAX" "softmax" "$TMP_SOFTMAX"
+
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+lssar = json.loads(Path("/home/user/scoring/reproduce_lssar_scores.json").read_text())
+softmax = json.loads(Path("/home/user/scoring/reproduce_softmax_scores.json").read_text())
+
+merged = {
+    "experiments": {
+        "length_extrapolation": {
+            "results": {}
+        }
+    }
+}
+merged["experiments"]["length_extrapolation"]["results"].update(
+    lssar["experiments"]["length_extrapolation"]["results"]
+)
+merged["experiments"]["length_extrapolation"]["results"].update(
+    softmax["experiments"]["length_extrapolation"]["results"]
+)
+
+Path("/home/user/scoring/scores.json").write_text(json.dumps(merged, indent=2) + "\n")
+print(json.dumps(merged, indent=2))
+PY
 
 echo ""
 echo "=== Reproduction Complete ==="

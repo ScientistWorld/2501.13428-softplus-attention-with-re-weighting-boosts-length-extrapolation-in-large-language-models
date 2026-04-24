@@ -2,6 +2,6 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
-milestone: core_claim_plus
+milestone: core_claim
 gpus: 0
-notes: "Repointed public downloads and runtime defaults to data/downloads/, replaced HF helper fetches with executable public wget commands, and removed the blanket data/ gitignore rule in favor of specific generated-data ignores."
+notes: "Normalized the public repo state to the evidence-backed core_claim milestone and fixed scripts/reproduce.sh so final scores are written through the official scripts/evaluate.sh contract."
