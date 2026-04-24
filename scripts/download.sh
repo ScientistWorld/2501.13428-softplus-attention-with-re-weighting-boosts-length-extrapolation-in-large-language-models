@@ -10,28 +10,29 @@ set -euo pipefail
 
 cd /home/user
 
-TOKENIZER_DIR="/home/user/data/tokenizer"
-HF_RAW_ROOT="/home/user/data/wikitext-103-hf"
-RAW_DIR="/home/user/data/wikitext-103-raw-v1/wikitext-103-raw"
-TOKENIZED_DIR="/home/user/data/wikitext-103"
-DOWNLOAD_HELPER="/home/user/data/wikitext-103-raw-v1/download_wikitext_103.sh"
-WHEELHOUSE="/home/user/data/wheels"
+DOWNLOAD_ROOT="/home/user/data/downloads"
+TOKENIZER_DIR="$DOWNLOAD_ROOT/tokenizer"
+WIKITEXT_ROOT="$DOWNLOAD_ROOT/wikitext-103"
+HF_RAW_ROOT="$WIKITEXT_ROOT/hf"
+RAW_DIR="$WIKITEXT_ROOT/raw/wikitext-103-raw"
+TOKENIZED_DIR="$WIKITEXT_ROOT/tokenized"
+WHEELHOUSE="$DOWNLOAD_ROOT/wheels"
 
-mkdir -p "$TOKENIZER_DIR" "$HF_RAW_ROOT" "$RAW_DIR" "$TOKENIZED_DIR" "$(dirname "$DOWNLOAD_HELPER")" "$WHEELHOUSE"
-export HF_HOME="/home/user/data/hf_cache"
+mkdir -p "$TOKENIZER_DIR" "$HF_RAW_ROOT" "$RAW_DIR" "$TOKENIZED_DIR" "$WHEELHOUSE"
+export HF_HOME="$DOWNLOAD_ROOT/hf_cache"
 export TRANSFORMERS_CACHE="$HF_HOME"
 mkdir -p "$HF_HOME"
 
 echo "=== Ensuring download-time dependencies ==="
 if python3 - <<'PY'
 import importlib.util
-missing = [name for name in ("pyarrow", "huggingface_hub") if importlib.util.find_spec(name) is None]
+missing = [name for name in ("pyarrow",) if importlib.util.find_spec(name) is None]
 raise SystemExit(1 if missing else 0)
 PY
 then
     :
 else
-    uv pip install --system pyarrow huggingface_hub
+    uv pip install --system pyarrow
 fi
 
 echo
@@ -96,53 +97,21 @@ done
 
 echo
 echo "=== Downloading WikiText-103 raw parquet shards ==="
-python3 - <<'PY'
-from pathlib import Path
-from huggingface_hub import hf_hub_download
-
-root = Path("/home/user/data/wikitext-103-hf")
-files = [
-    "wikitext-103-raw-v1/train-00000-of-00002.parquet",
-    "wikitext-103-raw-v1/train-00001-of-00002.parquet",
-    "wikitext-103-raw-v1/validation-00000-of-00001.parquet",
-    "wikitext-103-raw-v1/test-00000-of-00001.parquet",
-]
-for filename in files:
-    path = hf_hub_download(
-        repo_id="Salesforce/wikitext",
-        repo_type="dataset",
-        filename=filename,
-        local_dir=root,
-    )
-    print(path)
-PY
-
-cat > "$DOWNLOAD_HELPER" <<'EOF'
-#!/bin/bash
-set -euo pipefail
-ROOT="${1:-/home/user/data/wikitext-103-hf}"
-python3 - <<'PY'
-from pathlib import Path
-from huggingface_hub import hf_hub_download
-
-root = Path("/home/user/data/wikitext-103-hf")
-files = [
-    "wikitext-103-raw-v1/train-00000-of-00002.parquet",
-    "wikitext-103-raw-v1/train-00001-of-00002.parquet",
-    "wikitext-103-raw-v1/validation-00000-of-00001.parquet",
-    "wikitext-103-raw-v1/test-00000-of-00001.parquet",
-]
-for filename in files:
-    path = hf_hub_download(
-        repo_id="Salesforce/wikitext",
-        repo_type="dataset",
-        filename=filename,
-        local_dir=root,
-    )
-    print(path)
-PY
-EOF
-chmod +x "$DOWNLOAD_HELPER"
+for relpath in \
+    "wikitext-103-raw-v1/train-00000-of-00002.parquet" \
+    "wikitext-103-raw-v1/train-00001-of-00002.parquet" \
+    "wikitext-103-raw-v1/validation-00000-of-00001.parquet" \
+    "wikitext-103-raw-v1/test-00000-of-00001.parquet"
+do
+    dest="$HF_RAW_ROOT/$relpath"
+    if [ ! -f "$dest" ]; then
+        mkdir -p "$(dirname "$dest")"
+        wget -q -O "$dest" "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/$relpath"
+        echo "Downloaded $relpath"
+    else
+        echo "Already present: $relpath"
+    fi
+done
 
 echo
 echo "=== Converting parquet shards to raw text ==="
@@ -150,8 +119,8 @@ python3 - <<'PY'
 from pathlib import Path
 import pyarrow.parquet as pq
 
-hf_root = Path("/home/user/data/wikitext-103-hf/wikitext-103-raw-v1")
-raw_dir = Path("/home/user/data/wikitext-103-raw-v1/wikitext-103-raw")
+hf_root = Path("/home/user/data/downloads/wikitext-103/hf/wikitext-103-raw-v1")
+raw_dir = Path("/home/user/data/downloads/wikitext-103/raw/wikitext-103-raw")
 raw_dir.mkdir(parents=True, exist_ok=True)
 
 split_map = {

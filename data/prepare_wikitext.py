@@ -8,7 +8,7 @@ import json
 import os
 from pathlib import Path
 
-os.environ.setdefault("HF_HOME", "/home/user/data/hf_cache")
+os.environ.setdefault("HF_HOME", "/home/user/data/downloads/hf_cache")
 os.environ.setdefault("TRANSFORMERS_CACHE", os.environ["HF_HOME"])
 
 import torch
@@ -48,7 +48,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input_dir", type=str, required=True)
     parser.add_argument("--output_dir", type=str, required=True)
-    parser.add_argument("--tokenizer_dir", type=str, default="/home/user/data/tokenizer")
+    parser.add_argument("--tokenizer_dir", type=str, default="/home/user/data/downloads/tokenizer")
     args = parser.parse_args()
 
     input_dir = Path(args.input_dir)

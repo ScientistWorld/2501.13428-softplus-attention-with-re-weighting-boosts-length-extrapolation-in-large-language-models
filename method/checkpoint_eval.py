@@ -293,7 +293,7 @@ def evaluate_length_extrapolation(model, val_tokens_path: str, device: torch.dev
 
 def _load_passkey_distractor_source() -> str:
     candidate_paths = [
-        Path("/home/user/data/wikitext-103-raw-v1/wikitext-103-raw/wiki.valid.raw"),
+        Path("/home/user/data/downloads/wikitext-103/raw/wikitext-103-raw/wiki.valid.raw"),
     ]
     for raw_path in candidate_paths:
         if raw_path.exists():
@@ -308,7 +308,7 @@ def _resolve_val_tokens_path(explicit_path: str | None = None) -> str:
         candidates.append(Path(explicit_path))
     candidates.extend(
         [
-            Path("/home/user/data/wikitext-103/valid_tokens.pt"),
+            Path("/home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt"),
             Path("/home/user/data/wikitext-103-smoke/valid_tokens.pt"),
         ]
     )
@@ -405,7 +405,7 @@ def evaluate_model(
     model.load_state_dict(state_dict)
     model.eval()
 
-    tokenizer = AutoTokenizer.from_pretrained("/home/user/data/tokenizer", local_files_only=True)
+    tokenizer = AutoTokenizer.from_pretrained("/home/user/data/downloads/tokenizer", local_files_only=True)
     tokenizer.pad_token = tokenizer.eos_token
     # Passkey prompts intentionally exceed GPT-2's original 1024-token advisory
     # because this benchmark measures length extrapolation with RoPE models.

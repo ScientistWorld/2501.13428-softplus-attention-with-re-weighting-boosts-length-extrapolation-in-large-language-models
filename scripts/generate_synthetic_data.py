@@ -361,7 +361,7 @@ def main():
     parser.add_argument('--min_words', type=int, default=8000)
     parser.add_argument('--max_words', type=int, default=10000)
     parser.add_argument('--seed', type=int, default=42)
-    parser.add_argument('--tokenizer_path', type=str, default='/home/user/data/tokenizer')
+    parser.add_argument('--tokenizer_path', type=str, default='/home/user/data/downloads/tokenizer')
     args = parser.parse_args()
 
     random.seed(args.seed)

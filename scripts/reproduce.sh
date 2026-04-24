@@ -50,7 +50,7 @@ python3 /home/user/scripts/run_eval.py \
   --seq_len 1024 \
   --eval_batches 8 \
   --passkey_trials 100 \
-  --val_tokens /home/user/data/wikitext-103/valid_tokens.pt \
+  --val_tokens /home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt \
   --output /home/user/scoring/scores.json
 
 echo ""

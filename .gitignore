@@ -186,12 +186,17 @@ Thumbs.db
 core.*
 # Auto-added by swarm
 environment/overlay.img
-data/*
 !data/.gitkeep
 !data/*.py
-!data/downloads/
-data/downloads/*
-!data/downloads/.gitkeep
+data/tokenizer/
+data/wheels/
+data/hf_cache/
+data/hf_cache_runtime/
+data/wikitext-103/
+data/wikitext-103-hf/
+data/wikitext-103-raw-v1/
+data/synthetic/
+data/synthetic_text/
 jobs/
 tmp/
 protocol.md

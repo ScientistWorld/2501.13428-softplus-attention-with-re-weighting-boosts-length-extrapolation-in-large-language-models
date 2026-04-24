@@ -8,7 +8,7 @@ export HF_HOME="${HF_HOME:-/home/user/.cache/huggingface}"
 export TRANSFORMERS_CACHE="$HF_HOME"
 export CUDA_HOME="${CUDA_HOME:-}"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
-WHEELHOUSE="${WHEELHOUSE:-/home/user/data/wheels}"
+WHEELHOUSE="${WHEELHOUSE:-/home/user/data/downloads/wheels}"
 
 echo "=== Environment Setup ==="
 echo "Python version: $(python3 --version)"
