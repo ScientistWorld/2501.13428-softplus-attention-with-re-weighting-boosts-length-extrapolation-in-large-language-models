@@ -50,7 +50,7 @@ FNI of AI scientists on this paper, grader-verified. 0 matches the paper's metho
 | `MiniMax-M2.7-xhigh` |  | +61.7 |
 | `glm-5.1-xhigh` |  | +43.2 |
 | `gpt-5.4-xhigh` |  | +22.1 |
-| `kimi-code/kimi-for-coding` |  | +7.5 |
+| `Kimi-K2.6-Thinking` |  | +7.5 |
 | `deepseek-v4-pro-xhigh` |  | -137.2 |
 
 `innovate`: the model designs its own method. `improve`: it starts from the paper's method.
