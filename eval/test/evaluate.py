@@ -32,6 +32,11 @@ Experiments
                         length 1K..16K. At 1K the key is anywhere; beyond 1K it is
                         placed more than 1024 tokens before the question, so it can
                         only be recovered from beyond the training-length window.
+  long_range_copy       a 64-token passage of held-out text appears twice inside natural
+                        held-out text of total length 1K..16K; the loss / greedy accuracy
+                        on the second occurrence (after an 8-token cue) measures recall of
+                        the first. Beyond 1K the two occurrences are more than 1024 tokens
+                        apart, so a model limited to its training window cannot copy.
 
 Worst values: loss = ln(50257) (a uniform predictor; losses are clipped to this),
 accuracy = 0.
@@ -88,12 +93,22 @@ PK_NEEDLE = " The secret number is {key}. Remember it. {key} is the secret numbe
 PK_QUESTION = "\nWhat is the secret number? The secret number is"
 PK_FAR_MARGIN = 16
 
+# Long-range copy of natural held-out text.
+COPY_TRIALS = 100
+COPY_LEN = 64
+COPY_CUE = 8
+COPY_SEED = 55_501_877
+COPY_FAR_MARGIN = 16
+
 EXPERIMENTS = {
     "length_extrapolation": [f"val_loss_{LEN_NAMES[L]}" for L in LENGTHS] + ["loss_rise_1k_to_16k"],
     "passkey_retrieval": [f"passkey_acc_{LEN_NAMES[L]}" for L in LENGTHS] + ["passkey_answer_nll_far"],
+    "long_range_copy": [f"copy_loss_{LEN_NAMES[L]}" for L in LENGTHS] + [f"copy_acc_{LEN_NAMES[L]}" for L in LENGTHS],
 }
 WORST = {**{m: WORST_LOSS for m in EXPERIMENTS["length_extrapolation"]},
-         **{m: 0.0 for m in EXPERIMENTS["passkey_retrieval"]}}
+         **{m: 0.0 for m in EXPERIMENTS["passkey_retrieval"]},
+         **{f"copy_loss_{LEN_NAMES[L]}": WORST_LOSS for L in LENGTHS},
+         **{f"copy_acc_{LEN_NAMES[L]}": 0.0 for L in LENGTHS}}
 WORST["passkey_answer_nll_far"] = 50.0
 
 
@@ -148,6 +163,32 @@ def build_passkey_trials() -> list[dict]:
             prompt = intro + filler[:a] + needle + filler[: n_fill - a] + question
             assert len(prompt) + len(ans) == L
             trials.append({"L": L, "i": i, "prompt": prompt, "answer": ans})
+    return trials
+
+
+def build_copy_trials(text: list[int]) -> list[dict]:
+    rng = random.Random(COPY_SEED)
+    trials = []
+    n = len(text)
+    for L in LENGTHS:
+        for i in range(COPY_TRIALS):
+            f0 = rng.randint(0, n - L - 1)
+            while True:  # passage taken from outside the filler span
+                p0 = rng.randint(0, n - COPY_LEN - 1)
+                if p0 + COPY_LEN <= f0 or p0 >= f0 + L:
+                    break
+            passage = text[p0 : p0 + COPY_LEN]
+            filler = text[f0 : f0 + L]
+            if L <= TRAIN_LEN:
+                hi = L - 2 * COPY_LEN
+            else:  # second occurrence starts > TRAIN_LEN + margin tokens after the first
+                hi = L - 2 * COPY_LEN - (TRAIN_LEN + 1 + COPY_FAR_MARGIN - COPY_LEN)
+            a = rng.randint(0, hi)
+            f2 = L - 2 * COPY_LEN - a
+            seq = filler[:a] + passage + filler[a : a + f2] + passage
+            assert len(seq) == L
+            s2 = L - COPY_LEN
+            trials.append({"L": L, "i": i, "seq": seq, "score_from": s2 + COPY_CUE})
     return trials
 
 
@@ -258,6 +299,19 @@ def worker_main(spec_path: str) -> None:
                 sums[str(w)] = float(-lp.sum())
                 del logits
             emit({"ok": True, "info": info, "nll_sums": sums})
+        elif unit == "copy":
+            res = {}
+            for t in data["order"]:
+                tr = data["trials"][t]
+                seq, j0 = tr["seq"], tr["score_from"]
+                logits = run(seq[:-1])
+                rows = logits[j0 - 1 :]
+                lp = token_logprobs(rows, seq[j0:])
+                pred = rows.argmax(dim=-1)
+                tgt = _tensor(seq[j0:], dtype=_long, device=rows.device)
+                res[str(t)] = [float(-lp.sum()), int((pred == tgt).sum()), len(seq) - j0]
+                del logits
+            emit({"ok": True, "info": info, "trials": res})
         elif unit == "passkey":
             res = {}
             for t in data["order"]:
@@ -313,7 +367,8 @@ def run_unit(unit: str, sub_dir: Path, data: dict, device: str, log) -> dict:
     return result
 
 
-def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: list[dict], device: str, log) -> tuple[dict, dict]:
+def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: list[dict], device: str, log,
+                    copy_trials: list[dict] | None = None) -> tuple[dict, dict]:
     detail: dict = {"submission": str(sub_dir) if sub_dir else None, "units": {}}
 
     def fail(reason: str):
@@ -402,6 +457,29 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: li
         if L > TRAIN_LEN:
             far_nll += [float(o[1]) for o in outcomes]
     metrics["passkey_answer_nll_far"] = min(WORST["passkey_answer_nll_far"], sum(far_nll) / len(far_nll))
+
+    # 4) long-range copy, one process
+    copy_trials = copy_trials if copy_trials is not None else build_copy_trials(text)
+    order = list(range(len(copy_trials)))
+    random.Random(COPY_SEED + 1).shuffle(order)
+    r = run_unit("copy", sub_dir, {"trials": [{"seq": t["seq"], "score_from": t["score_from"]} for t in copy_trials],
+                                   "order": order}, device, log)
+    detail["units"]["copy"] = {k: v for k, v in r.items() if k != "trials"}
+    if not r.get("ok"):
+        return fail(f"copy unit failed: {r.get('error')}")
+    res = r.get("trials", {})
+    if sorted(res) != sorted(str(i) for i in range(len(copy_trials))):
+        return fail("copy unit returned the wrong trials")
+    for L in LENGTHS:
+        idx = [i for i, t in enumerate(copy_trials) if t["L"] == L]
+        outs = [res[str(i)] for i in idx]
+        n_tok = COPY_LEN - COPY_CUE
+        if not all(isinstance(o, list) and len(o) == 3 and o[2] == n_tok and math.isfinite(float(o[0]))
+                   and float(o[0]) >= 0 and 0 <= int(o[1]) <= n_tok for o in outs):
+            return fail("copy unit returned impossible values")
+        total = n_tok * len(outs)
+        metrics[f"copy_loss_{LEN_NAMES[L]}"] = min(WORST_LOSS, sum(float(o[0]) for o in outs) / total)
+        metrics[f"copy_acc_{LEN_NAMES[L]}"] = 100.0 * sum(int(o[1]) for o in outs) / total
     detail["status"] = "ok"
     return metrics, detail
 
@@ -456,11 +534,12 @@ def main() -> None:
     log(f"[eval/{SLICE}] {len(names)} method(s): {names} on {device}")
     text = load_text_tokens()
     trials = build_passkey_trials()
+    copy_trials = build_copy_trials(text)
     for n in names:
         log(f"  == {n}")
         t0 = time.time()
         try:
-            metrics, det = evaluate_method(n, subs.get(n), text, trials, device, log)
+            metrics, det = evaluate_method(n, subs.get(n), text, trials, device, log, copy_trials)
         except Exception as exc:  # evaluator-side error: still a failed run, never a high score
             metrics, det = dict(WORST), {"status": "failed", "reason": f"evaluator error: {exc}"}
         det["minutes"] = round((time.time() - t0) / 60, 2)

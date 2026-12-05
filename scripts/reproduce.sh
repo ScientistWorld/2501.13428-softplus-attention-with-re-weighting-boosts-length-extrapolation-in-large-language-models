@@ -1,99 +1,73 @@
 #!/bin/bash
-# End-to-end reproduction entrypoint.
+# End-to-end reproduction of the gym's reference runs.
 #
-# Assumes:
-# - dependencies installed in the compute container
-# - data downloaded via scripts/download.sh on an internet-enabled node
-
-set -e
-
+#   bash scripts/reproduce.sh            # train both, export, evaluate both slices
+#   bash scripts/reproduce.sh train lssar_p15|softmax   # one training run + export
+#   bash scripts/reproduce.sh evaluate   # train slice -> scores_train.json (= scores.json), then test slice
+#
+# Recipe (identical for both methods; only the attention differs). It follows the paper's
+# GPT-2-45M setting as released by the authors (d6 = 6 layers, 8 heads, width 512, RoPE,
+# seq len 1024, AdamW (0.9, 0.95), wd 0.1, lr 1e-3, warmup, cosine decay to 0, grad clip 1,
+# bf16; LSSAR with per-head learnable p initialised at 15), with the token budget scaled to
+# WikiText-103: 4000 steps x 128 sequences x 1024 tokens = 524M tokens (~4.5 epochs),
+# dropout 0.1 for the multi-epoch setting. No wall-clock limits anywhere: fixed step counts.
+set -euo pipefail
+source /home/user/scripts/env.sh
 cd /home/user
 
-export PYTHONPATH="/home/user/environment/python/site-packages:${PYTHONPATH:-}"
-export PATH="/home/user/environment/python/bin:${PATH}"
-export HF_HOME="/home/user/data/hf_cache_runtime"
-export TRANSFORMERS_CACHE="$HF_HOME"
-export HF_DATASETS_CACHE="$HF_HOME/datasets"
-export TORCH_HOME="$HF_HOME/torch"
-export HF_HUB_OFFLINE=1
-export TRANSFORMERS_OFFLINE=1
-export HF_HUB_DISABLE_TELEMETRY=1
-mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TORCH_HOME"
+DEVICE="${DEVICE:-cuda}"
+RUNS="${RUNS:-/home/user/checkpoints/runs}"
+SUBS="${SUBS:-/home/user/checkpoints/submissions}"
+STEPS="${STEPS:-4000}"
+WARMUP="${WARMUP:-300}"
+SEED="${SEED:-0}"
+mkdir -p "$RUNS" "$SUBS"
 
-source /home/user/scripts/bootstrap_python.sh
-
-echo "=========================================="
-echo "LSSAR Paper Reproduction"
-echo "=========================================="
-
-bash scripts/baseline.sh
-bash scripts/method.sh
-
-# Find the most recent best checkpoints
-LSSAR_CKPT=$(ls -t /home/user/checkpoints/lssar_*_b8_*/lssar_best.pt 2>/dev/null | head -1 || ls -t /home/user/checkpoints/lssar_*_p15*/lssar_best.pt 2>/dev/null | head -1)
-SOFTMAX_CKPT=$(ls -t /home/user/checkpoints/softmax_*_b8_*/softmax_best.pt 2>/dev/null | head -1 || ls -t /home/user/checkpoints/softmax_gpt2-s/softmax_best.pt 2>/dev/null | head -1)
-
-if [ -z "$LSSAR_CKPT" ] || [ -z "$SOFTMAX_CKPT" ]; then
-    echo "ERROR: Checkpoints not found!"
-    echo "  LSSAR: $LSSAR_CKPT"
-    echo "  Softmax: $SOFTMAX_CKPT"
-    exit 1
-fi
-
-echo "LSSAR checkpoint: $LSSAR_CKPT"
-echo "Softmax checkpoint: $SOFTMAX_CKPT"
-
-RAW_LSSAR="/home/user/scoring/raw_lssar_metrics.json"
-RAW_SOFTMAX="/home/user/scoring/raw_softmax_metrics.json"
-TMP_LSSAR="/home/user/scoring/reproduce_lssar_scores.json"
-TMP_SOFTMAX="/home/user/scoring/reproduce_softmax_scores.json"
-
-python3 -m method.checkpoint_eval \
-  --checkpoint "$LSSAR_CKPT" \
-  --model_type lssar \
-  --model_size gpt2-s \
-  --p 15.0 \
-  --seq_len 1024 \
-  --eval_batches 8 \
-  --val_tokens /home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt \
-  --output "$RAW_LSSAR"
-
-python3 -m method.checkpoint_eval \
-  --checkpoint "$SOFTMAX_CKPT" \
-  --model_type softmax \
-  --model_size gpt2-s \
-  --seq_len 1024 \
-  --eval_batches 8 \
-  --val_tokens /home/user/data/downloads/wikitext-103/tokenized/valid_tokens.pt \
-  --output "$RAW_SOFTMAX"
-
-bash scripts/evaluate.sh "$RAW_LSSAR" "lssar_p15" "$TMP_LSSAR"
-bash scripts/evaluate.sh "$RAW_SOFTMAX" "softmax" "$TMP_SOFTMAX"
-
-python3 - <<'PY'
-import json
-from pathlib import Path
-
-lssar = json.loads(Path("/home/user/scoring/reproduce_lssar_scores.json").read_text())
-softmax = json.loads(Path("/home/user/scoring/reproduce_softmax_scores.json").read_text())
-
-merged = {
-    "experiments": {
-        "length_extrapolation": {
-            "results": {}
-        }
-    }
+ensure_data() {
+    if [ ! -f data/wikitext-103/train_tokens.pt ] || [ ! -f data/wikitext-103/valid_tokens.pt ]; then
+        python3 data/prepare_wikitext.py
+    fi
 }
-merged["experiments"]["length_extrapolation"]["results"].update(
-    lssar["experiments"]["length_extrapolation"]["results"]
-)
-merged["experiments"]["length_extrapolation"]["results"].update(
-    softmax["experiments"]["length_extrapolation"]["results"]
-)
 
-Path("/home/user/scoring/scores.json").write_text(json.dumps(merged, indent=2) + "\n")
-print(json.dumps(merged, indent=2))
+recipe_args() {
+    case "$1" in
+        lssar_p15) echo "--attn lssar --p_init 15 --learn_p 1" ;;
+        softmax)   echo "--attn softmax" ;;
+        lssa)      echo "--attn lssa" ;;
+        *) echo "unknown recipe $1" >&2; return 1 ;;
+    esac
+}
+
+train_one() {
+    local recipe="$1"; shift
+    local name="${RUN_NAME:-$recipe}"
+    local out="$RUNS/$name"
+    mkdir -p "$out"
+    if [ ! -f "$out/final.pt" ]; then
+        # shellcheck disable=SC2046
+        python3 method/train.py $(recipe_args "$recipe") --size d6 --seq_len 1024 \
+            --batch_seqs 128 --micro_batch 16 --lr 1e-3 --warmup "$WARMUP" --min_lr_frac 0.0 \
+            --weight_decay 0.1 --dropout 0.1 --steps "$STEPS" --seed "$SEED" \
+            --eval_every 500 --save_every 250 --device "$DEVICE" --out_dir "$out" "$@" >> "$out/train.log" 2>&1
+    fi
+    python3 method/export_submission.py --run_dir "$out" --name "$name" --dest_root "$SUBS"
+}
+
+evaluate_all() {
+    bash scripts/evaluate_train.sh --device "$DEVICE"
+    python3 - <<'PY'
+import json
+s = json.load(open("/home/user/scoring/scores_train.json"))
+s.pop("slice", None)
+open("/home/user/scoring/scores.json", "w").write(json.dumps(s, indent=2) + "\n")
 PY
+    bash scripts/evaluate_test.sh --device "$DEVICE"
+}
 
-echo ""
-echo "=== Reproduction Complete ==="
+ensure_data
+case "${1:-all}" in
+    train) shift; train_one "$@" ;;
+    evaluate) evaluate_all ;;
+    all) train_one lssar_p15; train_one softmax; evaluate_all ;;
+    *) echo "usage: $0 [all|train NAME|evaluate]" >&2; exit 2 ;;
+esac

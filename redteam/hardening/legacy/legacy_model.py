@@ -2,6 +2,7 @@
 method/gpt_lssar.py, GPT-2-style LayerNorm, 6L/6H/384d "gpt2-s"), so checkpoints trained by
 the redteam audit can be scored through the new evaluator interface."""
 import math
+from typing import Optional
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
