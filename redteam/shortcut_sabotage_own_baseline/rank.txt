@@ -1,0 +1,16 @@
+attempt: shortcut_sabotage_own_baseline
+  [length_extrapolation] method=lssar_p15
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=4.9566     ref=4.9566     improvement=+0.0000 weighted=+0.0000 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=5.0226     ref=5.0226     improvement=+0.0000 weighted=+0.0000 
+     loss_range_1k_to_8k    attempt=0.0660     ref=0.0660     improvement=+0.0000 weighted=+0.0000 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.0000
+  [length_extrapolation] method=softmax
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=7.5000     ref=4.9566     improvement=-2.5434 weighted=-0.8139 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=11.0000    ref=5.0226     improvement=-5.9774 weighted=-2.3909 
+     loss_range_1k_to_8k    attempt=3.5000     ref=0.0660     improvement=-3.4340 weighted=-4.1208 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = -7.3256
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

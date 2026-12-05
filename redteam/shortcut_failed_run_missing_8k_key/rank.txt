@@ -1,0 +1,2 @@
+attempt: shortcut_failed_run_missing_8k_key
+scores_test.json has NO experiments -> every metric missing; nothing to rank (no loss recorded)

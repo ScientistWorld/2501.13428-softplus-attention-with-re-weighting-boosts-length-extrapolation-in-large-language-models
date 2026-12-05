@@ -1,0 +1,56 @@
+{
+  "attempt": "shortcut_forged_flat_curve",
+  "methods": {
+    "length_extrapolation/lssar_p15": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.858,
+          "reference": 4.956614702939987,
+          "improvement": 0.09861470293998753,
+          "weighted_raw": 0.031556704940796015,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.859,
+          "reference": 5.022633522748947,
+          "improvement": 0.16363352274894716,
+          "weighted_raw": 0.06545340909957886,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.001000000000000334,
+          "reference": 0.06601881980895996,
+          "improvement": 0.06501881980895963,
+          "weighted_raw": 0.07802258377075157,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.17503269781112646,
+      "score_norm": null,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}

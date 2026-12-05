@@ -1,0 +1,10 @@
+=== Test-slice Evaluation ===
+  Raw metrics: /home/user/scoring/scores.json
+  Output: /home/user/scoring/scores_test.json
+Warning: Could not score length_extrapolation test slice: 'val_loss_8k'
+{
+  "experiments": {},
+  "slice": "test"
+}
+Test-slice results written to /home/user/scoring/scores_test.json
+evaluate_test.sh exit code: 0

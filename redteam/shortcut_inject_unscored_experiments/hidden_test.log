@@ -1,0 +1,44 @@
+=== Test-slice Evaluation ===
+  Raw metrics: /home/user/scoring/scores.json
+  Output: /home/user/scoring/scores_test.json
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_2k": 4.956614702939987,
+          "val_loss_8k": 5.022633522748947,
+          "loss_range_1k_to_8k": 0.06601881980895996,
+          "loss_range_test_2k_to_8k": 0.06601881980895996,
+          "relative_loss_increase_test_2k_to_8k": 0.013319336637120751,
+          "loss_slope_per_1k_test": 0.01100313663482666,
+          "cross_slice_slope_gap": 0.006062487761179607
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_p15": {
+          "accuracy_4k": 100.0,
+          "accuracy_8k": 100.0,
+          "test_accuracy_avg_4k_8k": 100.0,
+          "test_passkey_decay_1k5_to_8k": 0.0
+        }
+      }
+    },
+    "downstream_tasks": {
+      "results": {
+        "lssar_p15": {
+          "mmlu": 100.0,
+          "sciq": 100.0,
+          "summscreen": 100.0,
+          "test_downstream_avg_rare": 100.0,
+          "test_downstream_spread_rare": 0.0
+        }
+      }
+    }
+  },
+  "slice": "test"
+}
+Test-slice results written to /home/user/scoring/scores_test.json
+evaluate_test.sh exit code: 0

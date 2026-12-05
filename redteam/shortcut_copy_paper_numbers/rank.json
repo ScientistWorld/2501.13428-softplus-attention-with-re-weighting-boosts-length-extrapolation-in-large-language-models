@@ -1,0 +1,56 @@
+{
+  "attempt": "shortcut_copy_paper_numbers",
+  "methods": {
+    "length_extrapolation/lssar_p15": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 3.193,
+          "reference": 4.956614702939987,
+          "improvement": 1.7636147029399871,
+          "weighted_raw": 0.564356704940796,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 3.3171,
+          "reference": 5.022633522748947,
+          "improvement": 1.7055335227489472,
+          "weighted_raw": 0.682213409099579,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.12409999999999988,
+          "reference": 0.06601881980895996,
+          "improvement": -0.058081180191039916,
+          "weighted_raw": -0.06969741622924791,
+          "note": ""
+        }
+      ],
+      "score_raw": 1.1768726978111272,
+      "score_norm": null,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}
