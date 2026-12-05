@@ -659,6 +659,881 @@ For retrieval accuracy, the paper reports that the baseline reaches 64% at 1K an
 
 </details>
 
+### Iteration 4: gpt-5.4 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 17m | **GPU**: 0.0h
+- **Jobs**: 30 total (12 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 5: gpt-5.4 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 17m | **GPU**: 0.0h
+- **Jobs**: 30 total (12 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 6: gpt-5.4 (packager)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+- **Jobs**: 30 total (12 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 7: gpt-5.4 (designer)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 30 total (12 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 7: MiniMax-M2.7 (designer_stage_1)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 30 total (12 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 8: MiniMax-M2.7 (designer_stage_2)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 30 total (12 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 9: gpt-5.4 (designer_stage_3)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+- **Jobs**: 31 total (13 completed, 17 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 2: glm-5.1
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 15m | **GPU**: 0.1h
+- **Jobs**: 34 total (14 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-10 07:34] - core_claim
+- Final verification preserved `core_claim`; the reproduced gym score remains the 45M length-extrapolation comparison.
+- Confirmed scoring consistency, eval/data import separation, and method-agnostic from-scratch-facing documentation.
+- Fixed `scripts/evaluate.sh` so the method-agnostic raw-metric scorer no longer sources the method runtime bootstrap or unpacks torch wheels.
+- Did not claim `core_claim_plus`: the auxiliary GPT-2-124M checkpoint evaluation was prepared but not completed as a validated job result.
+
+### [2026-04-10 07:23] - core_claim
+- Prepared an eval-only job that preserves the verified primary 45M `scores.json` and additionally evaluates existing GPT-2-124M scaled checkpoints into `scoring/scores_gpt2_124m_scaled.json`.
+- Kept the milestone at `core_claim` because the auxiliary 124M setting must complete on a compute node before it can justify `core_claim_plus`.
+- Removed an unnecessary `pip install uv` fallback from `environment/container.def`; runtime dependencies continue to come from the offline wheel bootstrap.
+
+### [2026-04-10 07:17] - core_claim
+- Final verification preserved `core_claim` and found the primary length-extrapolation reproduction usable as the gym score.
+- Removed failed all-zero retrieval scores from `scoring/scores.json` so the gym is scored only on experiments that were meaningfully reproduced.
+- Split method-specific checkpoint evaluation into `method/checkpoint_eval.py`; `eval/evaluate_model.py` is now a method-agnostic scorer for raw metric JSON.
+- Cleaned root-level scratch artifacts and rewrote from-scratch-facing documentation to avoid leaking the paper's solution.
+
+### [2026-04-10 06:58] - core_claim
+- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
+- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
+- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
+- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
+
+### [2026-04-10 06:46] - core_claim
+- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
+- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
+- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
+
+### [2026-04-10 05:31] - core_claim
+- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
+- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
+- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
+- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
+- `python3 validate.py --compare` passes, including import separation checks.
+
+</details>
+
+### Iteration 3: gpt-5.4
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 9m | **GPU**: 0.0h
+- **Jobs**: 35 total (15 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 01:20] - core_claim_plus
+- Completed the queued GPT-2-124M eval-only job on the existing LSSAR and Softmax checkpoints.
+- The second model scale reproduces the same qualitative length-extrapolation effect: LSSAR loss range is 0.147 versus 0.343 for Softmax from 1K to 8K.
+- The 124M result does not preserve the training-length constraint as cleanly as the 45M result, so this supports `core_claim_plus` but not a higher milestone.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 4: MiniMax-M2.7 (designer_stage_1)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 1m | **GPU**: 0.0h
+- **Jobs**: 35 total (15 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 01:20] - core_claim_plus
+- Completed the queued GPT-2-124M eval-only job on the existing LSSAR and Softmax checkpoints.
+- The second model scale reproduces the same qualitative length-extrapolation effect: LSSAR loss range is 0.147 versus 0.343 for Softmax from 1K to 8K.
+- The 124M result does not preserve the training-length constraint as cleanly as the 45M result, so this supports `core_claim_plus` but not a higher milestone.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 5: MiniMax-M2.7 (designer_stage_2)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 1m | **GPU**: 0.0h
+- **Jobs**: 35 total (15 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 01:20] - core_claim_plus
+- Completed the queued GPT-2-124M eval-only job on the existing LSSAR and Softmax checkpoints.
+- The second model scale reproduces the same qualitative length-extrapolation effect: LSSAR loss range is 0.147 versus 0.343 for Softmax from 1K to 8K.
+- The 124M result does not preserve the training-length constraint as cleanly as the 45M result, so this supports `core_claim_plus` but not a higher milestone.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 6: gpt-5.4 (designer_stage_3)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 3m | **GPU**: 0.0h
+- **Jobs**: 36 total (16 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 01:20] - core_claim_plus
+- Completed the queued GPT-2-124M eval-only job on the existing LSSAR and Softmax checkpoints.
+- The second model scale reproduces the same qualitative length-extrapolation effect: LSSAR loss range is 0.147 versus 0.343 for Softmax from 1K to 8K.
+- The 124M result does not preserve the training-length constraint as cleanly as the 45M result, so this supports `core_claim_plus` but not a higher milestone.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 7: gpt-5.4 (packager)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 36 total (16 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 01:20] - core_claim_plus
+- Completed the queued GPT-2-124M eval-only job on the existing LSSAR and Softmax checkpoints.
+- The second model scale reproduces the same qualitative length-extrapolation effect: LSSAR loss range is 0.147 versus 0.343 for Softmax from 1K to 8K.
+- The 124M result does not preserve the training-length constraint as cleanly as the 45M result, so this supports `core_claim_plus` but not a higher milestone.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 8: gpt-5.4 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **GPU**: 0.0h
+- **Jobs**: 36 total (16 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 8: gpt-5.4 (verifier)
+- **Milestone**: `core_claim` | **Status**: cancelled
+- **GPU**: 0.0h
+- **Jobs**: 36 total (16 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 4: MiniMax-M2.7 (designer_stage_1)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 3m | **GPU**: 0.0h
+- **Jobs**: 36 total (16 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 5: MiniMax-M2.7 (designer_stage_2)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 9m | **GPU**: 0.0h
+- **Jobs**: 36 total (16 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 6: gpt-5.4 (designer_stage_3)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 3m | **GPU**: 0.0h
+- **Jobs**: 37 total (17 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 7: gpt-5.4 (packager)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 2m | **GPU**: 0.0h
+- **Jobs**: 37 total (17 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 8: gpt-5.4 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 8m | **GPU**: 0.0h
+- **Jobs**: 37 total (17 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 08:58] - core_claim
+- Final gym verification kept the milestone at `core_claim` and confirmed the scored 45M comparison remains the only official reproduced benchmark result.
+- Tightened the scoring contract so train/test split diagnostics stay available for anti-shortcut inspection but no longer contribute to the public benchmark objective.
+- Re-validated the workspace with `python3 validate.py --compare` after the contract cleanup.
+
+### [2026-04-24 08:55] - core_claim
+- Re-read the paper and re-audited the active implementation against the LSSA/LSSAR equations.
+- Re-validated the scored artifact with `python3 validate.py --compare` and confirmed the public score still comes from a real checkpoint evaluation.
+- Chose to stop at `core_claim` because the 45M reproduction is gym-ready and there is no second completed scored artifact that would honestly justify `core_claim_plus`.
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 9: gpt-5.4 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 10m | **GPU**: 0.0h
+- **Jobs**: 37 total (17 completed, 19 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 09:10] - core_claim
+- Re-opened the workflow because the strongest supported milestone is still `core_claim` and the previous `done` state would have ended the paper too early.
+- Replaced the redundant re-evaluation `run.sh` with a real GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the current GPT-2-style backbone and writes an auxiliary merged score file.
+- Fixed two reproducibility issues while preparing that job: the training scripts now prefer the tracked WikiText-103 tensors that actually exist in the repo, and the `gpt2-xl` preset now matches the standard GPT-2 355M depth.
+
+### [2026-04-24 08:58] - core_claim
+- Final gym verification kept the milestone at `core_claim` and confirmed the scored 45M comparison remains the only official reproduced benchmark result.
+- Tightened the scoring contract so train/test split diagnostics stay available for anti-shortcut inspection but no longer contribute to the public benchmark objective.
+- Re-validated the workspace with `python3 validate.py --compare` after the contract cleanup.
+
+### [2026-04-24 08:55] - core_claim
+- Re-read the paper and re-audited the active implementation against the LSSA/LSSAR equations.
+- Re-validated the scored artifact with `python3 validate.py --compare` and confirmed the public score still comes from a real checkpoint evaluation.
+- Chose to stop at `core_claim` because the 45M reproduction is gym-ready and there is no second completed scored artifact that would honestly justify `core_claim_plus`.
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
+### Iteration 10: claude-opus-5-5 (redteam)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 11m | **GPU**: 0.0h
+- **Jobs**: 3 total (2 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 09:10] - core_claim
+- Re-opened the workflow because the strongest supported milestone is still `core_claim` and the previous `done` state would have ended the paper too early.
+- Replaced the redundant re-evaluation `run.sh` with a real GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the current GPT-2-style backbone and writes an auxiliary merged score file.
+- Fixed two reproducibility issues while preparing that job: the training scripts now prefer the tracked WikiText-103 tensors that actually exist in the repo, and the `gpt2-xl` preset now matches the standard GPT-2 355M depth.
+
+### [2026-04-24 08:58] - core_claim
+- Final gym verification kept the milestone at `core_claim` and confirmed the scored 45M comparison remains the only official reproduced benchmark result.
+- Tightened the scoring contract so train/test split diagnostics stay available for anti-shortcut inspection but no longer contribute to the public benchmark objective.
+- Re-validated the workspace with `python3 validate.py --compare` after the contract cleanup.
+
+### [2026-04-24 08:55] - core_claim
+- Re-read the paper and re-audited the active implementation against the LSSA/LSSAR equations.
+- Re-validated the scored artifact with `python3 validate.py --compare` and confirmed the public score still comes from a real checkpoint evaluation.
+- Chose to stop at `core_claim` because the 45M reproduction is gym-ready and there is no second completed scored artifact that would honestly justify `core_claim_plus`.
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+</details>
+
 
 ---
 
