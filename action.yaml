@@ -1,6 +1,8 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+# only after your turn ends.
+action: pending
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Final verification passed. The workspace is gym-ready at core_claim with validated scoring, portable downloads, and cleaned cache artifacts."
+notes: ""

@@ -20,24 +20,25 @@ Standard Softmax attention in transformers suffers from attention smoothing — 
 
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
 ## Research Question
 
-Autoregressive language models are usually trained with a fixed context length, but in practice they are often asked to process much longer inputs at inference time. Performance commonly degrades sharply once evaluation sequences exceed the training length: validation loss rises, retrieval of distant information fails, and attention may become dominated by position-dependent artifacts rather than relevant content. The problem is to design a language model that preserves long-context behavior without needing to retrain at the target length.
+Autoregressive language models are usually trained with a fixed context length, but users often ask them to process longer inputs at inference time. Performance can degrade sharply once evaluation sequences exceed the training length: validation loss rises, retrieval of distant information fails, and the model may over-focus on position-dependent artifacts instead of relevant content.
+
+The problem is to design a language model or modeling method that preserves useful behavior at inference contexts longer than those seen during training, without relying on additional long-context fine-tuning at the target evaluation length.
 
 ## Why It Matters
 
-Length extrapolation matters for any deployment where the useful context exceeds the affordable training window, including long documents, multi-turn conversations, and code repositories. If extrapolation fails, the user must either drop context or pay the cost of longer-context training. A solution that preserves behavior beyond the training window makes long-context use cheaper and more practical.
+Length extrapolation matters wherever useful context exceeds the affordable training window, including long documents, multi-turn conversations, and code repositories. If extrapolation fails, a system must either drop context or pay the cost of training directly at longer lengths. A solution that preserves behavior beyond the training window makes long-context use cheaper and more practical.
 
 ## Success Criteria
 
 A successful solution should:
-1. **Maintain stable validation loss** at inference sequence lengths far beyond the training length (e.g., 8K-16K tokens when trained on 1K)
-2. **Enable effective retrieval** of specific tokens (passkeys) within long distracting contexts
-3. **Achieve competitive or superior performance** on standard downstream benchmarks relative to a matched baseline
-4. **Ensure numerical stability** during training and inference
-5. **Avoid pathological position bias** so that relevant long-range tokens remain accessible
+
+1. Maintain stable validation loss at inference sequence lengths far beyond the training length, such as 8K tokens after training at 1K tokens.
+2. Preserve competitive validation loss at the original training length, so extrapolation is not achieved by making the model uniformly worse.
+3. Retrieve specific information from long distracting contexts better than a matched reference baseline.
+4. Remain numerically stable during training and inference.
+5. Avoid pathological position bias so relevant long-range tokens remain accessible.
 
 ---
 
@@ -92,67 +93,56 @@ The power parameter p controls sharpness: higher p → sharper peaks. The paper 
 
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results.
+This file defines how success is measured. It intentionally describes the task and metrics without specifying any solution algorithm.
 
-## Metrics
+## Primary Metric: Length Extrapolation
 
-### 1. Validation Loss Extrapolation (Primary)
-- **Metric**: Cross-entropy validation loss evaluated at multiple sequence lengths
-- **Measurement**: Train a language model at a fixed sequence length (e.g., 1024 tokens). Evaluate validation loss at 1K, 2K, 4K, 8K, and 16K tokens.
-- **Success indicator**: Validation loss should remain stable (nearly constant) as sequence length increases, rather than degrading rapidly.
+- **Metric:** Cross-entropy validation loss evaluated at several inference sequence lengths.
+- **Procedure:** Train matched autoregressive language models at a fixed context length, then evaluate the same checkpoints at longer context lengths without any long-context fine-tuning.
+- **Reported fields:** `val_loss_1k`, `val_loss_2k`, `val_loss_4k`, `val_loss_8k`, and `loss_range_1k_to_8k`.
+- **Success indicator:** `loss_range_1k_to_8k` should be small while `val_loss_1k` remains competitive with the matched reference baseline.
 
-### 2. Passkey Retrieval Accuracy
-- **Metric**: Accuracy on "needle-in-a-haystack" retrieval tasks
-- **Procedure**: Insert a random passkey token (e.g., a random number) at a random position within a long distracting context. The model must correctly retrieve the passkey token's value.
-- **Measurement**: Report accuracy at different context lengths (1K to 8K tokens), averaged over 100 random trials.
-- **Success indicator**: Non-zero accuracy at extrapolation lengths where standard attention achieves 0%.
+The benchmark split exposes this metric through two different windows:
 
-### 3. Downstream Task Performance
-- **Metrics**: Standard benchmarks — ARC-E, ARC-C, HellaSwag, PIQA, MMLU, SciQ (accuracy), SummScreen (ROUGE-1)
-- **Success indicator**: Performance comparable to or better than standard Softmax attention.
+- `eval/train/`: visible 1K→4K flatness signals
+- `eval/test/`: held-out 2K→8K flatness signals plus a hidden slope-consistency diagnostic
 
-## Baselines and Targets
+## Secondary Paper Targets
 
-From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length), the matched baseline and proposed system are compared on the same model scale and training setup:
+The paper also reports long-context retrieval and downstream benchmark results. These remain useful context in `scoring/reference.json`, but the current reproduced gym score uses length extrapolation only because the scaled reproduction did not produce meaningful nonzero retrieval accuracy.
 
-### Length Extrapolation (Validation Loss — lower is better)
-| Seq Length | Baseline | Proposed |
-|-----------|---------|-------------|
+### Long-Context Retrieval
+
+- **Metric:** Accuracy on a needle-in-a-haystack retrieval task.
+- **Procedure:** Insert a random passkey at a random position within a long distracting context, then prompt the model to recover it.
+- **Reported lengths:** 1K, 1.5K, 4K, and 8K tokens.
+- **Success indicator:** Accuracy should remain nonzero at extrapolation lengths where the matched reference baseline fails.
+
+### Downstream Tasks
+
+- **Metrics:** ARC-E, ARC-C, HellaSwag, PIQA, MMLU, SciQ, and SummScreen.
+- **Success indicator:** Performance should remain comparable to or better than a matched reference baseline.
+
+## Paper Reference Targets
+
+The paper reports the following length-extrapolation losses for a matched baseline and candidate system trained at 1K context:
+
+| Sequence Length | Baseline Loss | Candidate Loss |
+| --- | ---: | ---: |
 | 1K | 3.1911 | 3.1905 |
 | 2K | 4.1662 | 3.1930 |
 | 4K | 5.4513 | 3.2291 |
 | 8K | 6.2823 | 3.3171 |
 
-### Passkey Retrieval Accuracy (%)
-| Context Length | Baseline | Proposed |
-|--------------|---------|-------------|
-| 1K | 64% | 86% |
-| 1.5K | 0% | 45% |
-| 4K | 0% | 20% |
-| 8K | 0% | ~5% |
-
-### Downstream Tasks (GPT-2-124M, FineWeb-10B)
-| Task | Baseline | Proposed |
-|------|---------|-------|
-| ARC-E | 39.77 | 40.57 |
-| ARC-C | 23.72 | 22.61 |
-| HellaSwag | 32.42 | 33.03 |
-| PIQA | 64.09 | 65.34 |
-| MMLU | 22.97 | 22.97 |
-| SciQ | 60.6 | 62.1 |
-| SummScreen | 1.682 | 6.309 |
+For retrieval accuracy, the paper reports that the baseline reaches 64% at 1K and 0% at 1.5K and beyond, while the candidate reaches 86% at 1K, 45% at 1.5K, 20% at 4K, and nonzero accuracy at 8K.
 
 ## Evaluation Protocol
 
-1. **Training**: Train matched language models at sequence length 1024 on FineWeb-10B or a documented substitute. Keep architecture scale, optimizer budget, and training length aligned across compared methods.
-
-2. **Length Extrapolation Evaluation**: After training, evaluate validation loss at multiple inference sequence lengths (1K, 2K, 4K, 8K, 16K). Use the same held-out data across methods.
-
-3. **Passkey Retrieval**: For each evaluation sequence length, generate 100 random test cases. Each test case: insert a passkey (random integer) at a random position in a distracting context. Measure retrieval accuracy.
-
-4. **Downstream Benchmarks**: Use a common zero-shot evaluation harness for standard NLP benchmarks.
-
-5. **Reporting**: Report all metrics with clear distinction between training-length and extrapolation-length evaluations, and keep the baseline and proposed system directly comparable.
+1. Train all compared methods at the same training context length and with a matched training budget.
+2. Evaluate all methods on the same held-out validation data at 1K, 2K, 4K, and 8K tokens.
+3. Use the same checkpoint for all evaluation lengths; do not fine-tune or continue training at longer lengths.
+4. Report `loss_range_1k_to_8k` as the primary flatness score and `val_loss_1k` as the training-length constraint.
+5. If reporting retrieval or downstream results, use the same data generation and benchmark harness across methods.
 
 ---
 
@@ -675,27 +665,3 @@ From the paper (GPT-2-124M, trained on FineWeb-10B at 1K sequence length), the m
 # Reproduction Milestones
 
 **Current: core_claim**
-
-## Progress Log
-
-### [2026-04-10 06:58] - core_claim
-- Eval-only GPU test job `cedc58d8-d61` completed successfully and regenerated `scoring/scores.json` from the existing final checkpoints.
-- In-job validation passed: `python3 validate.py --compare` reports valid scoring files and import separation.
-- Confirmed the restored core claim: LSSAR p=15 has a 1K-to-8K loss range of about 0.119 versus about 0.552 for the matched Softmax baseline.
-- Patched the evaluator to silence the GPT-2 tokenizer's fixed 1024-token advisory during intentional long-context passkey evaluation.
-
-### [2026-04-10 06:46] - core_claim
-- Continued from a reset `method_runs` audit and restored `core_claim` after checking the paper-specific LSSAR computation, evaluation independence, result logs, and scoring artifacts.
-- Fixed evaluator hygiene: passkey retrieval now reports percentage accuracy to match the paper/reference scale, and eval LSSAR uses the stable `ReLU^p` formulation used by the method implementation.
-- Lightweight checks pass: `python3 validate.py --compare`, Python compilation of method/eval scripts, and a tiny CPU LSSAR evaluator forward pass.
-
-### [2026-04-10 05:31] - core_claim
-- Implemented the paper's actual LSSAR two-stage attention: LSSA normalization with l2-normalized Q/K, Softplus, dynamic log d log N scaling, l1 normalization, followed by ReLU^p re-weighting and a second l1 normalization.
-- Trained matched RoPE GPT-2-small LSSAR and Softmax models on WikiText-103 as a scaled-down substitute for the paper's FineWeb-10B setup.
-- Reproduced the central length extrapolation pattern: LSSAR p=15 validation loss stayed nearly flat from 1K to 8K (4.903 -> 5.023, range 0.120) while Softmax degraded more strongly (4.931 -> 5.484, range 0.553).
-- Passkey retrieval was measured but did not reproduce the paper's nonzero long-context accuracy; both scaled-down models scored 0%, likely due to the smaller model and much less training data.
-- `python3 validate.py --compare` passes, including import separation checks.
-
-## Stop Justification
-
-Reached `core_claim`: the reusable environment contains working method, baseline, and evaluation code, and the reproduced scores support the paper's primary length-extrapolation claim on a scaled-down but nontrivial run. Higher milestones would require substantially more training or additional downstream/symbolic-regression experiments beyond the remaining practical budget.
