@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
+action: pending
+gpus: 0
 test: false
 milestone: core_claim
-notes: "Resume redteam audit after worker node died: LSSAR seeds 42-44, 2k/30k-step variants, matched softmax, LSSA; each through the hidden test plus a window-noise diagnostic"
+notes: ""
