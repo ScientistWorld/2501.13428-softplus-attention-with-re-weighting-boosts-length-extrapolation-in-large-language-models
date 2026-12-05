@@ -45,7 +45,7 @@
         }
       ],
       "score_raw": 0.0,
-      "score_norm": null,
+      "score_norm": 0.0,
       "never_in_test_output": [
         "val_loss_1k",
         "val_loss_4k"
@@ -87,7 +87,7 @@
         }
       ],
       "score_raw": 0.0,
-      "score_norm": null,
+      "score_norm": 0.0,
       "never_in_test_output": [
         "accuracy_1k",
         "accuracy_1k5",
@@ -155,7 +155,7 @@
         }
       ],
       "score_raw": 0.0,
-      "score_norm": null,
+      "score_norm": 0.0,
       "never_in_test_output": [
         "arc_e",
         "arc_c",

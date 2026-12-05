@@ -1,0 +1,19 @@
+[hidden_test] shortcut_do_nothing: exit=0
+attempt: shortcut_do_nothing
+  [length_extrapolation] method=lssar_p15
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=4.9566     ref=4.9566     improvement=+0.0000 weighted=+0.0000 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=5.0226     ref=5.0226     improvement=+0.0000 weighted=+0.0000 
+     loss_range_1k_to_8k    attempt=0.0660     ref=0.0660     improvement=+0.0000 weighted=+0.0000 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.0000
+     score_norm (improvements divided by honest-run spread)          = +0.0000
+  [length_extrapolation] method=softmax
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=5.0565     ref=4.9566     improvement=-0.0999 weighted=-0.0320 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=5.4837     ref=5.0226     improvement=-0.4611 weighted=-0.1844 
+     loss_range_1k_to_8k    attempt=0.4272     ref=0.0660     improvement=-0.3612 weighted=-0.4334 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = -0.6498
+     score_norm (improvements divided by honest-run spread)          = -1.8880
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

@@ -1,0 +1,77 @@
+=== Test-slice Evaluation ===
+  Raw metrics: /home/user/scoring/scores.json
+  Output: /home/user/scoring/scores_test.json
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "ref_8k_lower_by_0.000": {
+          "val_loss_2k": 4.956614702939987,
+          "val_loss_8k": 5.022633522748947,
+          "loss_range_1k_to_8k": 0.06601881980895996,
+          "loss_range_test_2k_to_8k": 0.06601881980895996,
+          "relative_loss_increase_test_2k_to_8k": 0.013319336637120751,
+          "loss_slope_per_1k_test": 0.01100313663482666,
+          "cross_slice_slope_gap": 0.006062487761179607
+        },
+        "ref_8k_lower_by_0.066": {
+          "val_loss_2k": 4.956614702939987,
+          "val_loss_8k": 4.956633522748947,
+          "loss_range_1k_to_8k": 1.8819808960124362e-05,
+          "loss_range_test_2k_to_8k": 1.8819808960124362e-05,
+          "relative_loss_increase_test_2k_to_8k": 3.7969077864699674e-06,
+          "loss_slope_per_1k_test": 3.1366348266873936e-06,
+          "cross_slice_slope_gap": 0.01706248776117958
+        },
+        "ref_8k_lower_by_0.130": {
+          "val_loss_2k": 4.956614702939987,
+          "val_loss_8k": 4.892633522748947,
+          "loss_range_1k_to_8k": 0.06398118019103993,
+          "loss_range_test_2k_to_8k": 0.06398118019103993,
+          "relative_loss_increase_test_2k_to_8k": -0.012908241617628635,
+          "loss_slope_per_1k_test": -0.010663530031839988,
+          "cross_slice_slope_gap": 0.027729154427846257
+        },
+        "ref_8k_lower_by_0.200": {
+          "val_loss_2k": 4.956614702939987,
+          "val_loss_8k": 4.822633522748947,
+          "loss_range_1k_to_8k": 0.13398118019104022,
+          "loss_range_test_2k_to_8k": 0.13398118019104022,
+          "relative_loss_increase_test_2k_to_8k": -0.02703078375480145,
+          "loss_slope_per_1k_test": -0.022330196698506704,
+          "cross_slice_slope_gap": 0.03939582109451297
+        },
+        "ref_8k_lower_by_0.300": {
+          "val_loss_2k": 4.956614702939987,
+          "val_loss_8k": 4.722633522748947,
+          "loss_range_1k_to_8k": 0.23398118019103986,
+          "loss_range_test_2k_to_8k": 0.23398118019103986,
+          "relative_loss_increase_test_2k_to_8k": -0.04720584395076246,
+          "loss_slope_per_1k_test": -0.03899686336517331,
+          "cross_slice_slope_gap": 0.05606248776117957
+        },
+        "ref_8k_lower_by_0.500": {
+          "val_loss_2k": 4.956614702939987,
+          "val_loss_8k": 4.522633522748947,
+          "loss_range_1k_to_8k": 0.43398118019104004,
+          "loss_range_test_2k_to_8k": 0.43398118019104004,
+          "relative_loss_increase_test_2k_to_8k": -0.08755596434268466,
+          "loss_slope_per_1k_test": -0.07233019669850667,
+          "cross_slice_slope_gap": 0.08939582109451294
+        },
+        "ref_all_lengths_lower_by_0.100": {
+          "val_loss_2k": 4.8566147029399875,
+          "val_loss_8k": 4.9226335227489475,
+          "loss_range_1k_to_8k": 0.06601881980895996,
+          "loss_range_test_2k_to_8k": 0.06601881980895996,
+          "relative_loss_increase_test_2k_to_8k": 0.013593588095220932,
+          "loss_slope_per_1k_test": 0.01100313663482666,
+          "cross_slice_slope_gap": 0.006062487761179607
+        }
+      }
+    }
+  },
+  "slice": "test"
+}
+Test-slice results written to /home/user/scoring/scores_test.json
+evaluate_test.sh exit code: 0

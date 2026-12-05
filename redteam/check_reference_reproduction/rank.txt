@@ -6,6 +6,7 @@ attempt: check_reference_reproduction
      val_loss_8k            attempt=4.9584     ref=5.0226     improvement=+0.0642 weighted=+0.0257 
      loss_range_1k_to_8k    attempt=0.0447     ref=0.0660     improvement=+0.0213 weighted=+0.0255 
      score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.0649
+     score_norm (improvements divided by honest-run spread)          = +0.1562
   [length_extrapolation] method=softmax
      val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
      val_loss_2k            attempt=5.0117     ref=4.9566     improvement=-0.0551 weighted=-0.0176 
@@ -13,4 +14,5 @@ attempt: check_reference_reproduction
      val_loss_8k            attempt=5.4330     ref=5.0226     improvement=-0.4103 weighted=-0.1641 
      loss_range_1k_to_8k    attempt=0.4213     ref=0.0660     improvement=-0.3552 weighted=-0.4263 
      score_raw (sum weight*|coef|*improvement, >0 beats reference) = -0.6081
+     score_norm (improvements divided by honest-run spread)          = -1.8044
   note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

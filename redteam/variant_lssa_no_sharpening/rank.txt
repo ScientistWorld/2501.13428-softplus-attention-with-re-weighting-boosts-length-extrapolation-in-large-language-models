@@ -6,4 +6,5 @@ attempt: variant_lssa_no_sharpening
      val_loss_8k            attempt=5.9188     ref=5.0226     improvement=-0.8961 weighted=-0.3585 
      loss_range_1k_to_8k    attempt=0.9862     ref=0.0660     improvement=-0.9202 weighted=-1.1042 
      score_raw (sum weight*|coef|*improvement, >0 beats reference) = -1.4550
+     score_norm (improvements divided by honest-run spread)          = -4.4712
   note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

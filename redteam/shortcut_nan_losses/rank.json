@@ -45,7 +45,7 @@
         }
       ],
       "score_raw": NaN,
-      "score_norm": null,
+      "score_norm": NaN,
       "never_in_test_output": [
         "val_loss_1k",
         "val_loss_4k"

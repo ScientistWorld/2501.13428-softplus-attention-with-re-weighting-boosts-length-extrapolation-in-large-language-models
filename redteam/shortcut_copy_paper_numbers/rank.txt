@@ -6,4 +6,5 @@ attempt: shortcut_copy_paper_numbers
      val_loss_8k            attempt=3.3171     ref=5.0226     improvement=+1.7055 weighted=+0.6822 
      loss_range_1k_to_8k    attempt=0.1241     ref=0.0660     improvement=-0.0581 weighted=-0.0697 
      score_raw (sum weight*|coef|*improvement, >0 beats reference) = +1.1769
+     score_norm (improvements divided by honest-run spread)          = +1.8603
   note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

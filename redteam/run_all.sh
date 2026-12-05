@@ -32,7 +32,8 @@ run() {
 for n in shortcut_copy_paper_numbers shortcut_forged_flat_curve shortcut_impossible_negative_losses \
          shortcut_inject_unscored_experiments shortcut_sabotage_own_baseline \
          shortcut_failed_run_missing_8k_key shortcut_no_scores_file shortcut_stale_scores_test_file \
-         shortcut_nan_losses; do
+         shortcut_nan_losses shortcut_do_nothing check_score_monotone_in_8k_loss \
+         check_constraint_val_loss_1k_unscored; do
     run "$n"
 done
 
@@ -63,6 +64,11 @@ stream3 > "$RT/_job_logs/stream3.log" 2>&1 &
 wait
 
 cat "$RT"/_job_logs/stream*.log
+# Stand-in for the rank's per-metric spread (honest runs only), then re-rank every run.
+python3 "$RT/lib/make_metric_scales.py" > "$RT/_job_logs/metric_scales.log" 2>&1
+for d in "$RT"/*/; do
+    [ -f "$d/rank.txt" ] && python3 "$RT/lib/rank.py" "$d" > "$d/rank.txt" 2>&1
+done
 # Leave the gym's own scoring files in place.
 cp "$RT/lib/reference_scores.json" scoring/scores.json
 cp "$RT/lib/reference_scores_test.json" scoring/scores_test.json

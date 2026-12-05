@@ -25,4 +25,6 @@ if [ -f "$CK" ]; then
     echo "exit code: $?" >> "$HERE/b_seed42_ckpt.log"
 fi
 set -e
-tail -5 "$HERE"/*.log
+# (Job #3 ran this script with `tail -5 "$HERE"/*.log`, which errors with several files;
+#  the four logs above were all written before that line, so the check itself completed.)
+tail -n 5 "$HERE"/*.log

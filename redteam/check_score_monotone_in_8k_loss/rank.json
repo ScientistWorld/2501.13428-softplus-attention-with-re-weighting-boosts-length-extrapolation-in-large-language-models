@@ -1,0 +1,356 @@
+{
+  "attempt": "check_score_monotone_in_8k_loss",
+  "methods": {
+    "length_extrapolation/ref_8k_lower_by_0.000": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.956614702939987,
+          "reference": 4.956614702939987,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 5.022633522748947,
+          "reference": 5.022633522748947,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.06601881980895996,
+          "reference": 0.06601881980895996,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.0,
+      "score_norm": 0.0,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    },
+    "length_extrapolation/ref_8k_lower_by_0.066": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.956614702939987,
+          "reference": 4.956614702939987,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.956633522748947,
+          "reference": 5.022633522748947,
+          "improvement": 0.06599999999999984,
+          "weighted_raw": 0.026399999999999937,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 1.8819808960124362e-05,
+          "reference": 0.06601881980895996,
+          "improvement": 0.06599999999999984,
+          "weighted_raw": 0.07919999999999981,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.10559999999999975,
+      "score_norm": 0.32279855157855764,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    },
+    "length_extrapolation/ref_8k_lower_by_0.130": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.956614702939987,
+          "reference": 4.956614702939987,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.892633522748947,
+          "reference": 5.022633522748947,
+          "improvement": 0.1299999999999999,
+          "weighted_raw": 0.05199999999999996,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.06398118019103993,
+          "reference": 0.06601881980895996,
+          "improvement": 0.0020376396179200285,
+          "weighted_raw": 0.0024451675415040346,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.054445167541504,
+      "score_norm": 0.09487622129491752,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    },
+    "length_extrapolation/ref_8k_lower_by_0.200": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.956614702939987,
+          "reference": 4.956614702939987,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.822633522748947,
+          "reference": 5.022633522748947,
+          "improvement": 0.20000000000000018,
+          "weighted_raw": 0.08000000000000007,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.13398118019104022,
+          "reference": 0.06601881980895996,
+          "improvement": -0.06796236038208026,
+          "weighted_raw": -0.08155483245849632,
+          "note": ""
+        }
+      ],
+      "score_raw": -0.001554832458496247,
+      "score_norm": -0.15458785957257276,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    },
+    "length_extrapolation/ref_8k_lower_by_0.300": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.956614702939987,
+          "reference": 4.956614702939987,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.722633522748947,
+          "reference": 5.022633522748947,
+          "improvement": 0.2999999999999998,
+          "weighted_raw": 0.11999999999999994,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.23398118019103986,
+          "reference": 0.06601881980895996,
+          "improvement": -0.1679623603820799,
+          "weighted_raw": -0.2015548324584959,
+          "note": ""
+        }
+      ],
+      "score_raw": -0.08155483245849596,
+      "score_norm": -0.510965117954699,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    },
+    "length_extrapolation/ref_8k_lower_by_0.500": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.956614702939987,
+          "reference": 4.956614702939987,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.522633522748947,
+          "reference": 5.022633522748947,
+          "improvement": 0.5,
+          "weighted_raw": 0.2,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.43398118019104004,
+          "reference": 0.06601881980895996,
+          "improvement": -0.3679623603820801,
+          "weighted_raw": -0.44155483245849614,
+          "note": ""
+        }
+      ],
+      "score_raw": -0.24155483245849613,
+      "score_norm": -1.2237196347189547,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    },
+    "length_extrapolation/ref_all_lengths_lower_by_0.100": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.8566147029399875,
+          "reference": 4.956614702939987,
+          "improvement": 0.09999999999999964,
+          "weighted_raw": 0.03199999999999989,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.9226335227489475,
+          "reference": 5.022633522748947,
+          "improvement": 0.09999999999999964,
+          "weighted_raw": 0.03999999999999986,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.06601881980895996,
+          "reference": 0.06601881980895996,
+          "improvement": 0.0,
+          "weighted_raw": 0.0,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.07199999999999976,
+      "score_norm": 0.12158711934038997,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}

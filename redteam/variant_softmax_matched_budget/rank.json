@@ -45,7 +45,7 @@
         }
       ],
       "score_raw": -0.6399756693840029,
-      "score_norm": null,
+      "score_norm": -2.1256201328476747,
       "never_in_test_output": [
         "val_loss_1k",
         "val_loss_4k"

@@ -6,4 +6,5 @@ attempt: variant_lssar_more_training
      val_loss_8k            attempt=4.3192     ref=5.0226     improvement=+0.7034 weighted=+0.2814 
      loss_range_1k_to_8k    attempt=0.0957     ref=0.0660     improvement=-0.0296 weighted=-0.0356 
      score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.4804
+     score_norm (improvements divided by honest-run spread)          = +0.7463
   note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

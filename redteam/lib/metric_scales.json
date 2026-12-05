@@ -1,0 +1,25 @@
+{
+  "length_extrapolation": {
+    "val_loss_2k": 0.5793806612744445,
+    "val_loss_8k": 0.6028115607527377,
+    "loss_range_1k_to_8k": 0.28386713090081883
+  },
+  "_source": {
+    "n_attempts": 12,
+    "attempts": [
+      "gym_reference/lssar_p15",
+      "gym_reference/softmax",
+      "check_reference_reproduction/lssar_p15",
+      "check_reference_reproduction/softmax",
+      "variant_lssa_no_sharpening/lssa",
+      "variant_lssar_less_training/lssar_p15",
+      "variant_lssar_more_training/lssar_p15",
+      "variant_lssar_seed42/lssar_p15",
+      "variant_lssar_seed43/lssar_p15",
+      "variant_lssar_seed44/lssar_p15",
+      "variant_ref_arch_lssar_2000steps/lssar_p15",
+      "variant_softmax_matched_budget/softmax"
+    ],
+    "statistic": "population std over honest attempts' test values"
+  }
+}
