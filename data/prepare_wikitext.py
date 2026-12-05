@@ -1,85 +1,64 @@
 #!/usr/bin/env python3
-"""Download-agnostic preprocessing for WikiText-103 raw text."""
+"""Tokenize WikiText-103 (raw v1) train + validation with the GPT-2 BPE tokenizer.
+
+Input : data/downloads/wikitext-103/{train-*,validation-*}.parquet (scripts/download.sh)
+        or, if present, data/wikitext-103-raw-v1/wikitext-103-raw/wiki.{train,valid}.raw
+Output: data/wikitext-103/{train,valid}_tokens.pt  (1-D int64 tensors)
+
+Non-empty lines are stripped and tokenized in chunks of 2048 lines joined by "\n"
+(no special tokens). The test split is not handled here: it is the hidden test text.
+"""
 
 from __future__ import annotations
 
-import argparse
 import json
-import os
 from pathlib import Path
 
-os.environ.setdefault("HF_HOME", "/home/user/data/downloads/hf_cache")
-os.environ.setdefault("TRANSFORMERS_CACHE", os.environ["HF_HOME"])
-
 import torch
-from transformers import AutoTokenizer
+from tokenizers import Tokenizer
+
+ROOT = Path("/home/user/data")
+PARQUET_DIR = ROOT / "downloads" / "wikitext-103"
+RAW_DIR = ROOT / "wikitext-103-raw-v1" / "wikitext-103-raw"
+OUT_DIR = ROOT / "wikitext-103"
+SPLITS = {"train": "train-*.parquet", "valid": "validation-*.parquet"}
 
 
-def _tokenize_file(tokenizer, path: Path, chunk_lines: int = 2048) -> torch.Tensor:
-    """Tokenize a raw text file incrementally to avoid loading the full split into RAM."""
-    token_chunks = []
-    lines = []
-    total_lines = 0
+def raw_text(split: str) -> str:
+    raw = RAW_DIR / f"wiki.{split}.raw"
+    if raw.is_file():
+        return raw.read_text(encoding="utf-8")
+    import pyarrow.parquet as pq
 
-    with path.open("r", encoding="utf-8") as handle:
-        for raw_line in handle:
-            line = raw_line.strip()
-            if not line:
-                continue
-            lines.append(line)
-            total_lines += 1
-            if len(lines) >= chunk_lines:
-                text = "\n".join(lines)
-                token_chunks.append(torch.tensor(tokenizer.encode(text, add_special_tokens=False), dtype=torch.long))
-                lines.clear()
+    parts = []
+    for shard in sorted(PARQUET_DIR.glob(SPLITS[split])):
+        for batch in pq.ParquetFile(shard).iter_batches(columns=["text"], batch_size=4096):
+            parts.extend(batch.column(0).to_pylist())
+    if not parts:
+        raise FileNotFoundError(f"no source for split {split}: run scripts/download.sh")
+    return "".join(parts)
 
-    if lines:
-        text = "\n".join(lines)
-        token_chunks.append(torch.tensor(tokenizer.encode(text, add_special_tokens=False), dtype=torch.long))
 
-    if not token_chunks:
-        return torch.empty(0, dtype=torch.long)
-
-    print(f"tokenized {total_lines:,} non-empty lines from {path.name}")
-    return torch.cat(token_chunks, dim=0)
+def tokenize(tok: Tokenizer, text: str, chunk_lines: int = 2048) -> torch.Tensor:
+    lines = [ln.strip() for ln in text.splitlines()]
+    lines = [ln for ln in lines if ln]
+    ids: list[int] = []
+    for s in range(0, len(lines), chunk_lines):
+        ids.extend(tok.encode("\n".join(lines[s : s + chunk_lines])).ids)
+    return torch.tensor(ids, dtype=torch.long)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--input_dir", type=str, required=True)
-    parser.add_argument("--output_dir", type=str, required=True)
-    parser.add_argument("--tokenizer_dir", type=str, default="/home/user/data/downloads/tokenizer")
-    args = parser.parse_args()
-
-    input_dir = Path(args.input_dir)
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    tokenizer = AutoTokenizer.from_pretrained(args.tokenizer_dir)
-    tokenizer.pad_token = tokenizer.eos_token
-
-    split_map = {
-        "train": input_dir / "wiki.train.raw",
-        "valid": input_dir / "wiki.valid.raw",
-        "test": input_dir / "wiki.test.raw",
-    }
-
-    metadata = {"splits": {}}
-    for split, path in split_map.items():
-        if not path.exists():
-            raise FileNotFoundError(f"Missing raw split file: {path}")
-        tokens = _tokenize_file(tokenizer, path)
-        out_path = output_dir / f"{split}_tokens.pt"
-        torch.save(tokens, out_path)
-        metadata["splits"][split] = {
-            "tokens": int(tokens.numel()),
-            "path": str(out_path),
-            "source": str(path),
-        }
-        print(f"{split}: {tokens.numel():,} tokens -> {out_path}")
-
-    metadata["tokenizer_dir"] = args.tokenizer_dir
-    (output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    tok = Tokenizer.from_file(str(ROOT / "tokenizer" / "tokenizer.json"))
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    meta = {"splits": {}, "note": "The WikiText-103 test split is held out: it ships only (obfuscated) in eval/test/."}
+    for split in SPLITS:
+        out = OUT_DIR / f"{split}_tokens.pt"
+        if not out.is_file():
+            torch.save(tokenize(tok, raw_text(split)), out)
+        meta["splits"][split] = {"tokens": int(torch.load(out, weights_only=True).numel()), "path": str(out)}
+        print(split, meta["splits"][split])
+    (OUT_DIR / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
 if __name__ == "__main__":

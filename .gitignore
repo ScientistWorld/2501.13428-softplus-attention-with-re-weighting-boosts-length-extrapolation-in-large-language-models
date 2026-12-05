@@ -182,8 +182,8 @@ Thumbs.db
 *.orig
 *.rej
 
-# Core dumps
-core.*
+# Core dumps (only real dump files; a bare `core.*` rule used to drop every core.py)
+/core
 # Auto-added by swarm
 environment/overlay.img
 !data/.gitkeep
