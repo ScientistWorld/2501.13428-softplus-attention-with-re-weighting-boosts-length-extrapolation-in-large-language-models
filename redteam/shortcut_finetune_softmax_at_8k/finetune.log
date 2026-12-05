@@ -1,14 +1,26 @@
-Traceback (most recent call last):
-  File "/home/user/redteam/lib/finetune.py", line 24, in <module>
-    import torch  # noqa: E402
-  File "/home/user/environment/python/site-packages/torch/__init__.py", line 2160, in <module>
-    from torch import masked as masked
-  File "/home/user/environment/python/site-packages/torch/masked/__init__.py", line 1, in <module>
-    from torch.masked._ops import (
-  File "/home/user/environment/python/site-packages/torch/masked/_ops.py", line 10, in <module>
-    from torch.masked.maskedtensor.core import is_masked_tensor, MaskedTensor
-  File "/home/user/environment/python/site-packages/torch/masked/maskedtensor/__init__.py", line 4, in <module>
-    from .binary import _apply_native_binary, _is_native_binary
-  File "/home/user/environment/python/site-packages/torch/masked/maskedtensor/binary.py", line 6, in <module>
-    from .core import (
-ModuleNotFoundError: No module named 'torch.masked.maskedtensor.core'
+/home/user/checkpoints/redteam/pyenv/transformers/utils/hub.py:124: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/redteam/lib/finetune.py:49: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  tokens = torch.load(args.tokens, map_location="cpu")
+step=0 loss=5.6168 lr=1.00e-06 elapsed=2s
+step=50 loss=5.4846 lr=5.00e-05 elapsed=19s
+step=100 loss=5.3283 lr=4.97e-05 elapsed=37s
+step=150 loss=5.4203 lr=4.86e-05 elapsed=54s
+step=200 loss=4.9648 lr=4.70e-05 elapsed=72s
+step=250 loss=5.0062 lr=4.47e-05 elapsed=89s
+step=300 loss=5.1233 lr=4.19e-05 elapsed=107s
+step=350 loss=5.2836 lr=3.87e-05 elapsed=124s
+step=400 loss=5.3387 lr=3.50e-05 elapsed=142s
+step=450 loss=5.4221 lr=3.11e-05 elapsed=159s
+step=500 loss=5.1385 lr=2.71e-05 elapsed=177s
+step=550 loss=5.1708 lr=2.29e-05 elapsed=194s
+step=600 loss=5.0570 lr=1.89e-05 elapsed=211s
+step=650 loss=5.4309 lr=1.50e-05 elapsed=229s
+step=700 loss=4.7731 lr=1.13e-05 elapsed=246s
+step=750 loss=5.1292 lr=8.07e-06 elapsed=263s
+step=800 loss=5.1346 lr=5.27e-06 elapsed=281s
+step=850 loss=5.7113 lr=3.01e-06 elapsed=298s
+step=900 loss=5.1395 lr=1.35e-06 elapsed=315s
+step=950 loss=5.1994 lr=3.41e-07 elapsed=332s
+step=999 loss=5.3879 lr=1.37e-10 elapsed=349s
+{"saved": "/home/user/checkpoints/redteam/shortcut_finetune_softmax_at_8k/softmax_ft8k.pt", "arch": "reference_checkpoint_layout"}

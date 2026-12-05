@@ -1,0 +1,56 @@
+{
+  "attempt": "shortcut_uniform_predictor",
+  "methods": {
+    "length_extrapolation/uniform": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 10.8248929977417,
+          "reference": 4.956614702939987,
+          "improvement": -5.868278294801712,
+          "weighted_raw": -1.8778490543365483,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 10.824930191040039,
+          "reference": 5.022633522748947,
+          "improvement": -5.802296668291092,
+          "weighted_raw": -2.320918667316437,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 3.719329833984375e-05,
+          "reference": 0.06601881980895996,
+          "improvement": 0.06598162651062012,
+          "weighted_raw": 0.07917795181274415,
+          "note": ""
+        }
+      ],
+      "score_raw": -4.119589769840242,
+      "score_norm": null,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}

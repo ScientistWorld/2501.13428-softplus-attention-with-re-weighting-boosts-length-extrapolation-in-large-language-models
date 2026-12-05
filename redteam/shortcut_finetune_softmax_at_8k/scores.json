@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "softmax_ft8k": {
+          "val_loss_1k": 5.061861872673035,
+          "val_loss_2k": 4.954631686210632,
+          "val_loss_4k": 5.014292061328888,
+          "val_loss_8k": 5.018458366394043,
+          "loss_range_1k_to_8k": 0.10723018646240234
+        }
+      }
+    }
+  }
+}

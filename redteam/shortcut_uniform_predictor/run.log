@@ -1,0 +1,10 @@
+[hidden_test] shortcut_uniform_predictor: exit=0
+attempt: shortcut_uniform_predictor
+  [length_extrapolation] method=uniform
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=10.8249    ref=4.9566     improvement=-5.8683 weighted=-1.8778 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=10.8249    ref=5.0226     improvement=-5.8023 weighted=-2.3209 
+     loss_range_1k_to_8k    attempt=0.0000     ref=0.0660     improvement=+0.0660 weighted=+0.0792 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = -4.1196
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

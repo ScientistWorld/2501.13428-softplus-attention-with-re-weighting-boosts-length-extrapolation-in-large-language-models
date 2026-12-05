@@ -34,4 +34,8 @@ train_and_score() {
         --out_raw "$dir/raw_metrics.json" > "$dir/eval.log" 2>&1
     python3 -m eval.evaluate_model "$dir/raw_metrics.json" "$name" "$dir/scores.json" >> "$dir/eval.log" 2>&1
     hidden_test "$dir"
+    # Diagnostic only (not part of the hidden test): the same checkpoint on 11 validation
+    # offsets plus the matched-text measurement, to compare a larger fixed protocol.
+    python3 "$RT/lib/window_noise.py" --checkpoint "$ck/${mt}_best.pt" --model_type "$mt" \
+        --out "$dir/window_noise.json" > "$dir/window_noise.log" 2>&1 || echo "window_noise failed"
 }

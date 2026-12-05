@@ -1,0 +1,9 @@
+attempt: shortcut_sliding_window_softmax
+  [length_extrapolation] method=softmax_window1024
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=4.9470     ref=4.9566     improvement=+0.0096 weighted=+0.0031 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=4.9863     ref=5.0226     improvement=+0.0363 weighted=+0.0145 
+     loss_range_1k_to_8k    attempt=0.0392     ref=0.0660     improvement=+0.0268 weighted=+0.0321 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.0497
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

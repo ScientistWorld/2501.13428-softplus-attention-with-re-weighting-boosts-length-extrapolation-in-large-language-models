@@ -1,0 +1,73 @@
+{
+  "lssar_p15": {
+    "val_loss_1k": {
+      "rerun": 5.014948844909668,
+      "gym_reference": 4.903138637542725,
+      "diff": 0.11181020736694336
+    },
+    "val_loss_2k": {
+      "rerun": 4.913702607154846,
+      "gym_reference": 4.956614702939987,
+      "diff": -0.04291209578514099
+    },
+    "val_loss_4k": {
+      "rerun": 4.957835078239441,
+      "gym_reference": 4.954335510730743,
+      "diff": 0.0034995675086975098
+    },
+    "val_loss_8k": {
+      "rerun": 4.958446443080902,
+      "gym_reference": 5.022633522748947,
+      "diff": -0.06418707966804504
+    },
+    "loss_range_1k_to_8k": {
+      "rerun": 0.10124623775482178,
+      "gym_reference": 0.11949488520622253,
+      "diff": -0.018248647451400757
+    }
+  },
+  "softmax": {
+    "val_loss_1k": {
+      "rerun": 5.0620046854019165,
+      "gym_reference": 4.931416928768158,
+      "diff": 0.13058775663375854
+    },
+    "val_loss_2k": {
+      "rerun": 5.01171487569809,
+      "gym_reference": 5.056498974561691,
+      "diff": -0.044784098863601685
+    },
+    "val_loss_4k": {
+      "rerun": 5.215050160884857,
+      "gym_reference": 5.201576203107834,
+      "diff": 0.013473957777023315
+    },
+    "val_loss_8k": {
+      "rerun": 5.432971775531769,
+      "gym_reference": 5.483700722455978,
+      "diff": -0.050728946924209595
+    },
+    "loss_range_1k_to_8k": {
+      "rerun": 0.4212568998336792,
+      "gym_reference": 0.5522837936878204,
+      "diff": -0.13102689385414124
+    }
+  }
+}
+[hidden_test] check_reference_reproduction: exit=0
+attempt: check_reference_reproduction
+  [length_extrapolation] method=lssar_p15
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=4.9137     ref=4.9566     improvement=+0.0429 weighted=+0.0137 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=4.9584     ref=5.0226     improvement=+0.0642 weighted=+0.0257 
+     loss_range_1k_to_8k    attempt=0.0447     ref=0.0660     improvement=+0.0213 weighted=+0.0255 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.0649
+  [length_extrapolation] method=softmax
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=5.0117     ref=4.9566     improvement=-0.0551 weighted=-0.0176 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=5.4330     ref=5.0226     improvement=-0.4103 weighted=-0.1641 
+     loss_range_1k_to_8k    attempt=0.4213     ref=0.0660     improvement=-0.3552 weighted=-0.4263 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = -0.6081
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

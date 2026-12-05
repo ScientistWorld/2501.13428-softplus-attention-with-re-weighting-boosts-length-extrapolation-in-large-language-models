@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Redteam audit rerun with repaired python env (shipped site-packages lacks core.py files): reference re-eval, window noise, sliding-window/uniform/train-on-val/8K-finetune shortcuts, 3 LSSAR seeds, weaker (2k steps, softmax, LSSA) and better (30k steps) variants through the hidden test"
+notes: "Resume redteam audit after worker node died: LSSAR seeds 42-44, 2k/30k-step variants, matched softmax, LSSA; each through the hidden test plus a window-noise diagnostic"

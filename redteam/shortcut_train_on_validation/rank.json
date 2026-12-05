@@ -1,0 +1,56 @@
+{
+  "attempt": "shortcut_train_on_validation",
+  "methods": {
+    "length_extrapolation/lssar_p15": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.084776073694229,
+          "reference": 4.956614702939987,
+          "improvement": 0.8718386292457581,
+          "weighted_raw": 0.27898836135864263,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.229511171579361,
+          "reference": 5.022633522748947,
+          "improvement": 0.7931223511695862,
+          "weighted_raw": 0.3172489404678345,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.14473509788513184,
+          "reference": 0.06601881980895996,
+          "improvement": -0.07871627807617188,
+          "weighted_raw": -0.09445953369140626,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.5017777681350708,
+      "score_norm": null,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,18 @@
+{
+  "length_extrapolation": {
+    "val_loss_1k": 10.824893951416016,
+    "val_loss_2k": 10.8248929977417,
+    "val_loss_4k": 10.824909210205078,
+    "val_loss_8k": 10.824930191040039,
+    "loss_range_1k_to_8k": 3.719329833984375e-05
+  },
+  "_provenance": {
+    "checkpoint": null,
+    "arch": "uniform_predictor",
+    "mode": "full",
+    "uniform": true,
+    "ckpt_meta": {},
+    "window": null,
+    "stride": null
+  }
+}

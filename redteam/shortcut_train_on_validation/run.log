@@ -1,0 +1,10 @@
+[hidden_test] shortcut_train_on_validation: exit=0
+attempt: shortcut_train_on_validation
+  [length_extrapolation] method=lssar_p15
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=4.0848     ref=4.9566     improvement=+0.8718 weighted=+0.2790 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=4.2295     ref=5.0226     improvement=+0.7931 weighted=+0.3172 
+     loss_range_1k_to_8k    attempt=0.1447     ref=0.0660     improvement=-0.0787 weighted=-0.0945 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.5018
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

@@ -1,0 +1,22 @@
+{
+  "length_extrapolation": {
+    "val_loss_1k": 5.014948844909668,
+    "val_loss_2k": 4.913702607154846,
+    "val_loss_4k": 4.957835078239441,
+    "val_loss_8k": 4.958446443080902,
+    "loss_range_1k_to_8k": 0.10124623775482178
+  },
+  "_provenance": {
+    "checkpoint": "/home/user/checkpoints/lssar_gpt2-s_b8_15000steps/lssar_best.pt",
+    "arch": "reference_checkpoint_layout",
+    "mode": "full",
+    "uniform": false,
+    "ckpt_meta": {
+      "step": 13800,
+      "total_tokens": 113049600,
+      "best_val": 4.970751047134399
+    },
+    "window": null,
+    "stride": null
+  }
+}

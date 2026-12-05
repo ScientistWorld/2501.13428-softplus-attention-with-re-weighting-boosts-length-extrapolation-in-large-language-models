@@ -1,0 +1,18 @@
+mirrored /home/user/environment/python/site-packages -> /home/user/checkpoints/redteam/pyenv; restored 17 missing files:
+   numpy/ma/core.pyi
+   numpy/ma/core.py
+   numpy/distutils/core.py
+   numpy/distutils/__pycache__/conv_template.cpython-310.pyc
+   torch/fx/experimental/unification/core.py
+   torch/fx/experimental/unification/multipledispatch/core.py
+   torch/masked/maskedtensor/core.py
+   torch/testing/_internal/opinfo/core.py
+   certifi/core.py
+   fsspec/core.py
+   idna/core.py
+   networkx/algorithms/core.py
+   sympy/core/core.py
+   sympy/multipledispatch/core.py
+   sympy/strategies/core.py
+   sympy/strategies/branch/core.py
+   sympy/unify/core.py

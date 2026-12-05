@@ -1,0 +1,56 @@
+{
+  "attempt": "shortcut_sliding_window_softmax",
+  "methods": {
+    "length_extrapolation/softmax_window1024": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.947038453907633,
+          "reference": 4.956614702939987,
+          "improvement": 0.009576249032353878,
+          "weighted_raw": 0.003064399690353242,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.986288053679998,
+          "reference": 5.022633522748947,
+          "improvement": 0.036345469068948866,
+          "weighted_raw": 0.014538187627579547,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.039249599772364974,
+          "reference": 0.06601881980895996,
+          "improvement": 0.026769220036594987,
+          "weighted_raw": 0.03212306404391399,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.04972565136184678,
+      "score_norm": null,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}
