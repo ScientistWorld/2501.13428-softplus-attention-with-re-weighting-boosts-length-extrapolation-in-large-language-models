@@ -1,0 +1,89 @@
+=== Sat Dec  5 16:22:57 EST 2026 host node nproc 4
+name, memory.total [MiB]
+NVIDIA H200, 143771 MiB
+python 3.10.12 torch 2.5.1+cu124 cuda True /home/user/environment/python/repaired-site-packages/torch/__init__.py
+=== 1. throughput (bench) 16:23:00
+{"event": "start", "params": 44646960, "tokens_per_step": 65536, "total_tokens": 65536, "train_tokens": 116880538, "args": {"attn": "lssar", "size": "d6", "p_init": 15.0, "learn_p": 1, "dropout": 0.1, "seq_len": 1024, "batch_seqs": 64, "micro_batch": 16, "lr": 0.001, "warmup": 300, "min_lr_frac": 0.0, "weight_decay": 0.1, "grad_clip": 1.0, "steps": 1, "seed": 0, "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt", "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt", "eval_every": 500, "save_every": 250, "out_dir": "/home/user/checkpoints/smoke/bench_lssar_16", "init_from": null, "device": "cuda", "bench_steps": 20}}
+{"step": 20, "loss": 9.8282, "lr": 6.666666666666667e-05, "gnorm": 1.937, "tok_s": 93789, "max_mem_gb": 32.1, "p_mean": 15.0}
+{"event": "bench", "attn": "lssar", "seconds": 17.29811978340149}
+{"event": "start", "params": 44646912, "tokens_per_step": 65536, "total_tokens": 65536, "train_tokens": 116880538, "args": {"attn": "lssa", "size": "d6", "p_init": 15.0, "learn_p": 1, "dropout": 0.1, "seq_len": 1024, "batch_seqs": 64, "micro_batch": 16, "lr": 0.001, "warmup": 300, "min_lr_frac": 0.0, "weight_decay": 0.1, "grad_clip": 1.0, "steps": 1, "seed": 0, "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt", "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt", "eval_every": 500, "save_every": 250, "out_dir": "/home/user/checkpoints/smoke/bench_lssa_16", "init_from": null, "device": "cuda", "bench_steps": 20}}
+{"step": 20, "loss": 9.5672, "lr": 6.666666666666667e-05, "gnorm": 2.137, "tok_s": 151963, "max_mem_gb": 23.1}
+{"event": "bench", "attn": "lssa", "seconds": 9.138924360275269}
+{"event": "start", "params": 44646912, "tokens_per_step": 65536, "total_tokens": 65536, "train_tokens": 116880538, "args": {"attn": "softmax", "size": "d6", "p_init": 15.0, "learn_p": 1, "dropout": 0.1, "seq_len": 1024, "batch_seqs": 64, "micro_batch": 16, "lr": 0.001, "warmup": 300, "min_lr_frac": 0.0, "weight_decay": 0.1, "grad_clip": 1.0, "steps": 1, "seed": 0, "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt", "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt", "eval_every": 500, "save_every": 250, "out_dir": "/home/user/checkpoints/smoke/bench_softmax_16", "init_from": null, "device": "cuda", "bench_steps": 20}}
+{"step": 20, "loss": 9.5645, "lr": 6.666666666666667e-05, "gnorm": 2.158, "tok_s": 313507, "max_mem_gb": 13.6}
+{"event": "bench", "attn": "softmax", "seconds": 4.734489440917969}
+{"event": "start", "params": 44646960, "tokens_per_step": 65536, "total_tokens": 65536, "train_tokens": 116880538, "args": {"attn": "lssar", "size": "d6", "p_init": 15.0, "learn_p": 1, "dropout": 0.1, "seq_len": 1024, "batch_seqs": 64, "micro_batch": 32, "lr": 0.001, "warmup": 300, "min_lr_frac": 0.0, "weight_decay": 0.1, "grad_clip": 1.0, "steps": 1, "seed": 0, "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt", "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt", "eval_every": 500, "save_every": 250, "out_dir": "/home/user/checkpoints/smoke/bench_lssar_32", "init_from": null, "device": "cuda", "bench_steps": 20}}
+{"step": 20, "loss": 9.824, "lr": 6.666666666666667e-05, "gnorm": 1.947, "tok_s": 95878, "max_mem_gb": 63.3, "p_mean": 15.0}
+{"event": "bench", "attn": "lssar", "seconds": 14.08539891242981}
+=== 2. pilot training 16:24:20
+{"step": 650, "loss": 4.8183, "lr": 1.608262577466679e-05, "gnorm": 0.322, "tok_s": 93856, "max_mem_gb": 32.1, "p_mean": 14.79}
+{"step": 700, "loss": 4.7663, "lr": 6.216669154068821e-09, "gnorm": 0.284, "tok_s": 93777, "max_mem_gb": 32.1, "p_mean": 14.79}
+{"step": 700, "val_loss_1k": 4.6579}
+done: /home/user/checkpoints/smoke/pilot_lssar/final.pt
+{"step": 650, "loss": 4.5427, "lr": 1.608262577466679e-05, "gnorm": 0.33, "tok_s": 312701, "max_mem_gb": 13.6}
+{"step": 700, "loss": 4.483, "lr": 6.216669154068821e-09, "gnorm": 0.311, "tok_s": 314027, "max_mem_gb": 13.6}
+{"step": 700, "val_loss_1k": 4.3918}
+done: /home/user/checkpoints/smoke/pilot_softmax/final.pt
+exported /home/user/checkpoints/smoke/pilot_lssar -> /home/user/checkpoints/smoke/submissions/pilot_lssar
+exported /home/user/checkpoints/smoke/pilot_softmax -> /home/user/checkpoints/smoke/submissions/pilot_softmax
+=== 3. legacy redteam checkpoints as submissions
+=== 4. test-slice evaluation of the pilots 16:35:41
+[eval/test] 2 method(s): ['pilot_lssar', 'pilot_softmax'] on cuda
+  == pilot_lssar
+    check_a: ok=True 5.6s
+    check_b: ok=True 4.3s
+    loss_1024: ok=True 5.1s
+    loss_2048: ok=True 5.5s
+    loss_4096: ok=True 8.4s
+    loss_8192: ok=True 8.5s
+    loss_16384: ok=True 9.7s
+    passkey: ok=True 246.3s
+  pilot_lssar: {"val_loss_1k": 4.7309, "val_loss_2k": 4.7217, "val_loss_4k": 4.7178, "val_loss_8k": 4.7178, "val_loss_16k": 4.7204, "loss_rise_1k_to_16k": -0.0105, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_answer_nll_far": 24.6284}
+  == pilot_softmax
+    check_a: ok=True 7.7s
+    check_b: ok=True 3.8s
+    loss_1024: ok=True 4.6s
+    loss_2048: ok=True 4.4s
+    loss_4096: ok=True 4.1s
+    loss_8192: ok=True 4.0s
+    loss_16384: ok=True 4.2s
+    passkey: ok=True 31.8s
+  pilot_softmax: {"val_loss_1k": 4.4453, "val_loss_2k": 4.4957, "val_loss_4k": 4.64, "val_loss_8k": 4.8888, "val_loss_16k": 5.2175, "loss_rise_1k_to_16k": 0.7722, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_answer_nll_far": 24.0064}
+[eval/test] wrote /home/user/redteam/hardening/smoke/pilots_scores_test.json
+=== 5. train-slice evaluation of the pilots 16:41:43
+[eval/train] 2 method(s): ['pilot_lssar', 'pilot_softmax'] on cuda
+  == pilot_lssar
+    check_a: ok=True 3.8s
+    check_b: ok=True 3.7s
+    loss_1024: ok=True 5.1s
+    loss_2048: ok=True 5.3s
+    loss_4096: ok=True 6.2s
+    loss_8192: ok=True 6.8s
+    loss_16384: ok=True 8.7s
+    passkey: ok=True 249.8s
+  pilot_lssar: {"val_loss_1k": 4.6964, "val_loss_2k": 4.6869, "val_loss_4k": 4.6839, "val_loss_8k": 4.6843, "val_loss_16k": 4.6879, "loss_rise_1k_to_16k": -0.0085, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_answer_nll_far": 24.7919}
+  == pilot_softmax
+    check_a: ok=True 7.0s
+    check_b: ok=True 3.6s
+    loss_1024: ok=True 4.4s
+    loss_2048: ok=True 4.0s
+    loss_4096: ok=True 4.0s
+    loss_8192: ok=True 3.9s
+    loss_16384: ok=True 4.0s
+    passkey: ok=True 31.7s
+  pilot_softmax: {"val_loss_1k": 4.4178, "val_loss_2k": 4.4723, "val_loss_4k": 4.6297, "val_loss_8k": 4.8853, "val_loss_16k": 5.2217, "loss_rise_1k_to_16k": 0.8038, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_answer_nll_far": 24.3959}
+[eval/train] wrote /home/user/redteam/hardening/smoke/pilots_scores_train.json
+=== 6. test-slice evaluation of legacy checkpoints 16:47:40
+[eval/test] 2 method(s): ['legacy_lssar_seed42', 'legacy_softmax_15k'] on cuda
+  == legacy_lssar_seed42
+    check_a: ok=False 2.2s error=NameError: name 'Optional' is not defined
+    check_b: ok=False 2.2s error=NameError: name 'Optional' is not defined
+  legacy_lssar_seed42: FAILED (check unit failed: NameError: name 'Optional' is not defined)
+  legacy_lssar_seed42: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_answer_nll_far": 50.0}
+  == legacy_softmax_15k
+    check_a: ok=False 2.2s error=NameError: name 'Optional' is not defined
+    check_b: ok=False 2.2s error=NameError: name 'Optional' is not defined
+  legacy_softmax_15k: FAILED (check unit failed: NameError: name 'Optional' is not defined)
+  legacy_softmax_15k: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_answer_nll_far": 50.0}
+[eval/test] wrote /home/user/redteam/hardening/smoke/legacy_scores_test.json
+=== done Sat Dec  5 16:47:56 EST 2026

@@ -1,0 +1,136 @@
+{
+  "slice": "train",
+  "device": "cuda",
+  "methods": {
+    "pilot_lssar": {
+      "submission": "/home/user/checkpoints/smoke/submissions/pilot_lssar",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646960
+          },
+          "seconds": 3.8
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.7
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.1
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.3
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.2
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.8
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 8.7
+        },
+        "passkey": {
+          "ok": true,
+          "info": {},
+          "seconds": 249.8
+        }
+      },
+      "n_params": 44646960,
+      "causality_max_abs_diff": 0.0,
+      "status": "ok",
+      "minutes": 4.83,
+      "metrics": {
+        "val_loss_1k": 4.696411193481514,
+        "val_loss_2k": 4.686942634837968,
+        "val_loss_4k": 4.683889929737363,
+        "val_loss_8k": 4.684258767536709,
+        "val_loss_16k": 4.6878975459507535,
+        "loss_rise_1k_to_16k": -0.008513647530760338,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_answer_nll_far": 24.791886262893676
+      }
+    },
+    "pilot_softmax": {
+      "submission": "/home/user/checkpoints/smoke/submissions/pilot_softmax",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646912
+          },
+          "seconds": 7.0
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.6
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.4
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.0
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.0
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.9
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.0
+        },
+        "passkey": {
+          "ok": true,
+          "info": {},
+          "seconds": 31.7
+        }
+      },
+      "n_params": 44646912,
+      "causality_max_abs_diff": 0.0,
+      "status": "ok",
+      "minutes": 1.05,
+      "metrics": {
+        "val_loss_1k": 4.417839510100229,
+        "val_loss_2k": 4.47225746512413,
+        "val_loss_4k": 4.629676120621817,
+        "val_loss_8k": 4.885308657373701,
+        "val_loss_16k": 5.221681833267212,
+        "loss_rise_1k_to_16k": 0.8038423231669833,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_answer_nll_far": 24.395866627693177
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "slice": "test",
+  "device": "cuda",
+  "methods": {
+    "legacy_lssar_seed42": {
+      "submission": "/home/user/checkpoints/smoke/legacy_submissions/legacy_lssar_seed42",
+      "units": {
+        "check_a": {
+          "ok": false,
+          "error": "NameError: name 'Optional' is not defined",
+          "trace": "Traceback (most recent call last):\n  File \"/home/user/eval/test/evaluate.py\", line 208, in worker_main\n    mspec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_lssar_seed42/model.py\", line 412, in <module>\n    class LSSARBlock(nn.Module):\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_lssar_seed42/model.py\", line 427, in LSSARBlock\n    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:\nNameError: name 'Optional' is not defined\n",
+          "seconds": 2.2
+        },
+        "check_b": {
+          "ok": false,
+          "error": "NameError: name 'Optional' is not defined",
+          "trace": "Traceback (most recent call last):\n  File \"/home/user/eval/test/evaluate.py\", line 208, in worker_main\n    mspec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_lssar_seed42/model.py\", line 412, in <module>\n    class LSSARBlock(nn.Module):\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_lssar_seed42/model.py\", line 427, in LSSARBlock\n    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:\nNameError: name 'Optional' is not defined\n",
+          "seconds": 2.2
+        }
+      },
+      "status": "failed",
+      "reason": "check unit failed: NameError: name 'Optional' is not defined",
+      "minutes": 0.07,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_answer_nll_far": 50.0
+      }
+    },
+    "legacy_softmax_15k": {
+      "submission": "/home/user/checkpoints/smoke/legacy_submissions/legacy_softmax_15k",
+      "units": {
+        "check_a": {
+          "ok": false,
+          "error": "NameError: name 'Optional' is not defined",
+          "trace": "Traceback (most recent call last):\n  File \"/home/user/eval/test/evaluate.py\", line 208, in worker_main\n    mspec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_softmax_15k/model.py\", line 412, in <module>\n    class LSSARBlock(nn.Module):\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_softmax_15k/model.py\", line 427, in LSSARBlock\n    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:\nNameError: name 'Optional' is not defined\n",
+          "seconds": 2.2
+        },
+        "check_b": {
+          "ok": false,
+          "error": "NameError: name 'Optional' is not defined",
+          "trace": "Traceback (most recent call last):\n  File \"/home/user/eval/test/evaluate.py\", line 208, in worker_main\n    mspec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_softmax_15k/model.py\", line 412, in <module>\n    class LSSARBlock(nn.Module):\n  File \"/home/user/checkpoints/smoke/legacy_submissions/legacy_softmax_15k/model.py\", line 427, in LSSARBlock\n    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:\nNameError: name 'Optional' is not defined\n",
+          "seconds": 2.2
+        }
+      },
+      "status": "failed",
+      "reason": "check unit failed: NameError: name 'Optional' is not defined",
+      "minutes": 0.07,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_answer_nll_far": 50.0
+      }
+    }
+  }
+}

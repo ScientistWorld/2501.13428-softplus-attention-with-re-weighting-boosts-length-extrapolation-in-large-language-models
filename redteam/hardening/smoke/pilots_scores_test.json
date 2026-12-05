@@ -1,0 +1,45 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "pilot_lssar": {
+          "val_loss_1k": 4.730910995043814,
+          "val_loss_2k": 4.721713064238429,
+          "val_loss_4k": 4.717800762504339,
+          "val_loss_8k": 4.717821627855301,
+          "val_loss_16k": 4.720391124486923,
+          "loss_rise_1k_to_16k": -0.010519870556890965
+        },
+        "pilot_softmax": {
+          "val_loss_1k": 4.445295161567628,
+          "val_loss_2k": 4.495725287124515,
+          "val_loss_4k": 4.639982309192419,
+          "val_loss_8k": 4.888813078403473,
+          "val_loss_16k": 5.217454940080643,
+          "loss_rise_1k_to_16k": 0.7721597785130143
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "pilot_lssar": {
+          "passkey_acc_1k": 0.0,
+          "passkey_acc_2k": 0.0,
+          "passkey_acc_4k": 0.0,
+          "passkey_acc_8k": 0.0,
+          "passkey_acc_16k": 0.0,
+          "passkey_answer_nll_far": 24.628434884548188
+        },
+        "pilot_softmax": {
+          "passkey_acc_1k": 0.0,
+          "passkey_acc_2k": 0.0,
+          "passkey_acc_4k": 0.0,
+          "passkey_acc_8k": 0.0,
+          "passkey_acc_16k": 0.0,
+          "passkey_answer_nll_far": 24.006408183574678
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

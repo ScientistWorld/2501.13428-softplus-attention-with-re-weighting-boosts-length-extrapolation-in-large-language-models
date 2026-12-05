@@ -1,0 +1,18 @@
+{"event": "start", "params": 44646912, "tokens_per_step": 65536, "total_tokens": 45875200, "train_tokens": 116880538, "args": {"attn": "softmax", "size": "d6", "p_init": 15.0, "learn_p": 1, "dropout": 0.1, "seq_len": 1024, "batch_seqs": 64, "micro_batch": 16, "lr": 0.001, "warmup": 70, "min_lr_frac": 0.0, "weight_decay": 0.1, "grad_clip": 1.0, "steps": 700, "seed": 0, "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt", "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt", "eval_every": 350, "save_every": 250, "out_dir": "/home/user/checkpoints/smoke/pilot_softmax", "init_from": null, "device": "cuda", "bench_steps": 0}}
+{"step": 50, "loss": 6.8297, "lr": 0.0007142857142857143, "gnorm": 1.038, "tok_s": 292793, "max_mem_gb": 13.6}
+{"step": 100, "loss": 6.0268, "lr": 0.0009947808755196884, "gnorm": 0.391, "tok_s": 312555, "max_mem_gb": 13.6}
+{"step": 150, "loss": 5.6951, "lr": 0.0009617008685691973, "gnorm": 0.454, "tok_s": 313186, "max_mem_gb": 13.6}
+{"step": 200, "loss": 5.3696, "lr": 0.0009000667740056032, "gnorm": 0.493, "tok_s": 312906, "max_mem_gb": 13.6}
+{"step": 250, "loss": 5.0816, "lr": 0.0008136903787583462, "gnorm": 0.448, "tok_s": 312882, "max_mem_gb": 13.6}
+{"step": 300, "loss": 4.9777, "lr": 0.0007079136679210166, "gnorm": 0.491, "tok_s": 299847, "max_mem_gb": 13.6}
+{"step": 350, "loss": 4.9365, "lr": 0.0005892784473993184, "gnorm": 0.553, "tok_s": 312724, "max_mem_gb": 13.6}
+{"step": 350, "val_loss_1k": 4.7247}
+{"step": 400, "loss": 4.7369, "lr": 0.00046512176312793734, "gnorm": 0.394, "tok_s": 305489, "max_mem_gb": 13.6}
+{"step": 450, "loss": 4.7265, "lr": 0.00034312213832781487, "gnorm": 0.418, "tok_s": 313114, "max_mem_gb": 13.6}
+{"step": 500, "loss": 4.6185, "lr": 0.00023082469195465893, "gnorm": 0.438, "tok_s": 313411, "max_mem_gb": 13.6}
+{"step": 550, "loss": 4.6552, "lr": 0.0001351745075912746, "gnorm": 0.403, "tok_s": 295659, "max_mem_gb": 13.6}
+{"step": 600, "loss": 4.5111, "lr": 6.208711178407172e-05, "gnorm": 0.355, "tok_s": 314290, "max_mem_gb": 13.6}
+{"step": 650, "loss": 4.5427, "lr": 1.608262577466679e-05, "gnorm": 0.33, "tok_s": 312701, "max_mem_gb": 13.6}
+{"step": 700, "loss": 4.483, "lr": 6.216669154068821e-09, "gnorm": 0.311, "tok_s": 314027, "max_mem_gb": 13.6}
+{"step": 700, "val_loss_1k": 4.3918}
+done: /home/user/checkpoints/smoke/pilot_softmax/final.pt

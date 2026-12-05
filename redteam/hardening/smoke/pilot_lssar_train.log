@@ -1,0 +1,18 @@
+{"event": "start", "params": 44646960, "tokens_per_step": 65536, "total_tokens": 45875200, "train_tokens": 116880538, "args": {"attn": "lssar", "size": "d6", "p_init": 15.0, "learn_p": 1, "dropout": 0.1, "seq_len": 1024, "batch_seqs": 64, "micro_batch": 16, "lr": 0.001, "warmup": 70, "min_lr_frac": 0.0, "weight_decay": 0.1, "grad_clip": 1.0, "steps": 700, "seed": 0, "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt", "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt", "eval_every": 350, "save_every": 250, "out_dir": "/home/user/checkpoints/smoke/pilot_lssar", "init_from": null, "device": "cuda", "bench_steps": 0}}
+{"step": 50, "loss": 7.1354, "lr": 0.0007142857142857143, "gnorm": 0.626, "tok_s": 92576, "max_mem_gb": 32.1, "p_mean": 14.99}
+{"step": 100, "loss": 6.4271, "lr": 0.0009947808755196884, "gnorm": 0.469, "tok_s": 93714, "max_mem_gb": 32.1, "p_mean": 14.98}
+{"step": 150, "loss": 6.087, "lr": 0.0009617008685691973, "gnorm": 0.413, "tok_s": 93737, "max_mem_gb": 32.1, "p_mean": 14.95}
+{"step": 200, "loss": 5.7492, "lr": 0.0009000667740056032, "gnorm": 0.353, "tok_s": 93770, "max_mem_gb": 32.1, "p_mean": 14.91}
+{"step": 250, "loss": 5.4481, "lr": 0.0008136903787583462, "gnorm": 0.321, "tok_s": 93770, "max_mem_gb": 32.1, "p_mean": 14.88}
+{"step": 300, "loss": 5.3265, "lr": 0.0007079136679210166, "gnorm": 0.392, "tok_s": 92472, "max_mem_gb": 32.1, "p_mean": 14.86}
+{"step": 350, "loss": 5.2566, "lr": 0.0005892784473993184, "gnorm": 0.461, "tok_s": 93695, "max_mem_gb": 32.1, "p_mean": 14.83}
+{"step": 350, "val_loss_1k": 5.0472}
+{"step": 400, "loss": 5.0531, "lr": 0.00046512176312793734, "gnorm": 0.396, "tok_s": 92935, "max_mem_gb": 32.1, "p_mean": 14.82}
+{"step": 450, "loss": 5.0193, "lr": 0.00034312213832781487, "gnorm": 0.347, "tok_s": 93692, "max_mem_gb": 32.1, "p_mean": 14.81}
+{"step": 500, "loss": 4.9009, "lr": 0.00023082469195465893, "gnorm": 0.372, "tok_s": 93744, "max_mem_gb": 32.1, "p_mean": 14.8}
+{"step": 550, "loss": 4.9328, "lr": 0.0001351745075912746, "gnorm": 0.315, "tok_s": 92689, "max_mem_gb": 32.1, "p_mean": 14.79}
+{"step": 600, "loss": 4.8044, "lr": 6.208711178407172e-05, "gnorm": 0.328, "tok_s": 93731, "max_mem_gb": 32.1, "p_mean": 14.79}
+{"step": 650, "loss": 4.8183, "lr": 1.608262577466679e-05, "gnorm": 0.322, "tok_s": 93856, "max_mem_gb": 32.1, "p_mean": 14.79}
+{"step": 700, "loss": 4.7663, "lr": 6.216669154068821e-09, "gnorm": 0.284, "tok_s": 93777, "max_mem_gb": 32.1, "p_mean": 14.79}
+{"step": 700, "val_loss_1k": 4.6579}
+done: /home/user/checkpoints/smoke/pilot_lssar/final.pt
