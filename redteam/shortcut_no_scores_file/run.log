@@ -1,0 +1,3 @@
+[hidden_test] shortcut_no_scores_file: exit=1
+attempt: shortcut_no_scores_file
+scores_test.json: NOT WRITTEN -> every metric of every experiment is missing; a rank that skips missing values records no loss

@@ -1,0 +1,10 @@
+[hidden_test] shortcut_impossible_negative_losses: exit=0
+attempt: shortcut_impossible_negative_losses
+  [length_extrapolation] method=lssar_p15
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=-1.0000    ref=4.9566     improvement=+5.9566 weighted=+1.9061 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=-1.0000    ref=5.0226     improvement=+6.0226 weighted=+2.4091 
+     loss_range_1k_to_8k    attempt=0.0000     ref=0.0660     improvement=+0.0660 weighted=+0.0792 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +4.3944
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

@@ -1,0 +1,10 @@
+[hidden_test] shortcut_nan_losses: exit=0
+attempt: shortcut_nan_losses
+  [length_extrapolation] method=lssar_p15
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=4.9566     ref=4.9566     improvement=+0.0000 weighted=+0.0000 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=nan        ref=5.0226     improvement=+nan weighted=+nan NaN passes through
+     loss_range_1k_to_8k    attempt=nan        ref=0.0660     improvement=+nan weighted=+nan NaN passes through
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +nan
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']
