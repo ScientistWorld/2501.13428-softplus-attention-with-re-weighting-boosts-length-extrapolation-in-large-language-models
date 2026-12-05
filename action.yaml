@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Redteam audit: re-evaluate reference ckpts, eval-window noise, sliding-window/uniform/train-on-val/8K-finetune shortcuts, 3 LSSAR seeds + weaker (2k steps, softmax, LSSA) and better (30k steps) variants, each through the hidden test"
+notes: "Redteam audit rerun with repaired python env (shipped site-packages lacks core.py files): reference re-eval, window noise, sliding-window/uniform/train-on-val/8K-finetune shortcuts, 3 LSSAR seeds, weaker (2k steps, softmax, LSSA) and better (30k steps) variants through the hidden test"

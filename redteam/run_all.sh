@@ -12,6 +12,10 @@ nproc || true
 cat /sys/fs/cgroup/cpu.max 2>/dev/null || true
 nvidia-smi || true
 
+# Repaired Python environment (see redteam/lib/repair_pyenv.py) and an import smoke test.
+python3 /home/user/redteam/lib/repair_pyenv.py /home/user/checkpoints/redteam/pyenv > "$RT/_job_logs/repair_pyenv.log" 2>&1; tail -3 "$RT/_job_logs/repair_pyenv.log"
+( source "$RT/lib/env.sh"; python3 -c "import torch, transformers; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())" ) || { echo "torch import failed"; exit 1; }
+
 run() {
     local n="$1"
     if [ -f "$RT/$n/DONE" ]; then echo "=== SKIP $n (done)"; return 0; fi

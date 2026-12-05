@@ -6,6 +6,9 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source /home/user/redteam/lib/env.sh
 set +e
+# (-1) `import torch` with the shipped environment/python/site-packages (what scripts/*.sh put on PYTHONPATH).
+PYTHONPATH=/home/user/environment/python/site-packages python3 -c "import torch; print(torch.__version__)" > "$HERE/d_import_torch_shipped_env.log" 2>&1
+echo "exit code: $?" >> "$HERE/d_import_torch_shipped_env.log"
 # (0) scripts/run.sh, baseline.sh, method.sh and reproduce.sh all `source scripts/bootstrap_python.sh`.
 # PYTHON_TARGET points at a scratch dir so that the bootstrap can never touch the real site-packages.
 PYTHON_TARGET=/tmp/rt_bootstrap_probe PYTHON_BIN_DIR=/tmp/rt_bootstrap_probe_bin \

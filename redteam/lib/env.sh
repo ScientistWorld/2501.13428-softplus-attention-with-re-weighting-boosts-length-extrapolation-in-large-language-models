@@ -3,7 +3,14 @@
 # Set RT_SKIP_BOOTSTRAP=1 to skip the torch bootstrap (only for torch-free runs on the login node).
 
 cd /home/user
-export PYTHONPATH="/home/user/environment/python/site-packages:${PYTHONPATH:-}"
+# environment/python/site-packages lacks every core.* file (workspace .gitignore rule `core.*`),
+# so `import torch` fails there. redteam/lib/repair_pyenv.py builds a symlink mirror with the
+# missing files restored from data/wheels (outside environment/, under gitignored checkpoints/).
+RT_PYENV=/home/user/checkpoints/redteam/pyenv
+if [ ! -f "$RT_PYENV/torch/masked/maskedtensor/core.py" ]; then
+    python3 /home/user/redteam/lib/repair_pyenv.py "$RT_PYENV" > /dev/null
+fi
+export PYTHONPATH="$RT_PYENV:${PYTHONPATH:-}"
 export PATH="/home/user/environment/python/bin:${PATH}"
 export HF_HOME="/home/user/data/hf_cache_runtime"
 export TRANSFORMERS_CACHE="$HF_HOME"
