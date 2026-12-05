@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_1k": 4.959102153778076,
+          "val_loss_2k": 4.865134179592133,
+          "val_loss_4k": 4.919105410575867,
+          "val_loss_8k": 4.91709440946579,
+          "loss_range_1k_to_8k": 0.0939679741859436
+        }
+      }
+    }
+  }
+}

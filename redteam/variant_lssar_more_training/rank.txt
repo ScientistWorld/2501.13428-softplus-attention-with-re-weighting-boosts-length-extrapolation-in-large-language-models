@@ -1,0 +1,9 @@
+attempt: variant_lssar_more_training
+  [length_extrapolation] method=lssar_p15
+     val_loss_1k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_2k            attempt=4.2236     ref=4.9566     improvement=+0.7330 weighted=+0.2346 
+     val_loss_4k            attempt=None         ref=None         skipped (missing on both sides)
+     val_loss_8k            attempt=4.3192     ref=5.0226     improvement=+0.7034 weighted=+0.2814 
+     loss_range_1k_to_8k    attempt=0.0957     ref=0.0660     improvement=-0.0296 weighted=-0.0356 
+     score_raw (sum weight*|coef|*improvement, >0 beats reference) = +0.4804
+  note: scored metrics never present in the test output for length_extrapolation: ['val_loss_1k', 'val_loss_4k']

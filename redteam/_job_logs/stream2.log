@@ -1,1 +1,8 @@
-=== START variant_lssar_seed42 11:50:14
+=== START variant_lssar_seed42 13:12:02
+=== END variant_lssar_seed42 rc=0 3099s 14:03:41
+=== START check_shipped_pipeline 14:03:41
+=== END check_shipped_pipeline rc=1 18s 14:03:59
+=== START variant_lssar_less_training 14:03:59
+=== END variant_lssar_less_training rc=0 799s 14:17:18
+=== START variant_lssar_seed44 14:17:18
+=== END variant_lssar_seed44 rc=0 4695s 15:35:33

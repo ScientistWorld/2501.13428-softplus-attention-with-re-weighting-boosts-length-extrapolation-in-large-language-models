@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "softmax": {
+          "val_loss_1k": 4.777257800102234,
+          "val_loss_2k": 4.78470116853714,
+          "val_loss_4k": 5.065621197223663,
+          "val_loss_8k": 5.328065872192383,
+          "loss_range_1k_to_8k": 0.5508080720901489
+        }
+      }
+    }
+  }
+}

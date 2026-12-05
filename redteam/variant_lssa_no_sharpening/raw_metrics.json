@@ -1,0 +1,22 @@
+{
+  "length_extrapolation": {
+    "val_loss_1k": 4.620568513870239,
+    "val_loss_2k": 4.932607412338257,
+    "val_loss_4k": 5.586241006851196,
+    "val_loss_8k": 5.9187814593315125,
+    "loss_range_1k_to_8k": 1.2982129454612732
+  },
+  "_provenance": {
+    "checkpoint": "/home/user/checkpoints/redteam/variant_lssa_no_sharpening/lssa_best.pt",
+    "arch": "current_method_code",
+    "mode": "full",
+    "uniform": false,
+    "ckpt_meta": {
+      "step": 15000,
+      "total_tokens": 122875904,
+      "best_val": 4.656014502048492
+    },
+    "window": null,
+    "stride": null
+  }
+}

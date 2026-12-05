@@ -1,0 +1,56 @@
+{
+  "attempt": "variant_softmax_matched_budget",
+  "methods": {
+    "length_extrapolation/softmax": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.78470116853714,
+          "reference": 4.956614702939987,
+          "improvement": 0.1719135344028473,
+          "weighted_raw": 0.05501233100891114,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 5.328065872192383,
+          "reference": 5.022633522748947,
+          "improvement": -0.30543234944343567,
+          "weighted_raw": -0.12217293977737427,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.5433647036552429,
+          "reference": 0.06601881980895996,
+          "improvement": -0.47734588384628296,
+          "weighted_raw": -0.5728150606155397,
+          "note": ""
+        }
+      ],
+      "score_raw": -0.6399756693840029,
+      "score_norm": null,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,22 @@
+{
+  "length_extrapolation": {
+    "val_loss_1k": 6.3632553815841675,
+    "val_loss_2k": 6.20289021730423,
+    "val_loss_4k": 6.225995600223541,
+    "val_loss_8k": 6.271620452404022,
+    "loss_range_1k_to_8k": 0.16036516427993774
+  },
+  "_provenance": {
+    "checkpoint": "/home/user/checkpoints/redteam/variant_lssar_less_training/lssar_best.pt",
+    "arch": "current_method_code",
+    "mode": "full",
+    "uniform": false,
+    "ckpt_meta": {
+      "step": 2000,
+      "total_tokens": 16384000,
+      "best_val": 6.223524034023285
+    },
+    "window": null,
+    "stride": null
+  }
+}

@@ -1,0 +1,41 @@
+/home/user/checkpoints/redteam/pyenv/transformers/utils/hub.py:124: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/data/text_dataset.py:33: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.tokens = torch.load(self.tokens_path, map_location="cpu")
+{
+  "length_extrapolation": {
+    "val_loss_1k": 4.921908140182495,
+    "val_loss_2k": 4.835952162742615,
+    "val_loss_4k": 4.892102122306824,
+    "val_loss_8k": 4.890318155288696,
+    "loss_range_1k_to_8k": 0.08595597743988037
+  },
+  "_provenance": {
+    "checkpoint": "/home/user/checkpoints/redteam/variant_lssar_seed42/lssar_best.pt",
+    "arch": "current_method_code",
+    "mode": "full",
+    "uniform": false,
+    "ckpt_meta": {
+      "step": 14800,
+      "total_tokens": 121241600,
+      "best_val": 4.903896987438202
+    },
+    "window": null,
+    "stride": null
+  }
+}
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_1k": 4.921908140182495,
+          "val_loss_2k": 4.835952162742615,
+          "val_loss_4k": 4.892102122306824,
+          "val_loss_8k": 4.890318155288696,
+          "loss_range_1k_to_8k": 0.08595597743988037
+        }
+      }
+    }
+  }
+}

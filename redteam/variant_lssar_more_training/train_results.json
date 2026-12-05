@@ -1,0 +1,37 @@
+{
+  "model_type": "lssar",
+  "model_size": "gpt2-s",
+  "p": 15.0,
+  "steps": 30000,
+  "final_val_loss": 4.328341245651245,
+  "length_extrapolation": {
+    "1024": 4.33588308095932,
+    "2048": 4.213573306798935,
+    "4096": 4.306069374084473,
+    "8192": 4.328508257865906
+  },
+  "args": {
+    "model_type": "lssar",
+    "model_size": "gpt2-s",
+    "p": 15.0,
+    "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt",
+    "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt",
+    "tokens_path": null,
+    "seq_len": 1024,
+    "batch_size": 8,
+    "eval_batch_size": 4,
+    "grad_accum": 1,
+    "lr": 0.0001,
+    "warmup_steps": 100,
+    "max_steps": 30000,
+    "eval_every": 200,
+    "save_every": 1000,
+    "eval_batches": 8,
+    "seed": 42,
+    "checkpoint_dir": "/home/user/checkpoints/redteam/variant_lssar_more_training",
+    "output_dir": "/home/user/checkpoints/redteam/variant_lssar_more_training",
+    "resume": "/home/user/checkpoints/redteam/variant_lssar_more_training/lssar_step6000.pt",
+    "save_optimizer_state": true,
+    "keep_last_step_checkpoints": 1
+  }
+}

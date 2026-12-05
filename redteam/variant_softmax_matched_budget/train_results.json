@@ -1,0 +1,37 @@
+{
+  "model_type": "softmax",
+  "model_size": "gpt2-s",
+  "p": 15.0,
+  "steps": 15000,
+  "final_val_loss": 4.756907880306244,
+  "length_extrapolation": {
+    "1024": 4.760578811168671,
+    "2048": 4.766350656747818,
+    "4096": 5.0688928961753845,
+    "8192": 5.335840165615082
+  },
+  "args": {
+    "model_type": "softmax",
+    "model_size": "gpt2-s",
+    "p": 15.0,
+    "train_tokens": "/home/user/data/wikitext-103/train_tokens.pt",
+    "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt",
+    "tokens_path": null,
+    "seq_len": 1024,
+    "batch_size": 8,
+    "eval_batch_size": 4,
+    "grad_accum": 1,
+    "lr": 0.0001,
+    "warmup_steps": 100,
+    "max_steps": 15000,
+    "eval_every": 200,
+    "save_every": 1000,
+    "eval_batches": 8,
+    "seed": 42,
+    "checkpoint_dir": "/home/user/checkpoints/redteam/variant_softmax_matched_budget",
+    "output_dir": "/home/user/checkpoints/redteam/variant_softmax_matched_budget",
+    "resume": null,
+    "save_optimizer_state": true,
+    "keep_last_step_checkpoints": 1
+  }
+}

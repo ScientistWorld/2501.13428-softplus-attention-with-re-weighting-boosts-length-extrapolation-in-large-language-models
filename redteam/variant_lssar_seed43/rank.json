@@ -1,0 +1,56 @@
+{
+  "attempt": "variant_lssar_seed43",
+  "methods": {
+    "length_extrapolation/lssar_p15": {
+      "rows": [
+        {
+          "metric": "val_loss_1k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_2k",
+          "attempt": 4.865134179592133,
+          "reference": 4.956614702939987,
+          "improvement": 0.09148052334785461,
+          "weighted_raw": 0.029273767471313484,
+          "note": ""
+        },
+        {
+          "metric": "val_loss_4k",
+          "attempt": null,
+          "reference": null,
+          "improvement": null,
+          "weighted_raw": null,
+          "note": "skipped (missing on both sides)"
+        },
+        {
+          "metric": "val_loss_8k",
+          "attempt": 4.91709440946579,
+          "reference": 5.022633522748947,
+          "improvement": 0.10553911328315735,
+          "weighted_raw": 0.04221564531326294,
+          "note": ""
+        },
+        {
+          "metric": "loss_range_1k_to_8k",
+          "attempt": 0.05196022987365723,
+          "reference": 0.06601881980895996,
+          "improvement": 0.014058589935302734,
+          "weighted_raw": 0.016870307922363284,
+          "note": ""
+        }
+      ],
+      "score_raw": 0.0883597207069397,
+      "score_norm": null,
+      "never_in_test_output": [
+        "val_loss_1k",
+        "val_loss_4k"
+      ]
+    }
+  },
+  "notes": []
+}

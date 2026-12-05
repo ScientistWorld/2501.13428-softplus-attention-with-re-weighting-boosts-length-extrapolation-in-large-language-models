@@ -1,0 +1,32 @@
+/home/user/checkpoints/redteam/pyenv/transformers/utils/hub.py:124: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/checkpoint_eval.py:410: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  checkpoint = torch.load(checkpoint_path, map_location=device)
+Traceback (most recent call last):
+  File "/home/user/checkpoints/redteam/pyenv/transformers/utils/hub.py", line 398, in cached_file
+    resolved_file = hf_hub_download(
+  File "/home/user/checkpoints/redteam/pyenv/huggingface_hub/utils/_validators.py", line 106, in _inner_fn
+    validate_repo_id(arg_value)
+  File "/home/user/checkpoints/redteam/pyenv/huggingface_hub/utils/_validators.py", line 154, in validate_repo_id
+    raise HFValidationError(
+huggingface_hub.errors.HFValidationError: Repo id must be in the form 'repo_name' or 'namespace/repo_name': '/home/user/data/downloads/tokenizer'. Use `repo_type` argument if needed.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/user/method/checkpoint_eval.py", line 455, in <module>
+    scores = evaluate_model(
+  File "/home/user/method/checkpoint_eval.py", line 415, in evaluate_model
+    tokenizer = AutoTokenizer.from_pretrained("/home/user/data/downloads/tokenizer", local_files_only=True)
+  File "/home/user/checkpoints/redteam/pyenv/transformers/models/auto/tokenization_auto.py", line 804, in from_pretrained
+    tokenizer_config = get_tokenizer_config(pretrained_model_name_or_path, **kwargs)
+  File "/home/user/checkpoints/redteam/pyenv/transformers/models/auto/tokenization_auto.py", line 637, in get_tokenizer_config
+    resolved_config_file = cached_file(
+  File "/home/user/checkpoints/redteam/pyenv/transformers/utils/hub.py", line 462, in cached_file
+    raise EnvironmentError(
+OSError: Incorrect path_or_model_id: '/home/user/data/downloads/tokenizer'. Please provide either the path to a local folder or the repo_id of a model on the Hub.
+exit code: 1

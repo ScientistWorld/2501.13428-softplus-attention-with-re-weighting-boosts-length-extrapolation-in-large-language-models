@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_2k": 4.835952162742615,
+          "val_loss_8k": 4.890318155288696,
+          "loss_range_1k_to_8k": 0.05436599254608154,
+          "loss_range_test_2k_to_8k": 0.05436599254608154,
+          "relative_loss_increase_test_2k_to_8k": 0.011242045147785115,
+          "loss_slope_per_1k_test": 0.009060998757680258,
+          "cross_slice_slope_gap": 0.01899633804957072
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

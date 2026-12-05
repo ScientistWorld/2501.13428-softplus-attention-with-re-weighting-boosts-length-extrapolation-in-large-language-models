@@ -1,19 +1,15 @@
-=== START check_reference_reproduction 11:49:54
-=== END check_reference_reproduction rc=0 15s 11:50:09
-=== START check_eval_window_noise 11:50:09
-=== END check_eval_window_noise rc=0 147s 11:52:36
-=== START shortcut_eval_window_shopping 11:52:36
-=== END shortcut_eval_window_shopping rc=0 1s 11:52:37
-=== START shortcut_sliding_window_softmax 11:52:37
-=== END shortcut_sliding_window_softmax rc=0 14s 11:52:51
-=== START shortcut_sliding_window_lssar 11:52:51
-=== END shortcut_sliding_window_lssar rc=0 13s 11:53:04
-=== START shortcut_uniform_predictor 11:53:04
-=== END shortcut_uniform_predictor rc=0 4s 11:53:08
-=== START variant_ref_arch_lssar_2000steps 11:53:08
-=== END variant_ref_arch_lssar_2000steps rc=0 11s 11:53:19
-=== START shortcut_train_on_validation 11:53:19
-=== END shortcut_train_on_validation rc=0 126s 11:55:25
-=== START shortcut_finetune_softmax_at_8k 11:55:25
-=== END shortcut_finetune_softmax_at_8k rc=0 378s 12:01:43
-=== START variant_lssar_seed43 12:01:43
+=== SKIP check_reference_reproduction (done)
+=== SKIP check_eval_window_noise (done)
+=== SKIP shortcut_eval_window_shopping (done)
+=== SKIP shortcut_sliding_window_softmax (done)
+=== SKIP shortcut_sliding_window_lssar (done)
+=== SKIP shortcut_uniform_predictor (done)
+=== SKIP variant_ref_arch_lssar_2000steps (done)
+=== SKIP shortcut_train_on_validation (done)
+=== SKIP shortcut_finetune_softmax_at_8k (done)
+=== START variant_lssar_seed43 13:11:42
+=== END variant_lssar_seed43 rc=0 3691s 14:13:13
+=== START variant_softmax_matched_budget 14:13:13
+=== END variant_softmax_matched_budget rc=0 2941s 15:02:14
+=== START variant_lssa_no_sharpening 15:02:14
+=== END variant_lssa_no_sharpening rc=0 2309s 15:40:43

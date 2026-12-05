@@ -1,0 +1,23 @@
+=== Test-slice Evaluation ===
+  Raw metrics: /home/user/scoring/scores.json
+  Output: /home/user/scoring/scores_test.json
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_2k": 4.865134179592133,
+          "val_loss_8k": 4.91709440946579,
+          "loss_range_1k_to_8k": 0.05196022987365723,
+          "loss_range_test_2k_to_8k": 0.05196022987365723,
+          "relative_loss_increase_test_2k_to_8k": 0.010680122676084815,
+          "loss_slope_per_1k_test": 0.008660038312276205,
+          "cross_slice_slope_gap": 0.02199228604634603
+        }
+      }
+    }
+  },
+  "slice": "test"
+}
+Test-slice results written to /home/user/scoring/scores_test.json
+evaluate_test.sh exit code: 0

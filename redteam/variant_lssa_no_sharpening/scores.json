@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssa": {
+          "val_loss_1k": 4.620568513870239,
+          "val_loss_2k": 4.932607412338257,
+          "val_loss_4k": 5.586241006851196,
+          "val_loss_8k": 5.9187814593315125,
+          "loss_range_1k_to_8k": 1.2982129454612732
+        }
+      }
+    }
+  }
+}

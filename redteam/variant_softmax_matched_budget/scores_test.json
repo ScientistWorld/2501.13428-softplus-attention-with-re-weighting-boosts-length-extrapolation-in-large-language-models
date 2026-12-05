@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "softmax": {
+          "val_loss_2k": 4.78470116853714,
+          "val_loss_8k": 5.328065872192383,
+          "loss_range_1k_to_8k": 0.5433647036552429,
+          "loss_range_test_2k_to_8k": 0.5433647036552429,
+          "relative_loss_increase_test_2k_to_8k": 0.11356293413437346,
+          "loss_slope_per_1k_test": 0.09056078394254048,
+          "cross_slice_slope_gap": 0.005560348431269332
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

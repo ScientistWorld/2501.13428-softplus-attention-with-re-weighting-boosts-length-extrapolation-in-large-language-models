@@ -1,0 +1,22 @@
+{
+  "length_extrapolation": {
+    "val_loss_1k": 4.777257800102234,
+    "val_loss_2k": 4.78470116853714,
+    "val_loss_4k": 5.065621197223663,
+    "val_loss_8k": 5.328065872192383,
+    "loss_range_1k_to_8k": 0.5508080720901489
+  },
+  "_provenance": {
+    "checkpoint": "/home/user/checkpoints/redteam/variant_softmax_matched_budget/softmax_best.pt",
+    "arch": "current_method_code",
+    "mode": "full",
+    "uniform": false,
+    "ckpt_meta": {
+      "step": 14600,
+      "total_tokens": 119599104,
+      "best_val": 4.754202842712402
+    },
+    "window": null,
+    "stride": null
+  }
+}
