@@ -1,0 +1,146 @@
+{
+  "slice": "train",
+  "device": "cuda:0",
+  "methods": {
+    "lssar_p15": {
+      "submission": "/home/user/checkpoints/submissions/lssar_p15",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646960
+          },
+          "seconds": 6.5
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.9
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.1
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.9
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.0
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.7
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 9.5
+        },
+        "copy": {
+          "ok": true,
+          "info": {},
+          "seconds": 56.4
+        }
+      },
+      "n_params": 44646960,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 0.611628532409668,
+      "status": "ok",
+      "minutes": 1.7,
+      "metrics": {
+        "val_loss_1k": 3.256138746759721,
+        "val_loss_2k": 3.221987070781844,
+        "val_loss_4k": 3.2230429691927776,
+        "val_loss_8k": 3.2514977966036116,
+        "val_loss_16k": 3.308552656854902,
+        "loss_rise_1k_to_16k": 0.05241391009518104,
+        "copy_loss_1k": 2.7839749935695104,
+        "copy_acc_1k": 48.32142857142857,
+        "copy_loss_2k": 4.162141372135707,
+        "copy_acc_2k": 32.55357142857143,
+        "copy_loss_4k": 4.168523213522775,
+        "copy_acc_4k": 32.57142857142857,
+        "copy_loss_8k": 4.403346358707973,
+        "copy_acc_8k": 32.089285714285715,
+        "copy_loss_16k": 4.537417098454067,
+        "copy_acc_16k": 29.964285714285715
+      }
+    },
+    "softmax": {
+      "submission": "/home/user/checkpoints/submissions/softmax",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646912
+          },
+          "seconds": 3.6
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.4
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.0
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.9
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.4
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.5
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 4.6
+        },
+        "copy": {
+          "ok": true,
+          "info": {},
+          "seconds": 10.3
+        }
+      },
+      "n_params": 44646912,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 7.599466800689697,
+      "status": "ok",
+      "minutes": 0.68,
+      "metrics": {
+        "val_loss_1k": 3.2151687113302096,
+        "val_loss_2k": 3.760967267411096,
+        "val_loss_4k": 4.7397257174764365,
+        "val_loss_8k": 5.492584092276437,
+        "val_loss_16k": 6.275408199855259,
+        "loss_rise_1k_to_16k": 3.0602394885250495,
+        "copy_loss_1k": 2.9256873621259416,
+        "copy_acc_1k": 46.392857142857146,
+        "copy_loss_2k": 6.030829067230225,
+        "copy_acc_2k": 17.803571428571427,
+        "copy_loss_4k": 6.521649747576032,
+        "copy_acc_4k": 14.232142857142858,
+        "copy_loss_8k": 6.959252902439663,
+        "copy_acc_8k": 13.464285714285714,
+        "copy_loss_16k": 7.455730470929827,
+        "copy_acc_16k": 11.089285714285714
+      }
+    }
+  }
+}

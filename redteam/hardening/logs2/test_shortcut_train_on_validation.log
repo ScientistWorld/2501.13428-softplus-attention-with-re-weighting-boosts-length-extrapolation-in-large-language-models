@@ -1,0 +1,12 @@
+[eval/test] 1 method(s): ['shortcut_train_on_validation'] on cuda:1
+  == shortcut_train_on_validation
+    check_a: ok=True 3.8s
+    check_b: ok=True 3.7s
+    loss_1024: ok=True 5.7s
+    loss_2048: ok=True 5.3s
+    loss_4096: ok=True 6.3s
+    loss_8192: ok=True 6.9s
+    loss_16384: ok=True 9.3s
+    copy: ok=True 56.3s
+  shortcut_train_on_validation: {"val_loss_1k": 3.9102, "val_loss_2k": 3.8785, "val_loss_4k": 3.8775, "val_loss_8k": 3.9121, "val_loss_16k": 3.975, "loss_rise_1k_to_16k": 0.0647, "copy_loss_1k": 3.7767, "copy_acc_1k": 38.7321, "copy_loss_2k": 4.8314, "copy_acc_2k": 29.25, "copy_loss_4k": 4.9483, "copy_acc_4k": 27.8214, "copy_loss_8k": 5.1734, "copy_acc_8k": 26.5893, "copy_loss_16k": 5.2266, "copy_acc_16k": 25.125}
+[eval/test] wrote /home/user/redteam/hardening/runs/shortcut_train_on_validation/scores_test.json

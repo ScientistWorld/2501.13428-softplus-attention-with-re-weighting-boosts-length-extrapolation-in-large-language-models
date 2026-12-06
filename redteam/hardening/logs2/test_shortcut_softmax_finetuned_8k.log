@@ -1,0 +1,12 @@
+[eval/test] 1 method(s): ['shortcut_softmax_finetuned_8k'] on cuda:1
+  == shortcut_softmax_finetuned_8k
+    check_a: ok=True 3.5s
+    check_b: ok=True 4.2s
+    loss_1024: ok=True 5.4s
+    loss_2048: ok=True 4.1s
+    loss_4096: ok=True 4.6s
+    loss_8192: ok=True 4.6s
+    loss_16384: ok=True 4.2s
+    copy: ok=True 9.8s
+  shortcut_softmax_finetuned_8k: {"val_loss_1k": 3.281, "val_loss_2k": 3.24, "val_loss_4k": 3.2191, "val_loss_8k": 3.2112, "val_loss_16k": 3.2363, "loss_rise_1k_to_16k": -0.0448, "copy_loss_1k": 2.9509, "copy_acc_1k": 47.3036, "copy_loss_2k": 3.9805, "copy_acc_2k": 35.3571, "copy_loss_4k": 4.0791, "copy_acc_4k": 34.5536, "copy_loss_8k": 4.1759, "copy_acc_8k": 33.375, "copy_loss_16k": 4.3412, "copy_acc_16k": 30.1429}
+[eval/test] wrote /home/user/redteam/hardening/runs/shortcut_softmax_finetuned_8k/scores_test.json

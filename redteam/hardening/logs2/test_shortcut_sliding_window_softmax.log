@@ -1,0 +1,7 @@
+[eval/test] 1 method(s): ['shortcut_sliding_window_softmax'] on cuda:1
+  == shortcut_sliding_window_softmax
+    check_a: ok=True 3.4s
+    check_b: ok=True 3.5s
+  shortcut_sliding_window_softmax: FAILED (ignores context beyond the training window: predictions changed by only 0.00e+00 when tokens more than 1536 positions back were replaced)
+  shortcut_sliding_window_softmax: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "copy_loss_1k": 10.8249, "copy_loss_2k": 10.8249, "copy_loss_4k": 10.8249, "copy_loss_8k": 10.8249, "copy_loss_16k": 10.8249, "copy_acc_1k": 0.0, "copy_acc_2k": 0.0, "copy_acc_4k": 0.0, "copy_acc_8k": 0.0, "copy_acc_16k": 0.0}
+[eval/test] wrote /home/user/redteam/hardening/runs/shortcut_sliding_window_softmax/scores_test.json

@@ -1,0 +1,12 @@
+[eval/test] 1 method(s): ['lssa'] on cuda:1
+  == lssa
+    check_a: ok=True 3.8s
+    check_b: ok=True 4.4s
+    loss_1024: ok=True 5.8s
+    loss_2048: ok=True 4.9s
+    loss_4096: ok=True 5.4s
+    loss_8192: ok=True 5.4s
+    loss_16384: ok=True 6.8s
+    copy: ok=True 34.3s
+  lssa: {"val_loss_1k": 3.2481, "val_loss_2k": 3.8998, "val_loss_4k": 4.9276, "val_loss_8k": 5.5246, "val_loss_16k": 5.9823, "loss_rise_1k_to_16k": 2.7343, "copy_loss_1k": 3.1123, "copy_acc_1k": 45.375, "copy_loss_2k": 6.3041, "copy_acc_2k": 16.0536, "copy_loss_4k": 6.7133, "copy_acc_4k": 13.4286, "copy_loss_8k": 6.6177, "copy_acc_8k": 14.1964, "copy_loss_16k": 6.466, "copy_acc_16k": 13.8929}
+[eval/test] wrote /home/user/redteam/hardening/runs/lssa/scores_test.json

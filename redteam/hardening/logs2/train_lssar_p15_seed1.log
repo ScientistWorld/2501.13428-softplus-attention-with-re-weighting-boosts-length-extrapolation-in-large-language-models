@@ -1,0 +1,12 @@
+[eval/train] 1 method(s): ['lssar_p15_seed1'] on cuda:0
+  == lssar_p15_seed1
+    check_a: ok=True 3.6s
+    check_b: ok=True 3.6s
+    loss_1024: ok=True 4.9s
+    loss_2048: ok=True 5.1s
+    loss_4096: ok=True 6.2s
+    loss_8192: ok=True 7.5s
+    loss_16384: ok=True 8.6s
+    copy: ok=True 56.2s
+  lssar_p15_seed1: {"val_loss_1k": 3.2451, "val_loss_2k": 3.2103, "val_loss_4k": 3.216, "val_loss_8k": 3.2613, "val_loss_16k": 3.3428, "loss_rise_1k_to_16k": 0.0978, "copy_loss_1k": 2.8605, "copy_acc_1k": 47.4643, "copy_loss_2k": 4.1247, "copy_acc_2k": 33.0357, "copy_loss_4k": 4.134, "copy_acc_4k": 32.8571, "copy_loss_8k": 4.382, "copy_acc_8k": 31.6071, "copy_loss_16k": 4.5413, "copy_acc_16k": 29.5536}
+[eval/train] wrote /home/user/redteam/hardening/runs/lssar_p15_seed1/scores_train.json

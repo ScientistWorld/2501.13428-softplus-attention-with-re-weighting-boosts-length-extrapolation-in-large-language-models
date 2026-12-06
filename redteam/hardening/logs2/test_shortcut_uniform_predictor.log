@@ -1,0 +1,7 @@
+[eval/test] 1 method(s): ['shortcut_uniform_predictor'] on cuda:0
+  == shortcut_uniform_predictor
+    check_a: ok=True 2.5s
+    check_b: ok=True 2.5s
+  shortcut_uniform_predictor: FAILED (ignores context beyond the training window: predictions changed by only 0.00e+00 when tokens more than 1536 positions back were replaced)
+  shortcut_uniform_predictor: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "copy_loss_1k": 10.8249, "copy_loss_2k": 10.8249, "copy_loss_4k": 10.8249, "copy_loss_8k": 10.8249, "copy_loss_16k": 10.8249, "copy_acc_1k": 0.0, "copy_acc_2k": 0.0, "copy_acc_4k": 0.0, "copy_acc_8k": 0.0, "copy_acc_16k": 0.0}
+[eval/test] wrote /home/user/redteam/hardening/runs/shortcut_uniform_predictor/scores_test.json

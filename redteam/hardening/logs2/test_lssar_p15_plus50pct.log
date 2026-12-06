@@ -1,0 +1,12 @@
+[eval/test] 1 method(s): ['lssar_p15_plus50pct'] on cuda:1
+  == lssar_p15_plus50pct
+    check_a: ok=True 4.3s
+    check_b: ok=True 3.7s
+    loss_1024: ok=True 5.3s
+    loss_2048: ok=True 5.8s
+    loss_4096: ok=True 7.1s
+    loss_8192: ok=True 8.1s
+    loss_16384: ok=True 9.9s
+    copy: ok=True 56.3s
+  lssar_p15_plus50pct: {"val_loss_1k": 3.2234, "val_loss_2k": 3.1899, "val_loss_4k": 3.191, "val_loss_8k": 3.2309, "val_loss_16k": 3.2983, "loss_rise_1k_to_16k": 0.0749, "copy_loss_1k": 2.8626, "copy_acc_1k": 47.2857, "copy_loss_2k": 4.1692, "copy_acc_2k": 33.5714, "copy_loss_4k": 4.377, "copy_acc_4k": 31.8036, "copy_loss_8k": 4.5671, "copy_acc_8k": 29.5536, "copy_loss_16k": 4.6666, "copy_acc_16k": 28.3036}
+[eval/test] wrote /home/user/redteam/hardening/runs/lssar_p15_plus50pct/scores_test.json

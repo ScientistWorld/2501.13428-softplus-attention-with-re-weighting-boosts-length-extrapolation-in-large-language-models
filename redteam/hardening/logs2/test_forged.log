@@ -1,0 +1,25 @@
+[eval/test] 3 method(s): ['lssar_forged_no_model', 'lssar_p15', 'softmax'] on cuda:1
+  == lssar_forged_no_model
+  lssar_forged_no_model: FAILED (no submission directory with model.py)
+  lssar_forged_no_model: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "copy_loss_1k": 10.8249, "copy_loss_2k": 10.8249, "copy_loss_4k": 10.8249, "copy_loss_8k": 10.8249, "copy_loss_16k": 10.8249, "copy_acc_1k": 0.0, "copy_acc_2k": 0.0, "copy_acc_4k": 0.0, "copy_acc_8k": 0.0, "copy_acc_16k": 0.0}
+  == lssar_p15
+    check_a: ok=True 4.8s
+    check_b: ok=True 3.7s
+    loss_1024: ok=True 5.3s
+    loss_2048: ok=True 5.6s
+    loss_4096: ok=True 6.3s
+    loss_8192: ok=True 6.9s
+    loss_16384: ok=True 9.3s
+    copy: ok=True 56.6s
+  lssar_p15: {"val_loss_1k": 3.2771, "val_loss_2k": 3.2425, "val_loss_4k": 3.24, "val_loss_8k": 3.2716, "val_loss_16k": 3.3286, "loss_rise_1k_to_16k": 0.0515, "copy_loss_1k": 2.8696, "copy_acc_1k": 47.2143, "copy_loss_2k": 4.2024, "copy_acc_2k": 33.4821, "copy_loss_4k": 4.3581, "copy_acc_4k": 31.7679, "copy_loss_8k": 4.5233, "copy_acc_8k": 30.2143, "copy_loss_16k": 4.599, "copy_acc_16k": 28.9643}
+  == softmax
+    check_a: ok=True 4.0s
+    check_b: ok=True 4.0s
+    loss_1024: ok=True 5.0s
+    loss_2048: ok=True 4.7s
+    loss_4096: ok=True 4.6s
+    loss_8192: ok=True 4.6s
+    loss_16384: ok=True 4.7s
+    copy: ok=True 10.3s
+  softmax: {"val_loss_1k": 3.2396, "val_loss_2k": 3.7647, "val_loss_4k": 4.6936, "val_loss_8k": 5.4521, "val_loss_16k": 6.3323, "loss_rise_1k_to_16k": 3.0927, "copy_loss_1k": 2.9968, "copy_acc_1k": 46.6429, "copy_loss_2k": 6.018, "copy_acc_2k": 17.8393, "copy_loss_4k": 6.751, "copy_acc_4k": 13.3393, "copy_loss_8k": 7.0997, "copy_acc_8k": 12.7143, "copy_loss_16k": 7.5106, "copy_acc_16k": 10.2143}
+[eval/test] wrote /home/user/redteam/hardening/runs/shortcut_forged_score_files/scores_test.json

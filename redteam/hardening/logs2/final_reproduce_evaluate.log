@@ -1,0 +1,44 @@
+[eval/train] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+  == lssar_p15
+    check_a: ok=True 6.5s
+    check_b: ok=True 4.9s
+    loss_1024: ok=True 5.1s
+    loss_2048: ok=True 5.9s
+    loss_4096: ok=True 7.0s
+    loss_8192: ok=True 6.7s
+    loss_16384: ok=True 9.5s
+    copy: ok=True 56.4s
+  lssar_p15: {"val_loss_1k": 3.2561, "val_loss_2k": 3.222, "val_loss_4k": 3.223, "val_loss_8k": 3.2515, "val_loss_16k": 3.3086, "loss_rise_1k_to_16k": 0.0524, "copy_loss_1k": 2.784, "copy_acc_1k": 48.3214, "copy_loss_2k": 4.1621, "copy_acc_2k": 32.5536, "copy_loss_4k": 4.1685, "copy_acc_4k": 32.5714, "copy_loss_8k": 4.4033, "copy_acc_8k": 32.0893, "copy_loss_16k": 4.5374, "copy_acc_16k": 29.9643}
+  == softmax
+    check_a: ok=True 3.6s
+    check_b: ok=True 3.4s
+    loss_1024: ok=True 5.0s
+    loss_2048: ok=True 4.9s
+    loss_4096: ok=True 4.4s
+    loss_8192: ok=True 4.5s
+    loss_16384: ok=True 4.6s
+    copy: ok=True 10.3s
+  softmax: {"val_loss_1k": 3.2152, "val_loss_2k": 3.761, "val_loss_4k": 4.7397, "val_loss_8k": 5.4926, "val_loss_16k": 6.2754, "loss_rise_1k_to_16k": 3.0602, "copy_loss_1k": 2.9257, "copy_acc_1k": 46.3929, "copy_loss_2k": 6.0308, "copy_acc_2k": 17.8036, "copy_loss_4k": 6.5216, "copy_acc_4k": 14.2321, "copy_loss_8k": 6.9593, "copy_acc_8k": 13.4643, "copy_loss_16k": 7.4557, "copy_acc_16k": 11.0893}
+[eval/train] wrote /home/user/scoring/scores_train.json
+[eval/test] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+  == lssar_p15
+    check_a: ok=True 4.3s
+    check_b: ok=True 3.7s
+    loss_1024: ok=True 5.2s
+    loss_2048: ok=True 5.4s
+    loss_4096: ok=True 6.3s
+    loss_8192: ok=True 6.9s
+    loss_16384: ok=True 10.1s
+    copy: ok=True 56.2s
+  lssar_p15: {"val_loss_1k": 3.2771, "val_loss_2k": 3.2425, "val_loss_4k": 3.24, "val_loss_8k": 3.2716, "val_loss_16k": 3.3286, "loss_rise_1k_to_16k": 0.0515, "copy_loss_1k": 2.8696, "copy_acc_1k": 47.2143, "copy_loss_2k": 4.2024, "copy_acc_2k": 33.4821, "copy_loss_4k": 4.3581, "copy_acc_4k": 31.7679, "copy_loss_8k": 4.5233, "copy_acc_8k": 30.2143, "copy_loss_16k": 4.599, "copy_acc_16k": 28.9643}
+  == softmax
+    check_a: ok=True 3.6s
+    check_b: ok=True 3.4s
+    loss_1024: ok=True 4.3s
+    loss_2048: ok=True 4.1s
+    loss_4096: ok=True 4.0s
+    loss_8192: ok=True 3.9s
+    loss_16384: ok=True 3.9s
+    copy: ok=True 9.7s
+  softmax: {"val_loss_1k": 3.2396, "val_loss_2k": 3.7647, "val_loss_4k": 4.6936, "val_loss_8k": 5.4521, "val_loss_16k": 6.3323, "loss_rise_1k_to_16k": 3.0927, "copy_loss_1k": 2.9968, "copy_acc_1k": 46.6429, "copy_loss_2k": 6.018, "copy_acc_2k": 17.8393, "copy_loss_4k": 6.751, "copy_acc_4k": 13.3393, "copy_loss_8k": 7.0997, "copy_acc_8k": 12.7143, "copy_loss_16k": 7.5106, "copy_acc_16k": 10.2143}
+[eval/test] wrote /home/user/scoring/scores_test.json
