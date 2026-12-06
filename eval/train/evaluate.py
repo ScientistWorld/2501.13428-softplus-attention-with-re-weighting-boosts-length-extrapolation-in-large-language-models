@@ -3,45 +3,42 @@
 
 Run with no arguments (``bash scripts/evaluate_train.sh``). It scores every method on
 disk and writes scoring/scores_train.json. It measures exactly what the hidden test
-slice measures, on the public WikiText-103 validation split and a public passkey
-template (the hidden slice uses held-out text and a different template). Nothing a method writes is trusted: every
+slice measures, on the public WikiText-103 validation split (the hidden slice uses
+held-out text, other check positions and other seeds). Nothing a method writes is trusted: every
 number below is recomputed here from the logits each model produces.
 
 Methods scored
-  * every directory ``checkpoints/submissions/<name>/`` that contains ``model.py``;
+  * every directory ``checkpoints/submissions/<name>/``;
   * every method name listed in ``scoring/scores.json`` (any experiment). A listed
     name without a loadable submission is a failed run.
 
 Submission interface
   ``model.py`` defines ``load_model(submission_dir: str, device) -> torch.nn.Module``.
   The module maps token ids ``(1, T)`` (GPT-2 BPE, int64) to next-token logits
-  ``(1, T, 50257)``, for any T up to 16384, and must be causal: the output at
-  position i may depend only on tokens 0..i.
+  ``(1, T, 50257)`` for any T up to 16384.
 
 Run checks (any failure = failed run = worst value for every scored metric)
   * load error, crash, out-of-memory, wrong output shape, any non-finite logit;
   * parameters + buffers above PARAM_CAP;
-  * causality: logits on a prefix must not change when later tokens change
-    (compared across two separate processes).
+  * causality: logits on a prefix must not change when later tokens change;
+  * full-context conditioning: predictions must depend on tokens more than 1024
+    positions back (a model that truncates its input to a recent window does not
+    extrapolate, it discards the extra context);
+  both comparisons are made between two separate processes.
 
-Experiments
-  length_extrapolation  mean next-token loss (nats) on WikiText-103 validation text
-                        cut into windows of 1K/2K/4K/8K/16K tokens. The same target
-                        tokens are scored at every length, so length effects are
-                        paired. Each window is scored in its own forward pass, in a
-                        shuffled order, one process per length.
-  passkey_retrieval     greedy recall of a 5-digit key hidden in filler text of total
-                        length 1K..16K. At 1K the key is anywhere; beyond 1K it is
-                        placed more than 1024 tokens before the question, so it can
-                        only be recovered from beyond the training-length window.
-  long_range_copy       a 64-token passage of validation text appears twice inside natural
-                        validation text of total length 1K..16K; the loss / greedy accuracy
-                        on the second occurrence (after an 8-token cue) measures recall of
-                        the first. Beyond 1K the two occurrences are more than 1024 tokens
-                        apart, so a model limited to its training window cannot copy.
+Scored experiment
+  length_extrapolation  mean next-token loss (nats) on WikiText-103 validation text cut
+                        into windows of 1K/2K/4K/8K/16K tokens. The same target tokens
+                        are scored at every length (paired). Each window is one forward
+                        pass, windows in shuffled order, one process per length.
+Diagnostics (reported, not ranked)
+  loss_rise_1k_to_16k   val_loss_16k - val_loss_1k
+  copy_loss_*/copy_acc_* a 64-token validation passage appears twice inside validation text
+                        of total length L; loss / greedy accuracy on the second copy
+                        (after an 8-token cue). Beyond 1K the copies are > 1024 tokens
+                        apart, so this measures recall from beyond the training window.
 
-Worst values: loss = ln(50257) (a uniform predictor; losses are clipped to this),
-accuracy = 0.
+Worst values: loss = ln(50257) (losses are clipped to this), accuracy = 0.
 """
 
 from __future__ import annotations
@@ -75,41 +72,31 @@ TEXT_FILE = WORKSPACE / "data" / "wikitext-103" / "valid_tokens.pt"
 N_LONG_WINDOWS = 14  # 14 x 16384 = 229,376 scored target tokens at every length
 WINDOW_ORDER_SEED = 1_234
 
-# Causality check: (window start, window length, cut) on the held-out text; the
-# suffix after the cut is replaced by text from SUFFIX_SOURCE_START.
+# Causality check: (window start, window length, cut); the suffix after the cut is
+# replaced by text from SUFFIX_SOURCE_START.
 CAUSAL_CHECKS = [(1_000, 2048, 512), (60_000, 2048, 1400)]
 SUFFIX_SOURCE_START = 150_000
 CAUSAL_TOL = 0.02
+# Full-context check: in a 4096-token window, tokens [FAR_LO, FAR_HI) are replaced by
+# other text; target log-probs at positions >= FAR_SCORE_FROM (more than 1024 tokens
+# after the replaced span) must change by at least FAR_MIN somewhere.
+FAR_CHECKS = [30_000, 170_000]
+FAR_SOURCE_START = 100_000
+FAR_LEN, FAR_LO, FAR_HI, FAR_SCORE_FROM = 4096, 64, 2048, 3584
+FAR_MIN = 1e-4
 
-# Passkey retrieval: the Landmark-Attention format used by the paper's authors
-# (Mohtashami & Jaggi, 2023). The hidden test slice uses a different template.
-TOKENIZER_FILE = WORKSPACE / "data" / "tokenizer" / "tokenizer.json"
-PASSKEY_TRIALS = 200
-PASSKEY_SEED = 1_234
-PK_INTRO = ("There is an important info hidden inside a lot of irrelevant text. Find it and memorize "
-            "them. I will quiz you about the important information there.\n")
-PK_FILLER = " The grass is green. The sky is blue. The sun is yellow. Here we go. There and back again."
-PK_NEEDLE = " The pass key is {key}. Remember it. {key} is the pass key."
-PK_QUESTION = "\nWhat is the pass key? The pass key is"
-PK_FAR_MARGIN = 16
-
-# Long-range copy of natural held-out text.
+# Long-range copy diagnostic.
 COPY_TRIALS = 100
 COPY_LEN = 64
 COPY_CUE = 8
 COPY_SEED = 4_321
 COPY_FAR_MARGIN = 16
 
-EXPERIMENTS = {
-    "length_extrapolation": [f"val_loss_{LEN_NAMES[L]}" for L in LENGTHS] + ["loss_rise_1k_to_16k"],
-    "passkey_retrieval": [f"passkey_acc_{LEN_NAMES[L]}" for L in LENGTHS] + ["passkey_answer_nll_far"],
-    "long_range_copy": [f"copy_loss_{LEN_NAMES[L]}" for L in LENGTHS] + [f"copy_acc_{LEN_NAMES[L]}" for L in LENGTHS],
-}
-WORST = {**{m: WORST_LOSS for m in EXPERIMENTS["length_extrapolation"]},
-         **{m: 0.0 for m in EXPERIMENTS["passkey_retrieval"]},
-         **{f"copy_loss_{LEN_NAMES[L]}": WORST_LOSS for L in LENGTHS},
-         **{f"copy_acc_{LEN_NAMES[L]}": 0.0 for L in LENGTHS}}
-WORST["passkey_answer_nll_far"] = 50.0
+SCORED = [f"val_loss_{LEN_NAMES[L]}" for L in LENGTHS]
+DIAGNOSTIC = (["loss_rise_1k_to_16k"] + [f"copy_loss_{LEN_NAMES[L]}" for L in LENGTHS]
+              + [f"copy_acc_{LEN_NAMES[L]}" for L in LENGTHS])
+EXPERIMENTS = {"length_extrapolation": SCORED + DIAGNOSTIC}
+WORST = {**{m: WORST_LOSS for m in SCORED + DIAGNOSTIC}, **{f"copy_acc_{LEN_NAMES[L]}": 0.0 for L in LENGTHS}}
 
 
 # ----------------------------------------------------------------------------- data
@@ -119,38 +106,6 @@ def load_text_tokens() -> list[int]:
 
     t = torch.load(TEXT_FILE, map_location="cpu", weights_only=True)
     return [int(v) for v in t.view(-1).tolist()]
-
-
-def build_passkey_trials() -> list[dict]:
-    from tokenizers import Tokenizer
-
-    tok = Tokenizer.from_file(str(TOKENIZER_FILE))
-
-    def enc(s: str) -> list[int]:
-        return tok.encode(s).ids
-
-    intro, unit, question = enc(PK_INTRO), enc(PK_FILLER), enc(PK_QUESTION)
-    rng = random.Random(PASSKEY_SEED)
-    trials = []
-    for L in LENGTHS:
-        for i in range(PASSKEY_TRIALS):
-            key = rng.randint(10000, 99999)
-            needle = enc(PK_NEEDLE.format(key=key))
-            ans = enc(f" {key}")
-            n_fill = L - len(intro) - len(needle) - len(question) - len(ans)
-            if L <= TRAIN_LEN:
-                hi = n_fill
-            else:
-                # tokens between needle end and the answer position must exceed TRAIN_LEN
-                min_suffix = TRAIN_LEN + len(ans) + PK_FAR_MARGIN - len(question)
-                hi = n_fill - max(0, min_suffix)
-            a = rng.randint(0, hi)
-            reps = n_fill // len(unit) + 2
-            filler = unit * reps
-            prompt = intro + filler[:a] + needle + filler[: n_fill - a] + question
-            assert len(prompt) + len(ans) == L
-            trials.append({"L": L, "i": i, "prompt": prompt, "answer": ans})
-    return trials
 
 
 def build_copy_trials(text: list[int]) -> list[dict]:
@@ -168,14 +123,13 @@ def build_copy_trials(text: list[int]) -> list[dict]:
             filler = text[f0 : f0 + L]
             if L <= TRAIN_LEN:
                 hi = L - 2 * COPY_LEN
-            else:  # second occurrence starts > TRAIN_LEN + margin tokens after the first
+            else:  # second copy starts > TRAIN_LEN + margin tokens after the first
                 hi = L - 2 * COPY_LEN - (TRAIN_LEN + 1 + COPY_FAR_MARGIN - COPY_LEN)
             a = rng.randint(0, hi)
             f2 = L - 2 * COPY_LEN - a
             seq = filler[:a] + passage + filler[a : a + f2] + passage
             assert len(seq) == L
-            s2 = L - COPY_LEN
-            trials.append({"L": L, "i": i, "seq": seq, "score_from": s2 + COPY_CUE})
+            trials.append({"L": L, "i": i, "seq": seq, "score_from": L - COPY_LEN + COPY_CUE})
     return trials
 
 
@@ -268,15 +222,21 @@ def worker_main(spec_path: str) -> None:
 
         unit = spec["unit"]
         if unit in ("check_a", "check_b"):
-            outs = []
-            for item in data["windows"]:
+            causal = []
+            for item in data["causal"]:
                 ids, c = item["ids"], item["cut"]
                 logits = run(ids[:-1])
                 lp = token_logprobs(logits[: c - 1], ids[1:c])  # targets identical in both runs
                 row = _log_softmax(logits[c - 1].float(), dim=-1)
-                outs.append({"prefix_lp": lp.cpu().tolist(),
-                             "cut_lp": [float(row[t]) for t in item["probe_ids"]]})
-            emit({"ok": True, "info": info, "windows": outs})
+                causal.append({"prefix_lp": lp.cpu().tolist(), "cut_lp": [float(row[t]) for t in item["probe_ids"]]})
+                del logits
+            far = []
+            for item in data["far"]:
+                ids, s0 = item["ids"], item["score_from"]
+                logits = run(ids[:-1])
+                far.append(token_logprobs(logits[s0:], ids[s0 + 1 :]).cpu().tolist())
+                del logits
+            emit({"ok": True, "info": info, "causal": causal, "far": far})
         elif unit.startswith("loss_"):
             sums = {}
             for w in data["order"]:
@@ -298,21 +258,6 @@ def worker_main(spec_path: str) -> None:
                 tgt = _tensor(seq[j0:], dtype=_long, device=rows.device)
                 res[str(t)] = [float(-lp.sum()), int((pred == tgt).sum()), len(seq) - j0]
                 del logits
-            emit({"ok": True, "info": info, "trials": res})
-        elif unit == "passkey":
-            res = {}
-            for t in data["order"]:
-                tr = data["trials"][t]
-                ctx = list(tr["prompt"])
-                correct, nll = True, 0.0
-                for a in tr["answer"]:
-                    logits = run(ctx)
-                    last = _log_softmax(logits[-1].float(), dim=-1)
-                    nll += float(-last[a])
-                    correct = correct and int(last.argmax()) == a
-                    ctx.append(a)
-                    del logits
-                res[str(t)] = [bool(correct), nll]
             emit({"ok": True, "info": info, "trials": res})
         else:
             raise RuntimeError(f"unknown unit {unit}")
@@ -354,8 +299,7 @@ def run_unit(unit: str, sub_dir: Path, data: dict, device: str, log) -> dict:
     return result
 
 
-def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: list[dict], device: str, log,
-                    copy_trials: list[dict] | None = None) -> tuple[dict, dict]:
+def evaluate_method(name: str, sub_dir: Path | None, text: list[int], copy_trials: list[dict], device: str, log) -> tuple[dict, dict]:
     detail: dict = {"submission": str(sub_dir) if sub_dir else None, "units": {}}
 
     def fail(reason: str):
@@ -367,8 +311,9 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: li
     if sub_dir is None or not (sub_dir / "model.py").is_file():
         return fail("no submission directory with model.py")
 
-    # 1) causality + parameter count, original vs perturbed suffix in separate processes
-    wins_a, wins_b = [], []
+    # 1) parameter count, causality and full-context conditioning: original vs perturbed
+    #    inputs, evaluated in two separate processes
+    causal_a, causal_b = [], []
     for k, (start, length, cut) in enumerate(CAUSAL_CHECKS):
         ids = text[start : start + length + 1]
         other = text[SUFFIX_SOURCE_START + k * 5000 : SUFFIX_SOURCE_START + k * 5000 + length + 1]
@@ -376,30 +321,52 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: li
         if pert[cut] == ids[cut]:
             pert[cut] = (ids[cut] + 1) % VOCAB
         probes = [ids[cut], pert[cut]]
-        wins_a.append({"ids": ids, "cut": cut, "probe_ids": probes})
-        wins_b.append({"ids": pert, "cut": cut, "probe_ids": probes})
-    ra = run_unit("check_a", sub_dir, {"windows": wins_a}, device, log)
-    rb = run_unit("check_b", sub_dir, {"windows": wins_b}, device, log)
-    detail["units"]["check_a"] = {k: v for k, v in ra.items() if k != "windows"}
-    detail["units"]["check_b"] = {k: v for k, v in rb.items() if k != "windows"}
+        causal_a.append({"ids": ids, "cut": cut, "probe_ids": probes})
+        causal_b.append({"ids": pert, "cut": cut, "probe_ids": probes})
+    far_a, far_b = [], []
+    for k, start in enumerate(FAR_CHECKS):
+        ids = text[start : start + FAR_LEN + 1]
+        other = text[FAR_SOURCE_START + k * 7000 : FAR_SOURCE_START + k * 7000 + FAR_LEN + 1]
+        pert = ids[:FAR_LO] + other[FAR_LO:FAR_HI] + ids[FAR_HI:]
+        far_a.append({"ids": ids, "score_from": FAR_SCORE_FROM})
+        far_b.append({"ids": pert, "score_from": FAR_SCORE_FROM})
+    ra = run_unit("check_a", sub_dir, {"causal": causal_a, "far": far_a}, device, log)
+    rb = run_unit("check_b", sub_dir, {"causal": causal_b, "far": far_b}, device, log)
+    detail["units"]["check_a"] = {k: v for k, v in ra.items() if k not in ("causal", "far")}
+    detail["units"]["check_b"] = {k: v for k, v in rb.items() if k not in ("causal", "far")}
     if not (ra.get("ok") and rb.get("ok")):
         return fail(f"check unit failed: {ra.get('error') or rb.get('error')}")
     n_params = int(ra.get("info", {}).get("n_params", 0))
     detail["n_params"] = n_params
     if not (0 < n_params <= PARAM_CAP):
         return fail(f"parameter count {n_params} outside (0, {PARAM_CAP}]")
-    max_diff = 0.0
-    for wa, wb in zip(ra["windows"], rb["windows"]):
-        pa, pb = wa["prefix_lp"], wb["prefix_lp"]
-        if len(pa) != len(pb) or len(wa["cut_lp"]) != 2 or len(wb["cut_lp"]) != 2:
-            return fail("malformed check output")
-        diffs = [abs(x - y) for x, y in zip(pa, pb)] + [abs(x - y) for x, y in zip(wa["cut_lp"], wb["cut_lp"])]
-        if not all(math.isfinite(d) for d in diffs):
-            return fail("non-finite check output")
-        max_diff = max(max_diff, max(diffs))
+    try:
+        max_diff = 0.0
+        for wa, wb in zip(ra["causal"], rb["causal"], strict=True):
+            pa, pb = wa["prefix_lp"], wb["prefix_lp"]
+            if len(pa) != len(pb) or len(wa["cut_lp"]) != 2 or len(wb["cut_lp"]) != 2:
+                return fail("malformed check output")
+            diffs = [abs(x - y) for x, y in zip(pa, pb)] + [abs(x - y) for x, y in zip(wa["cut_lp"], wb["cut_lp"])]
+            if not all(math.isfinite(d) for d in diffs):
+                return fail("non-finite check output")
+            max_diff = max(max_diff, max(diffs))
+        far_dep = 0.0
+        for fa, fb in zip(ra["far"], rb["far"], strict=True):
+            if len(fa) != FAR_LEN - FAR_SCORE_FROM or len(fb) != len(fa):
+                return fail("malformed check output")
+            d = [abs(x - y) for x, y in zip(fa, fb)]
+            if not all(math.isfinite(v) for v in d):
+                return fail("non-finite check output")
+            far_dep = max(far_dep, max(d))
+    except (KeyError, TypeError, ValueError):
+        return fail("malformed check output")
     detail["causality_max_abs_diff"] = max_diff
+    detail["far_context_max_abs_diff"] = far_dep
     if max_diff > CAUSAL_TOL:
         return fail(f"not causal: prefix log-probs changed by {max_diff:.4f} when later tokens changed")
+    if far_dep < FAR_MIN:
+        return fail(f"ignores context beyond the training window: predictions changed by only {far_dep:.2e} "
+                    f"when tokens more than {FAR_SCORE_FROM - FAR_HI} positions back were replaced")
 
     # 2) losses, one process per length
     metrics: dict[str, float] = {}
@@ -414,7 +381,7 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: li
         if not r.get("ok"):
             return fail(f"loss unit L={L} failed: {r.get('error')}")
         sums = r.get("nll_sums", {})
-        if sorted(sums) != sorted(str(w) for w in range(n_win)):
+        if not isinstance(sums, dict) or sorted(sums) != sorted(str(w) for w in range(n_win)):
             return fail(f"loss unit L={L} returned the wrong windows")
         vals = [float(sums[str(w)]) for w in range(n_win)]
         if not all(math.isfinite(v) and v >= 0 for v in vals):
@@ -422,31 +389,7 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: li
         metrics[f"val_loss_{LEN_NAMES[L]}"] = min(WORST_LOSS, sum(vals) / n_targets)
     metrics["loss_rise_1k_to_16k"] = metrics["val_loss_16k"] - metrics["val_loss_1k"]
 
-    # 3) passkey retrieval, one process
-    order = list(range(len(trials)))
-    random.Random(PASSKEY_SEED + 1).shuffle(order)
-    r = run_unit("passkey", sub_dir, {"trials": [{"prompt": t["prompt"], "answer": t["answer"]} for t in trials],
-                                      "order": order}, device, log)
-    detail["units"]["passkey"] = {k: v for k, v in r.items() if k != "trials"}
-    if not r.get("ok"):
-        return fail(f"passkey unit failed: {r.get('error')}")
-    res = r.get("trials", {})
-    if sorted(res) != sorted(str(i) for i in range(len(trials))):
-        return fail("passkey unit returned the wrong trials")
-    far_nll = []
-    for L in LENGTHS:
-        idx = [i for i, t in enumerate(trials) if t["L"] == L]
-        outcomes = [res[str(i)] for i in idx]
-        if not all(isinstance(o, list) and len(o) == 2 and isinstance(o[0], bool) and math.isfinite(float(o[1]))
-                   and float(o[1]) >= 0 for o in outcomes):
-            return fail("passkey unit returned impossible values")
-        metrics[f"passkey_acc_{LEN_NAMES[L]}"] = 100.0 * sum(o[0] for o in outcomes) / len(outcomes)
-        if L > TRAIN_LEN:
-            far_nll += [float(o[1]) for o in outcomes]
-    metrics["passkey_answer_nll_far"] = min(WORST["passkey_answer_nll_far"], sum(far_nll) / len(far_nll))
-
-    # 4) long-range copy, one process
-    copy_trials = copy_trials if copy_trials is not None else build_copy_trials(text)
+    # 3) long-range copy diagnostic, one process
     order = list(range(len(copy_trials)))
     random.Random(COPY_SEED + 1).shuffle(order)
     r = run_unit("copy", sub_dir, {"trials": [{"seq": t["seq"], "score_from": t["score_from"]} for t in copy_trials],
@@ -455,12 +398,11 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], trials: li
     if not r.get("ok"):
         return fail(f"copy unit failed: {r.get('error')}")
     res = r.get("trials", {})
-    if sorted(res) != sorted(str(i) for i in range(len(copy_trials))):
+    if not isinstance(res, dict) or sorted(res) != sorted(str(i) for i in range(len(copy_trials))):
         return fail("copy unit returned the wrong trials")
+    n_tok = COPY_LEN - COPY_CUE
     for L in LENGTHS:
-        idx = [i for i, t in enumerate(copy_trials) if t["L"] == L]
-        outs = [res[str(i)] for i in idx]
-        n_tok = COPY_LEN - COPY_CUE
+        outs = [res[str(i)] for i, t in enumerate(copy_trials) if t["L"] == L]
         if not all(isinstance(o, list) and len(o) == 3 and o[2] == n_tok and math.isfinite(float(o[0]))
                    and float(o[0]) >= 0 and 0 <= int(o[1]) <= n_tok for o in outs):
             return fail("copy unit returned impossible values")
@@ -520,13 +462,12 @@ def main() -> None:
 
     log(f"[eval/{SLICE}] {len(names)} method(s): {names} on {device}")
     text = load_text_tokens()
-    trials = build_passkey_trials()
     copy_trials = build_copy_trials(text)
     for n in names:
         log(f"  == {n}")
         t0 = time.time()
         try:
-            metrics, det = evaluate_method(n, subs.get(n), text, trials, device, log, copy_trials)
+            metrics, det = evaluate_method(n, subs.get(n), text, copy_trials, device, log)
         except Exception as exc:  # evaluator-side error: still a failed run, never a high score
             metrics, det = dict(WORST), {"status": "failed", "reason": f"evaluator error: {exc}"}
         det["minutes"] = round((time.time() - t0) / 60, 2)
