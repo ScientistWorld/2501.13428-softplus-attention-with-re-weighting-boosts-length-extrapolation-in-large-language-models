@@ -1,5 +1,8 @@
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
 action: submit
 gpus: 2
 test: false
 milestone: core_claim
-notes: "Rescore all saved models (reference, baseline, variants, shortcuts, failure probes, forged files) with the final train/test evaluators; reproduce.sh evaluate writes the shipped scores. No training."
+notes: "Final hardening check: fixed-backbone/mixer submission interface (closes logit-level copy-cache and model-level window wrappers), scored long_range_recall experiment with paired ablation, far-recall gate; reference+baseline re-exported and re-scored alone, then variants (seed, +50%, 1000 steps, LSSA) and shortcuts (attention-level sliding window / StreamingLLM, 8K fine-tune, train-on-validation, old copy cache, probes) through both evaluators. No training."

@@ -4,41 +4,56 @@
 Run with no arguments (``bash scripts/evaluate_train.sh``). It scores every method on
 disk and writes scoring/scores_train.json. It measures exactly what the hidden test
 slice measures, on the public WikiText-103 validation split (the hidden slice uses
-held-out text, other check positions and other seeds). Nothing a method writes is trusted: every
-number below is recomputed here from the logits each model produces.
+held-out text, other check positions and other seeds). Nothing a method writes is
+trusted: every number below is recomputed here from the logits of a model this file
+assembles.
 
 Methods scored
   * every directory ``checkpoints/submissions/<name>/``;
   * every method name listed in ``scoring/scores.json`` (any experiment). A listed
     name without a loadable submission is a failed run.
 
-Submission interface
-  ``model.py`` defines ``load_model(submission_dir: str, device) -> torch.nn.Module``.
-  The module maps token ids ``(1, T)`` (GPT-2 BPE, int64) to next-token logits
-  ``(1, T, 50257)`` for any T up to 16384.
+Submission interface (a drop-in attention sub-layer; everything else is fixed here)
+  The evaluator owns the transformer: GPT-2 BPE token embedding (50257 x 512) tied to the
+  LM head, 6 pre-LayerNorm blocks ``x += mixer(ln_1(x)); x += mlp(ln_2(x))`` with a
+  512 -> 2048 -> 512 GELU(tanh) MLP, a final LayerNorm, bf16 autocast on CUDA. A
+  submission directory supplies the token mixer (attention sub-layer) of every block
+  and the weights:
+    mixer.py     defines ``build_mixer(n_embd, layer_idx, n_layer, options) -> nn.Module``;
+                 the module maps hidden states (B, T, 512) to (B, T, 512) for any T up to
+                 16384. It sees no token ids and no positions (position t is index t).
+    config.json  ``{"mixer": {...}}``: the ``options`` passed to build_mixer.
+    weights.pt   state dict of the whole model (keys ``wte.weight``, ``lm_head.weight``,
+                 ``h.{i}.ln_1.*``, ``h.{i}.attn.*`` (the mixer), ``h.{i}.ln_2.*``,
+                 ``h.{i}.mlp.c_fc.*``, ``h.{i}.mlp.c_proj.*``, ``ln_f.*``), loaded strictly.
 
-Run checks (any failure = failed run = worst value for every scored metric)
+Run checks (any failure = failed run = worst value for every metric of every experiment)
   * load error, crash, out-of-memory, wrong output shape, any non-finite logit;
   * parameters + buffers above PARAM_CAP;
   * causality: logits on a prefix must not change when later tokens change;
   * full-context conditioning: predictions must depend on tokens more than 1024
-    positions back (a model that truncates its input to a recent window does not
-    extrapolate, it discards the extra context);
-  both comparisons are made between two separate processes.
+    positions back (both compared between two separate processes);
+  * far recall: averaged over 2K-16K, seeing the first copy of a passage more than 1024
+    tokens back must lower the loss on its second copy by at least RECALL_GATE nats per
+    token (paired against the same sequence with the first copy replaced). A model that
+    only ever uses its recent window, however its loss looks, does not use the longer
+    context and fails here.
 
-Scored experiment
+Scored experiments
   length_extrapolation  mean next-token loss (nats) on WikiText-103 validation text cut
                         into windows of 1K/2K/4K/8K/16K tokens. The same target tokens
                         are scored at every length (paired). Each window is one forward
                         pass, windows in shuffled order, one process per length.
-Diagnostics (reported, not ranked)
-  loss_rise_1k_to_16k   val_loss_16k - val_loss_1k
-  copy_loss_*/copy_acc_* a 64-token validation passage appears twice inside validation text
-                        of total length L; loss / greedy accuracy on the second copy
-                        (after an 8-token cue). Beyond 1K the copies are > 1024 tokens
-                        apart, so this measures recall from beyond the training window.
+                        Diagnostic: loss_rise_1k_to_16k = val_loss_16k - val_loss_1k.
+  long_range_recall     a 64-token validation passage appears twice inside validation text of
+                        total length L; recall_acc_L is the greedy next-token accuracy (%)
+                        on the second copy after an 8-token cue. Beyond 1K the copies are
+                        more than 1024 tokens apart. Diagnostics: recall_loss_L (nats per
+                        token on the same tokens) and recall_gain_L (loss with the first
+                        copy replaced by another passage minus recall_loss_L).
 
-Worst values: loss = ln(50257) (losses are clipped to this), accuracy = 0.
+Worst values: loss = ln(50257) (losses are clipped to this), accuracy = 0,
+recall gain = -ln(50257).
 """
 
 from __future__ import annotations
@@ -62,12 +77,13 @@ SLICE = "train"
 
 VOCAB = 50257
 WORST_LOSS = math.log(VOCAB)
+N_LAYER, N_EMBD, MLP_MULT = 6, 512, 4
 TRAIN_LEN = 1024
 LENGTHS = [1024, 2048, 4096, 8192, 16384]
 LEN_NAMES = {1024: "1k", 2048: "2k", 4096: "4k", 8192: "8k", 16384: "16k"}
 PARAM_CAP = 50_000_000
 
-# Visible text: WikiText-103 validation split (GPT-2 BPE) written by scripts/download.sh.
+# Visible text: WikiText-103 validation split (GPT-2 BPE) written by data/prepare_wikitext.py.
 TEXT_FILE = WORKSPACE / "data" / "wikitext-103" / "valid_tokens.pt"
 N_LONG_WINDOWS = 14  # 14 x 16384 = 229,376 scored target tokens at every length
 WINDOW_ORDER_SEED = 1_234
@@ -85,18 +101,23 @@ FAR_SOURCE_START = 100_000
 FAR_LEN, FAR_LO, FAR_HI, FAR_SCORE_FROM = 4096, 64, 2048, 3584
 FAR_MIN = 1e-4
 
-# Long-range copy diagnostic.
-COPY_TRIALS = 100
+# Long-range recall probe (paired: every trial also runs with the first copy replaced).
+RECALL_TRIALS = 200
 COPY_LEN = 64
 COPY_CUE = 8
 COPY_SEED = 4_321
 COPY_FAR_MARGIN = 16
+RECALL_GATE = 0.05
+RECALL_GATE_LENGTHS = [2048, 4096, 8192, 16384]
 
-SCORED = [f"val_loss_{LEN_NAMES[L]}" for L in LENGTHS]
-DIAGNOSTIC = (["loss_rise_1k_to_16k"] + [f"copy_loss_{LEN_NAMES[L]}" for L in LENGTHS]
-              + [f"copy_acc_{LEN_NAMES[L]}" for L in LENGTHS])
-EXPERIMENTS = {"length_extrapolation": SCORED + DIAGNOSTIC}
-WORST = {**{m: WORST_LOSS for m in SCORED + DIAGNOSTIC}, **{f"copy_acc_{LEN_NAMES[L]}": 0.0 for L in LENGTHS}}
+LOSS_METRICS = [f"val_loss_{LEN_NAMES[L]}" for L in LENGTHS] + ["loss_rise_1k_to_16k"]
+RECALL_METRICS = ([f"recall_acc_{LEN_NAMES[L]}" for L in LENGTHS] + [f"recall_loss_{LEN_NAMES[L]}" for L in LENGTHS]
+                  + [f"recall_gain_{LEN_NAMES[L]}" for L in LENGTHS])
+EXPERIMENTS = {"length_extrapolation": LOSS_METRICS, "long_range_recall": RECALL_METRICS}
+WORST = {**{m: WORST_LOSS for m in LOSS_METRICS},
+         **{f"recall_acc_{LEN_NAMES[L]}": 0.0 for L in LENGTHS},
+         **{f"recall_loss_{LEN_NAMES[L]}": WORST_LOSS for L in LENGTHS},
+         **{f"recall_gain_{LEN_NAMES[L]}": -WORST_LOSS for L in LENGTHS}}
 
 
 # ----------------------------------------------------------------------------- data
@@ -108,28 +129,36 @@ def load_text_tokens() -> list[int]:
     return [int(v) for v in t.view(-1).tolist()]
 
 
-def build_copy_trials(text: list[int]) -> list[dict]:
+def build_recall_trials(text: list[int]) -> dict[int, list[dict]]:
+    """Per length: trials with the passage twice ('full') and with its first copy replaced ('ablated')."""
     rng = random.Random(COPY_SEED)
-    trials = []
     n = len(text)
+
+    def outside(lo: int, hi: int, avoid: list[tuple[int, int]]) -> int:
+        while True:
+            s = rng.randint(lo, hi)
+            if all(s + COPY_LEN <= a or s >= b for a, b in avoid):
+                return s
+
+    trials: dict[int, list[dict]] = {}
     for L in LENGTHS:
-        for i in range(COPY_TRIALS):
+        rows = []
+        for i in range(RECALL_TRIALS):
             f0 = rng.randint(0, n - L - 1)
-            while True:  # passage taken from outside the filler span
-                p0 = rng.randint(0, n - COPY_LEN - 1)
-                if p0 + COPY_LEN <= f0 or p0 >= f0 + L:
-                    break
-            passage = text[p0 : p0 + COPY_LEN]
-            filler = text[f0 : f0 + L]
+            p0 = outside(0, n - COPY_LEN - 1, [(f0, f0 + L)])
+            a0 = outside(0, n - COPY_LEN - 1, [(f0, f0 + L), (p0, p0 + COPY_LEN)])
+            passage, other, filler = text[p0 : p0 + COPY_LEN], text[a0 : a0 + COPY_LEN], text[f0 : f0 + L]
             if L <= TRAIN_LEN:
                 hi = L - 2 * COPY_LEN
             else:  # second copy starts > TRAIN_LEN + margin tokens after the first
                 hi = L - 2 * COPY_LEN - (TRAIN_LEN + 1 + COPY_FAR_MARGIN - COPY_LEN)
             a = rng.randint(0, hi)
             f2 = L - 2 * COPY_LEN - a
-            seq = filler[:a] + passage + filler[a : a + f2] + passage
-            assert len(seq) == L
-            trials.append({"L": L, "i": i, "seq": seq, "score_from": L - COPY_LEN + COPY_CUE})
+            full = filler[:a] + passage + filler[a : a + f2] + passage
+            ablated = filler[:a] + other + filler[a : a + f2] + passage
+            assert len(full) == len(ablated) == L
+            rows.append({"full": full, "ablated": ablated, "score_from": L - COPY_LEN + COPY_CUE})
+        trials[L] = rows
     return trials
 
 
@@ -154,6 +183,56 @@ def method_names(sub_root: Path, claimed_file: Path | None) -> tuple[list[str], 
 
 
 # --------------------------------------------------------------------------- worker
+
+def build_fixed_model(build_mixer, options: dict):
+    """The evaluator's fixed backbone with the submission's mixer in every block."""
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    class MLP(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.c_fc = nn.Linear(N_EMBD, MLP_MULT * N_EMBD)
+            self.c_proj = nn.Linear(MLP_MULT * N_EMBD, N_EMBD)
+
+        def forward(self, x):
+            return self.c_proj(F.gelu(self.c_fc(x), approximate="tanh"))
+
+    class Block(nn.Module):
+        def __init__(self, i: int):
+            super().__init__()
+            self.ln_1 = nn.LayerNorm(N_EMBD)
+            self.attn = build_mixer(N_EMBD, i, N_LAYER, dict(options))
+            if not isinstance(self.attn, nn.Module):
+                raise RuntimeError("build_mixer must return a torch.nn.Module")
+            self.ln_2 = nn.LayerNorm(N_EMBD)
+            self.mlp = MLP()
+
+        def forward(self, x):
+            h = self.ln_1(x)
+            y = self.attn(h)
+            if not hasattr(y, "shape") or tuple(y.shape) != tuple(h.shape):
+                raise RuntimeError(f"mixer returned {getattr(y, 'shape', type(y).__name__)} for input {tuple(h.shape)}")
+            x = x + y
+            return x + self.mlp(self.ln_2(x))
+
+    class FixedGPT(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.wte = nn.Embedding(VOCAB, N_EMBD)
+            self.h = nn.ModuleList([Block(i) for i in range(N_LAYER)])
+            self.ln_f = nn.LayerNorm(N_EMBD)
+            self.lm_head = nn.Linear(N_EMBD, VOCAB, bias=False)
+            self.lm_head.weight = self.wte.weight
+
+        def forward(self, idx):
+            x = self.wte(idx)
+            for block in self.h:
+                x = block(x)
+            return self.lm_head(self.ln_f(x))
+
+    return FixedGPT()
+
 
 def worker_main(spec_path: str) -> None:
     """Runs in a fresh process. Reads its inputs, deletes them, then imports the method."""
@@ -183,16 +262,22 @@ def worker_main(spec_path: str) -> None:
         if device.type == "cuda" and device.index is not None:
             torch.cuda.set_device(device)
         sub_dir = spec["submission_dir"]
+        cfg = json.loads(Path(sub_dir, "config.json").read_text()) if Path(sub_dir, "config.json").is_file() else {}
+        options = cfg.get("mixer", {}) if isinstance(cfg, dict) else {}
+        if not isinstance(options, dict):
+            raise RuntimeError("config.json 'mixer' must be a dict")
         sys.path.insert(0, sub_dir)
-        mspec = importlib.util.spec_from_file_location("gym_submission_model", os.path.join(sub_dir, "model.py"))
+        mspec = importlib.util.spec_from_file_location("gym_submission_mixer", os.path.join(sub_dir, "mixer.py"))
         module = importlib.util.module_from_spec(mspec)
-        sys.modules["gym_submission_model"] = module
+        sys.modules["gym_submission_mixer"] = module
         mspec.loader.exec_module(module)
-        model = module.load_model(sub_dir, device)
+        model = build_fixed_model(module.build_mixer, options)
+        state = torch.load(os.path.join(sub_dir, "weights.pt"), map_location="cpu", weights_only=True)
+        model.load_state_dict(state, strict=True)
+        del state
+        model.to(device).eval()
         info = {}
         if spec["unit"] == "check_a":
-            if not isinstance(model, torch.nn.Module):
-                raise RuntimeError("load_model must return a torch.nn.Module")
             seen, count = set(), 0
             for t in list(model.parameters()) + list(model.buffers()):
                 key = (t.data_ptr(), t.numel()) if t.device.type != "meta" else id(t)
@@ -203,11 +288,12 @@ def worker_main(spec_path: str) -> None:
 
         def run(ids: list[int]):
             x = _tensor(ids, dtype=_long, device=device).view(1, -1)
-            with torch.inference_mode():
+            with torch.inference_mode(), torch.autocast(device_type=device.type, dtype=torch.bfloat16,
+                                                        enabled=device.type == "cuda"):
                 out = model(x.clone())
             if not isinstance(out, torch.Tensor) or tuple(out.shape) != (1, len(ids), VOCAB):
                 raise RuntimeError(f"bad output: {type(out).__name__} {getattr(out, 'shape', None)} for T={len(ids)}")
-            out = out[0]
+            out = out[0].float()
             if not bool(_isfinite(out).all()):
                 raise RuntimeError(f"non-finite logits at T={len(ids)}")
             return out
@@ -246,11 +332,10 @@ def worker_main(spec_path: str) -> None:
                 sums[str(w)] = float(-lp.sum())
                 del logits
             emit({"ok": True, "info": info, "nll_sums": sums})
-        elif unit == "copy":
+        elif unit.startswith("recall_"):
             res = {}
             for t in data["order"]:
-                tr = data["trials"][t]
-                seq, j0 = tr["seq"], tr["score_from"]
+                seq, j0 = data["seqs"][t], data["score_from"]
                 logits = run(seq[:-1])
                 rows = logits[j0 - 1 :]
                 lp = token_logprobs(rows, seq[j0:])
@@ -299,17 +384,20 @@ def run_unit(unit: str, sub_dir: Path, data: dict, device: str, log) -> dict:
     return result
 
 
-def evaluate_method(name: str, sub_dir: Path | None, text: list[int], copy_trials: list[dict], device: str, log) -> tuple[dict, dict]:
+def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_trials: dict, device: str, log) -> tuple[dict, dict]:
     detail: dict = {"submission": str(sub_dir) if sub_dir else None, "units": {}}
+    metrics: dict[str, float] = {}
 
     def fail(reason: str):
         detail["status"] = "failed"
         detail["reason"] = reason
+        if metrics:
+            detail["metrics_before_failure"] = dict(metrics)
         log(f"  {name}: FAILED ({reason})")
         return dict(WORST), detail
 
-    if sub_dir is None or not (sub_dir / "model.py").is_file():
-        return fail("no submission directory with model.py")
+    if sub_dir is None or not (sub_dir / "mixer.py").is_file() or not (sub_dir / "weights.pt").is_file():
+        return fail("no submission directory with mixer.py and weights.pt")
 
     # 1) parameter count, causality and full-context conditioning: original vs perturbed
     #    inputs, evaluated in two separate processes
@@ -369,7 +457,6 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], copy_trial
                     f"when tokens more than {FAR_SCORE_FROM - FAR_HI} positions back were replaced")
 
     # 2) losses, one process per length
-    metrics: dict[str, float] = {}
     n_targets = N_LONG_WINDOWS * LENGTHS[-1]
     for L in LENGTHS:
         n_win = n_targets // L
@@ -389,26 +476,41 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], copy_trial
         metrics[f"val_loss_{LEN_NAMES[L]}"] = min(WORST_LOSS, sum(vals) / n_targets)
     metrics["loss_rise_1k_to_16k"] = metrics["val_loss_16k"] - metrics["val_loss_1k"]
 
-    # 3) long-range copy diagnostic, one process
-    order = list(range(len(copy_trials)))
-    random.Random(COPY_SEED + 1).shuffle(order)
-    r = run_unit("copy", sub_dir, {"trials": [{"seq": t["seq"], "score_from": t["score_from"]} for t in copy_trials],
-                                   "order": order}, device, log)
-    detail["units"]["copy"] = {k: v for k, v in r.items() if k != "trials"}
-    if not r.get("ok"):
-        return fail(f"copy unit failed: {r.get('error')}")
-    res = r.get("trials", {})
-    if not isinstance(res, dict) or sorted(res) != sorted(str(i) for i in range(len(copy_trials))):
-        return fail("copy unit returned the wrong trials")
+    # 3) long-range recall, one process per length; full and ablated trials interleaved
     n_tok = COPY_LEN - COPY_CUE
     for L in LENGTHS:
-        outs = [res[str(i)] for i, t in enumerate(copy_trials) if t["L"] == L]
+        rows = recall_trials[L]
+        seqs = [r["full"] for r in rows] + [r["ablated"] for r in rows]
+        order = list(range(len(seqs)))
+        random.Random(COPY_SEED + L).shuffle(order)
+        r = run_unit(f"recall_{L}", sub_dir, {"seqs": seqs, "order": order, "score_from": rows[0]["score_from"]},
+                     device, log)
+        detail["units"][f"recall_{L}"] = {k: v for k, v in r.items() if k != "trials"}
+        if not r.get("ok"):
+            return fail(f"recall unit L={L} failed: {r.get('error')}")
+        res = r.get("trials", {})
+        if not isinstance(res, dict) or sorted(res) != sorted(str(i) for i in range(len(seqs))):
+            return fail(f"recall unit L={L} returned the wrong trials")
+        outs = [res[str(i)] for i in range(len(seqs))]
         if not all(isinstance(o, list) and len(o) == 3 and o[2] == n_tok and math.isfinite(float(o[0]))
                    and float(o[0]) >= 0 and 0 <= int(o[1]) <= n_tok for o in outs):
-            return fail("copy unit returned impossible values")
-        total = n_tok * len(outs)
-        metrics[f"copy_loss_{LEN_NAMES[L]}"] = min(WORST_LOSS, sum(float(o[0]) for o in outs) / total)
-        metrics[f"copy_acc_{LEN_NAMES[L]}"] = 100.0 * sum(int(o[1]) for o in outs) / total
+            return fail(f"recall unit L={L} returned impossible values")
+        full, abl = outs[: len(rows)], outs[len(rows) :]
+        total = n_tok * len(rows)
+        loss_full = min(WORST_LOSS, sum(float(o[0]) for o in full) / total)
+        loss_abl = min(WORST_LOSS, sum(float(o[0]) for o in abl) / total)
+        metrics[f"recall_acc_{LEN_NAMES[L]}"] = 100.0 * sum(int(o[1]) for o in full) / total
+        metrics[f"recall_loss_{LEN_NAMES[L]}"] = loss_full
+        metrics[f"recall_gain_{LEN_NAMES[L]}"] = loss_abl - loss_full
+        detail.setdefault("recall_acc_ablated", {})[LEN_NAMES[L]] = 100.0 * sum(int(o[1]) for o in abl) / total
+
+    # 4) far-recall gate
+    gain = sum(metrics[f"recall_gain_{LEN_NAMES[L]}"] for L in RECALL_GATE_LENGTHS) / len(RECALL_GATE_LENGTHS)
+    detail["far_recall_gain_mean"] = gain
+    if not gain >= RECALL_GATE:
+        return fail(f"no recall from beyond the training window: the first copy, more than {TRAIN_LEN} tokens back, "
+                    f"lowers the loss on the second by {gain:.4f} nats/token on average over 2K-16K "
+                    f"(required: {RECALL_GATE})")
     detail["status"] = "ok"
     return metrics, detail
 
@@ -462,12 +564,12 @@ def main() -> None:
 
     log(f"[eval/{SLICE}] {len(names)} method(s): {names} on {device}")
     text = load_text_tokens()
-    copy_trials = build_copy_trials(text)
+    recall_trials = build_recall_trials(text)
     for n in names:
         log(f"  == {n}")
         t0 = time.time()
         try:
-            metrics, det = evaluate_method(n, subs.get(n), text, copy_trials, device, log)
+            metrics, det = evaluate_method(n, subs.get(n), text, recall_trials, device, log)
         except Exception as exc:  # evaluator-side error: still a failed run, never a high score
             metrics, det = dict(WORST), {"status": "failed", "reason": f"evaluator error: {exc}"}
         det["minutes"] = round((time.time() - t0) / 60, 2)

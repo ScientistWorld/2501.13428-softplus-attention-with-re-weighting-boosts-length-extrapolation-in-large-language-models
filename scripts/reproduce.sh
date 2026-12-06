@@ -11,6 +11,10 @@
 # bf16; LSSAR with per-head learnable p initialised at 15), with the token budget scaled to
 # WikiText-103: 4000 steps x 128 sequences x 1024 tokens = 524M tokens (~4.5 epochs),
 # dropout 0.1 for the multi-epoch setting. No wall-clock limits anywhere: fixed step counts.
+#
+# Each trained run is exported to checkpoints/submissions/<name>/ as mixer.py (the attention
+# sub-layer, a copy of method/mixer.py) + config.json + weights.pt; the evaluators build the
+# rest of the (fixed) transformer themselves.
 set -euo pipefail
 source /home/user/scripts/env.sh
 cd /home/user
