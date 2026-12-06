@@ -1,0 +1,62 @@
+[eval/train] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+  == lssar_p15
+    check_a: ok=True 5.4s
+    check_b: ok=True 3.6s
+    loss_1024: ok=True 4.9s
+    loss_2048: ok=True 5.1s
+    loss_4096: ok=True 5.9s
+    loss_8192: ok=True 6.4s
+    loss_16384: ok=True 8.3s
+    recall_1024: ok=True 6.1s
+    recall_2048: ok=True 9.1s
+    recall_4096: ok=True 20.7s
+    recall_8192: ok=True 45.4s
+    recall_16384: ok=True 147.0s
+  lssar_p15: FAILED (no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0246 nats/token on average over 2K-16K (required: 0.05))
+  lssar_p15: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249}
+  == softmax
+    check_a: ok=True 5.0s
+    check_b: ok=True 3.3s
+    loss_1024: ok=True 4.2s
+    loss_2048: ok=True 3.8s
+    loss_4096: ok=True 3.7s
+    loss_8192: ok=True 3.7s
+    loss_16384: ok=True 3.7s
+    recall_1024: ok=True 4.8s
+    recall_2048: ok=True 5.4s
+    recall_4096: ok=True 6.4s
+    recall_8192: ok=True 9.2s
+    recall_16384: ok=True 15.6s
+  softmax: {"val_loss_1k": 3.2152, "val_loss_2k": 3.761, "val_loss_4k": 4.7397, "val_loss_8k": 5.4926, "val_loss_16k": 6.2754, "loss_rise_1k_to_16k": 3.0602, "recall_acc_1k": 45.5893, "recall_loss_1k": 3.0784, "recall_gain_1k": 0.9803, "recall_acc_2k": 18.4732, "recall_loss_2k": 5.9234, "recall_gain_2k": 0.3734, "recall_acc_4k": 14.3929, "recall_loss_4k": 6.5929, "recall_gain_4k": 0.0599, "recall_acc_8k": 13.1875, "recall_loss_8k": 6.9044, "recall_gain_8k": 0.0264, "recall_acc_16k": 10.6696, "recall_loss_16k": 7.4832, "recall_gain_16k": 0.0072}
+[eval/train] wrote /home/user/scoring/scores_train.json
+[eval/test] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+  == lssar_p15
+    check_a: ok=True 3.5s
+    check_b: ok=True 3.4s
+    loss_1024: ok=True 5.1s
+    loss_2048: ok=True 5.3s
+    loss_4096: ok=True 6.2s
+    loss_8192: ok=True 6.8s
+    loss_16384: ok=True 9.1s
+    recall_1024: ok=True 6.5s
+    recall_2048: ok=True 9.3s
+    recall_4096: ok=True 20.7s
+    recall_8192: ok=True 45.4s
+    recall_16384: ok=True 145.0s
+  lssar_p15: FAILED (no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0240 nats/token on average over 2K-16K (required: 0.05))
+  lssar_p15: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249}
+  == softmax
+    check_a: ok=True 6.7s
+    check_b: ok=True 3.3s
+    loss_1024: ok=True 4.4s
+    loss_2048: ok=True 3.9s
+    loss_4096: ok=True 3.8s
+    loss_8192: ok=True 3.8s
+    loss_16384: ok=True 3.8s
+    recall_1024: ok=True 4.9s
+    recall_2048: ok=True 5.3s
+    recall_4096: ok=True 6.6s
+    recall_8192: ok=True 9.2s
+    recall_16384: ok=True 15.7s
+  softmax: {"val_loss_1k": 3.2396, "val_loss_2k": 3.7647, "val_loss_4k": 4.6936, "val_loss_8k": 5.4521, "val_loss_16k": 6.3323, "loss_rise_1k_to_16k": 3.0927, "recall_acc_1k": 46.6339, "recall_loss_1k": 3.006, "recall_gain_1k": 1.0124, "recall_acc_2k": 18.5357, "recall_loss_2k": 6.0323, "recall_gain_2k": 0.3813, "recall_acc_4k": 13.9911, "recall_loss_4k": 6.6761, "recall_gain_4k": 0.0688, "recall_acc_8k": 12.5536, "recall_loss_8k": 7.0822, "recall_gain_8k": 0.0161, "recall_acc_16k": 10.8839, "recall_loss_16k": 7.3948, "recall_gain_16k": 0.0088}
+[eval/test] wrote /home/user/scoring/scores_test.json

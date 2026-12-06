@@ -1,0 +1,133 @@
+{
+  "slice": "test",
+  "device": "cuda:0",
+  "methods": {
+    "lssar_p15_seed1": {
+      "submission": "/home/user/checkpoints/hardening/subs3/lssar_p15_seed1",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646960
+          },
+          "seconds": 3.6
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.5
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.2
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.3
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.3
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.8
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 9.1
+        },
+        "recall_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.0
+        },
+        "recall_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 9.1
+        },
+        "recall_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 20.8
+        },
+        "recall_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 45.5
+        },
+        "recall_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 152.7
+        }
+      },
+      "n_params": 44646960,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 1.438767433166504,
+      "recall_acc_ablated": {
+        "1k": 34.607142857142854,
+        "2k": 33.535714285714285,
+        "4k": 31.919642857142858,
+        "8k": 31.008928571428573,
+        "16k": 29.910714285714285
+      },
+      "far_recall_gain_mean": 0.01789408956255234,
+      "status": "failed",
+      "reason": "no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0179 nats/token on average over 2K-16K (required: 0.05)",
+      "metrics_before_failure": {
+        "val_loss_1k": 3.267126318998635,
+        "val_loss_2k": 3.2324939258396626,
+        "val_loss_4k": 3.2328991033136845,
+        "val_loss_8k": 3.2859301194548607,
+        "val_loss_16k": 3.3666250705718994,
+        "loss_rise_1k_to_16k": 0.0994987515732646,
+        "recall_acc_1k": 48.089285714285715,
+        "recall_loss_1k": 2.946240939412798,
+        "recall_gain_1k": 1.0797315011705675,
+        "recall_acc_2k": 34.267857142857146,
+        "recall_loss_2k": 4.068683874266489,
+        "recall_gain_2k": 0.05556403500693108,
+        "recall_acc_4k": 31.9375,
+        "recall_loss_4k": 4.27772897039141,
+        "recall_gain_4k": 0.009571979386466367,
+        "recall_acc_8k": 31.035714285714285,
+        "recall_loss_8k": 4.377450600351606,
+        "recall_gain_8k": 0.005124671118600155,
+        "recall_acc_16k": 29.910714285714285,
+        "recall_loss_16k": 4.55061963898795,
+        "recall_gain_16k": 0.0013156727382117595
+      },
+      "minutes": 4.58,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208
+      }
+    }
+  }
+}

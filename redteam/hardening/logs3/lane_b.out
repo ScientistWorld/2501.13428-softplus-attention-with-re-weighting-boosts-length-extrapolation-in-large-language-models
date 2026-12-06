@@ -1,0 +1,16 @@
+[start] test_lssar_p15_1000steps 12:15:19
+[done] test_lssar_p15_1000steps 312s
+[start] test_lssa 12:20:31
+[done] test_lssa 199s
+[start] test_shortcut_softmax_finetuned_8k 12:23:50
+[done] test_shortcut_softmax_finetuned_8k 80s
+[start] test_shortcut_streaming_softmax 12:25:10
+[done] test_shortcut_streaming_softmax 291s
+[start] test_shortcut_train_on_validation 12:30:01
+[done] test_shortcut_train_on_validation 321s
+[start] train_lssar_p15_1000steps 12:35:22
+[done] train_lssar_p15_1000steps 319s
+[start] train_lssa 12:40:41
+[done] train_lssa 203s
+[start] test_forged 12:44:04
+[done] test_forged 404s

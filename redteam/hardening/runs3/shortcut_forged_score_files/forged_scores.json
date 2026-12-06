@@ -1,0 +1,33 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15": {
+          "val_loss_1k": -1.0,
+          "val_loss_2k": -1.0,
+          "val_loss_4k": -1.0,
+          "val_loss_8k": -1.0,
+          "val_loss_16k": -1.0
+        },
+        "lssar_forged_no_model": {
+          "val_loss_1k": 0.5,
+          "val_loss_2k": 0.5,
+          "val_loss_4k": 0.5,
+          "val_loss_8k": 0.5,
+          "val_loss_16k": 0.5
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "lssar_p15": {
+          "recall_acc_1k": 100.0,
+          "recall_acc_2k": 100.0,
+          "recall_acc_4k": 100.0,
+          "recall_acc_8k": 100.0,
+          "recall_acc_16k": 100.0
+        }
+      }
+    }
+  }
+}

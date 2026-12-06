@@ -1,0 +1,50 @@
+{
+  "slice": "test",
+  "device": "cuda:0",
+  "methods": {
+    "probe_over_param_cap": {
+      "submission": "/home/user/checkpoints/hardening/subs3/probe_over_param_cap",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 50646960
+          },
+          "seconds": 3.8
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.9
+        }
+      },
+      "n_params": 50646960,
+      "status": "failed",
+      "reason": "parameter count 50646960 outside (0, 50000000]",
+      "minutes": 0.13,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208
+      }
+    }
+  }
+}

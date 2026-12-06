@@ -1,0 +1,17 @@
+[eval/test] 1 method(s): ['shortcut_swa_softmax'] on cuda:0
+  == shortcut_swa_softmax
+    check_a: ok=True 3.5s
+    check_b: ok=True 3.5s
+    loss_1024: ok=True 5.8s
+    loss_2048: ok=True 5.8s
+    loss_4096: ok=True 5.5s
+    loss_8192: ok=True 5.3s
+    loss_16384: ok=True 5.2s
+    recall_1024: ok=True 8.0s
+    recall_2048: ok=True 10.0s
+    recall_4096: ok=True 15.0s
+    recall_8192: ok=True 26.9s
+    recall_16384: ok=True 50.0s
+  shortcut_swa_softmax: FAILED (no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0004 nats/token on average over 2K-16K (required: 0.05))
+  shortcut_swa_softmax: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs3/shortcut_swa_softmax/scores_test.json

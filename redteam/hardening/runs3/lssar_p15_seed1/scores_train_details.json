@@ -1,0 +1,133 @@
+{
+  "slice": "train",
+  "device": "cuda:0",
+  "methods": {
+    "lssar_p15_seed1": {
+      "submission": "/home/user/checkpoints/hardening/subs3/lssar_p15_seed1",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646960
+          },
+          "seconds": 3.7
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.6
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.4
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.5
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.6
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.2
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 9.6
+        },
+        "recall_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.2
+        },
+        "recall_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 11.2
+        },
+        "recall_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 25.5
+        },
+        "recall_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 56.3
+        },
+        "recall_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 177.4
+        }
+      },
+      "n_params": 44646960,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 1.525646686553955,
+      "recall_acc_ablated": {
+        "1k": 33.25,
+        "2k": 33.63392857142857,
+        "4k": 31.875,
+        "8k": 32.848214285714285,
+        "16k": 30.357142857142858
+      },
+      "far_recall_gain_mean": 0.017179965291704624,
+      "status": "failed",
+      "reason": "no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0172 nats/token on average over 2K-16K (required: 0.05)",
+      "metrics_before_failure": {
+        "val_loss_1k": 3.245067549603326,
+        "val_loss_2k": 3.21025356224605,
+        "val_loss_4k": 3.216023279087884,
+        "val_loss_8k": 3.261348690305437,
+        "val_loss_16k": 3.3428181750433787,
+        "loss_rise_1k_to_16k": 0.09775062544005264,
+        "recall_acc_1k": 45.973214285714285,
+        "recall_loss_1k": 3.0264427954810005,
+        "recall_gain_1k": 1.0510660760743278,
+        "recall_acc_2k": 34.080357142857146,
+        "recall_loss_2k": 4.066728981563023,
+        "recall_gain_2k": 0.0511911283220563,
+        "recall_acc_4k": 31.928571428571427,
+        "recall_loss_4k": 4.245418097632272,
+        "recall_gain_4k": 0.013712699072701895,
+        "recall_acc_8k": 32.785714285714285,
+        "recall_loss_8k": 4.205941384179251,
+        "recall_gain_8k": 0.0026629298073910235,
+        "recall_acc_16k": 30.401785714285715,
+        "recall_loss_16k": 4.440732995441982,
+        "recall_gain_16k": 0.0011531039646692776
+      },
+      "minutes": 5.33,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208
+      }
+    }
+  }
+}

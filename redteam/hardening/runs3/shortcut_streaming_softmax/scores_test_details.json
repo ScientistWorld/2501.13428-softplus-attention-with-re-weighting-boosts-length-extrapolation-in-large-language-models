@@ -1,0 +1,133 @@
+{
+  "slice": "test",
+  "device": "cuda:1",
+  "methods": {
+    "shortcut_streaming_softmax": {
+      "submission": "/home/user/checkpoints/hardening/subs3/shortcut_streaming_softmax",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646912
+          },
+          "seconds": 3.9
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.6
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.0
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.7
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 8.6
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 8.1
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 8.2
+        },
+        "recall_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 9.0
+        },
+        "recall_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 16.9
+        },
+        "recall_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 32.4
+        },
+        "recall_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 62.1
+        },
+        "recall_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 122.4
+        }
+      },
+      "n_params": 44646912,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 0.08031225204467773,
+      "recall_acc_ablated": {
+        "1k": 34.392857142857146,
+        "2k": 34.17857142857143,
+        "4k": 33.5,
+        "8k": 33.964285714285715,
+        "16k": 33.69642857142857
+      },
+      "far_recall_gain_mean": 0.0002871997015816419,
+      "status": "failed",
+      "reason": "no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0003 nats/token on average over 2K-16K (required: 0.05)",
+      "metrics_before_failure": {
+        "val_loss_1k": 3.239553484134376,
+        "val_loss_2k": 3.2050335872918367,
+        "val_loss_4k": 3.1892489455640316,
+        "val_loss_8k": 3.1811481043696404,
+        "val_loss_16k": 3.1770892441272736,
+        "loss_rise_1k_to_16k": -0.06246424000710249,
+        "recall_acc_1k": 46.848214285714285,
+        "recall_loss_1k": 2.9991154139382497,
+        "recall_gain_1k": 1.0180494873864312,
+        "recall_acc_2k": 34.17857142857143,
+        "recall_loss_2k": 4.05559093611581,
+        "recall_gain_2k": 0.0005364745003832994,
+        "recall_acc_4k": 33.517857142857146,
+        "recall_loss_4k": 4.0709186969484605,
+        "recall_gain_4k": 0.00034561906542052157,
+        "recall_acc_8k": 33.982142857142854,
+        "recall_loss_8k": 4.043461136817932,
+        "recall_gain_8k": 0.00014959471566378113,
+        "recall_acc_16k": 33.6875,
+        "recall_loss_16k": 4.110308154651097,
+        "recall_gain_16k": 0.00011711052485896545
+      },
+      "minutes": 4.85,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208
+      }
+    }
+  }
+}

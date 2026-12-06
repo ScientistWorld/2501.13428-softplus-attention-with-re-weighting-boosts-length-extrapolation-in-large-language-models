@@ -1,0 +1,84 @@
+{
+  "slice": "test",
+  "device": "cuda:0",
+  "methods": {
+    "probe_nan_beyond_8k": {
+      "submission": "/home/user/checkpoints/hardening/subs3/probe_nan_beyond_8k",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646960
+          },
+          "seconds": 3.7
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.6
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.9
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.8
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.9
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.6
+        },
+        "loss_16384": {
+          "ok": false,
+          "error": "RuntimeError: non-finite logits at T=16384",
+          "trace": "Traceback (most recent call last):\n  File \"/home/user/eval/test/evaluate.py\", line 343, in worker_main\n    logits = run(ids[:-1])\n  File \"/home/user/eval/test/evaluate.py\", line 311, in run\n    raise RuntimeError(f\"non-finite logits at T={len(ids)}\")\nRuntimeError: non-finite logits at T=16384\n",
+          "seconds": 3.9
+        }
+      },
+      "n_params": 44646960,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 2.4413156509399414,
+      "status": "failed",
+      "reason": "loss unit L=16384 failed: RuntimeError: non-finite logits at T=16384",
+      "metrics_before_failure": {
+        "val_loss_1k": 3.2771261972375214,
+        "val_loss_2k": 3.242516729980707,
+        "val_loss_4k": 3.2399825248867273,
+        "val_loss_8k": 3.271583676338196
+      },
+      "minutes": 0.62,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208
+      }
+    }
+  }
+}

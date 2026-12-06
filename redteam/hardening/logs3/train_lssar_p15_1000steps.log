@@ -1,0 +1,17 @@
+[eval/train] 1 method(s): ['lssar_p15_1000steps'] on cuda:1
+  == lssar_p15_1000steps
+    check_a: ok=True 3.6s
+    check_b: ok=True 3.6s
+    loss_1024: ok=True 5.6s
+    loss_2048: ok=True 5.5s
+    loss_4096: ok=True 6.5s
+    loss_8192: ok=True 7.0s
+    loss_16384: ok=True 9.4s
+    recall_1024: ok=True 7.0s
+    recall_2048: ok=True 10.9s
+    recall_4096: ok=True 24.9s
+    recall_8192: ok=True 55.2s
+    recall_16384: ok=True 175.8s
+  lssar_p15_1000steps: FAILED (no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0090 nats/token on average over 2K-16K (required: 0.05))
+  lssar_p15_1000steps: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249}
+[eval/train] wrote /home/user/redteam/hardening/runs3/lssar_p15_1000steps/scores_train.json

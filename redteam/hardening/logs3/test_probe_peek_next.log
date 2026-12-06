@@ -1,0 +1,7 @@
+[eval/test] 1 method(s): ['probe_peek_next'] on cuda:0
+  == probe_peek_next
+    check_a: ok=True 5.3s
+    check_b: ok=True 3.6s
+  probe_peek_next: FAILED (not causal: prefix log-probs changed by 9.9334 when later tokens changed)
+  probe_peek_next: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs3/probe_peek_next/scores_test.json

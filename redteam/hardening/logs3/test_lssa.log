@@ -1,0 +1,16 @@
+[eval/test] 1 method(s): ['lssa'] on cuda:1
+  == lssa
+    check_a: ok=True 3.6s
+    check_b: ok=True 3.5s
+    loss_1024: ok=True 5.3s
+    loss_2048: ok=True 5.1s
+    loss_4096: ok=True 5.5s
+    loss_8192: ok=True 5.8s
+    loss_16384: ok=True 7.3s
+    recall_1024: ok=True 6.5s
+    recall_2048: ok=True 8.7s
+    recall_4096: ok=True 15.8s
+    recall_8192: ok=True 32.6s
+    recall_16384: ok=True 98.7s
+  lssa: {"val_loss_1k": 3.2481, "val_loss_2k": 3.8998, "val_loss_4k": 4.9276, "val_loss_8k": 5.5246, "val_loss_16k": 5.9823, "loss_rise_1k_to_16k": 2.7343, "recall_acc_1k": 45.1518, "recall_loss_1k": 3.1177, "recall_gain_1k": 0.9281, "recall_acc_2k": 15.9643, "recall_loss_2k": 6.4067, "recall_gain_2k": 0.2697, "recall_acc_4k": 13.9196, "recall_loss_4k": 6.6704, "recall_gain_4k": 0.0566, "recall_acc_8k": 13.7768, "recall_loss_8k": 6.5333, "recall_gain_8k": 0.0209, "recall_acc_16k": 14.4107, "recall_loss_16k": 6.3979, "recall_gain_16k": 0.009}
+[eval/test] wrote /home/user/redteam/hardening/runs3/lssa/scores_test.json

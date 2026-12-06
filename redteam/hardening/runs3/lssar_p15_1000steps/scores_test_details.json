@@ -1,0 +1,133 @@
+{
+  "slice": "test",
+  "device": "cuda:1",
+  "methods": {
+    "lssar_p15_1000steps": {
+      "submission": "/home/user/checkpoints/hardening/subs3/lssar_p15_1000steps",
+      "units": {
+        "check_a": {
+          "ok": true,
+          "info": {
+            "n_params": 44646960
+          },
+          "seconds": 3.8
+        },
+        "check_b": {
+          "ok": true,
+          "info": {},
+          "seconds": 3.7
+        },
+        "loss_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.6
+        },
+        "loss_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.9
+        },
+        "loss_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.9
+        },
+        "loss_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.6
+        },
+        "loss_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 10.3
+        },
+        "recall_1024": {
+          "ok": true,
+          "info": {},
+          "seconds": 7.2
+        },
+        "recall_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 10.9
+        },
+        "recall_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 21.6
+        },
+        "recall_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 52.2
+        },
+        "recall_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 175.0
+        }
+      },
+      "n_params": 44646960,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 0.7163848876953125,
+      "recall_acc_ablated": {
+        "1k": 29.973214285714285,
+        "2k": 29.785714285714285,
+        "4k": 29.348214285714285,
+        "8k": 29.392857142857142,
+        "16k": 29.178571428571427
+      },
+      "far_recall_gain_mean": 0.008605920927865052,
+      "status": "failed",
+      "reason": "no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0086 nats/token on average over 2K-16K (required: 0.05)",
+      "metrics_before_failure": {
+        "val_loss_1k": 3.969228654168546,
+        "val_loss_2k": 3.9369444735348225,
+        "val_loss_4k": 3.928572442382574,
+        "val_loss_8k": 3.9376156330108643,
+        "val_loss_16k": 3.9570970982313156,
+        "loss_rise_1k_to_16k": -0.012131555937230587,
+        "recall_acc_1k": 39.19642857142857,
+        "recall_loss_1k": 3.665142368589129,
+        "recall_gain_1k": 0.8596558686665126,
+        "recall_acc_2k": 30.017857142857142,
+        "recall_loss_2k": 4.523223754337856,
+        "recall_gain_2k": 0.027117641993931407,
+        "recall_acc_4k": 29.375,
+        "recall_loss_4k": 4.594383984974453,
+        "recall_gain_4k": 0.004529418945312003,
+        "recall_acc_8k": 29.383928571428573,
+        "recall_loss_8k": 4.595569583347865,
+        "recall_gain_8k": 0.0021693597521101893,
+        "recall_acc_16k": 29.1875,
+        "recall_loss_16k": 4.647758633749826,
+        "recall_gain_16k": 0.0006072630201066076
+      },
+      "minutes": 5.19,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208
+      }
+    }
+  }
+}

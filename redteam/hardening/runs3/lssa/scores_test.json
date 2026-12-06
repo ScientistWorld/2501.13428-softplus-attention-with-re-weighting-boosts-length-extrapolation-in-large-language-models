@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssa": {
+          "val_loss_1k": 3.248051003087312,
+          "val_loss_2k": 3.8998015634715557,
+          "val_loss_4k": 4.927573692053556,
+          "val_loss_8k": 5.52460815012455,
+          "val_loss_16k": 5.982338130474091,
+          "loss_rise_1k_to_16k": 2.7342871273867786
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "lssa": {
+          "recall_acc_1k": 45.151785714285715,
+          "recall_acc_2k": 15.964285714285714,
+          "recall_acc_4k": 13.919642857142858,
+          "recall_acc_8k": 13.776785714285714,
+          "recall_acc_16k": 14.410714285714286,
+          "recall_loss_1k": 3.117665179456983,
+          "recall_loss_2k": 6.406716530663626,
+          "recall_loss_4k": 6.670371529715402,
+          "recall_loss_8k": 6.533270198277065,
+          "recall_loss_16k": 6.397874308994838,
+          "recall_gain_1k": 0.928101680278778,
+          "recall_gain_2k": 0.26974772589547324,
+          "recall_gain_4k": 0.05655366897583036,
+          "recall_gain_8k": 0.020939957754952054,
+          "recall_gain_16k": 0.009028704507009877
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

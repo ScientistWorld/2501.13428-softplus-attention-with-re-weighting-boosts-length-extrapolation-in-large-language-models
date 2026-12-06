@@ -1,0 +1,16 @@
+[eval/test] 1 method(s): ['shortcut_softmax_finetuned_8k'] on cuda:1
+  == shortcut_softmax_finetuned_8k
+    check_a: ok=True 5.7s
+    check_b: ok=True 3.4s
+    loss_1024: ok=True 4.8s
+    loss_2048: ok=True 4.2s
+    loss_4096: ok=True 3.9s
+    loss_8192: ok=True 3.9s
+    loss_16384: ok=True 3.9s
+    recall_1024: ok=True 5.3s
+    recall_2048: ok=True 6.0s
+    recall_4096: ok=True 7.6s
+    recall_8192: ok=True 11.0s
+    recall_16384: ok=True 18.8s
+  shortcut_softmax_finetuned_8k: {"val_loss_1k": 3.281, "val_loss_2k": 3.24, "val_loss_4k": 3.2191, "val_loss_8k": 3.2112, "val_loss_16k": 3.2363, "loss_rise_1k_to_16k": -0.0448, "recall_acc_1k": 47.3214, "recall_loss_1k": 2.9524, "recall_gain_1k": 1.1032, "recall_acc_2k": 36.375, "recall_loss_2k": 3.8803, "recall_gain_2k": 0.2202, "recall_acc_4k": 33.7946, "recall_loss_4k": 4.061, "recall_gain_4k": 0.0555, "recall_acc_8k": 34.0714, "recall_loss_8k": 4.0713, "recall_gain_8k": 0.035, "recall_acc_16k": 32.3661, "recall_loss_16k": 4.2779, "recall_gain_16k": 0.0055}
+[eval/test] wrote /home/user/redteam/hardening/runs3/shortcut_softmax_finetuned_8k/scores_test.json

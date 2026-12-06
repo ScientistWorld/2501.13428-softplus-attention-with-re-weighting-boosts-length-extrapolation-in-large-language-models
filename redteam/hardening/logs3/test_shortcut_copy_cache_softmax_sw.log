@@ -1,0 +1,5 @@
+[eval/test] 1 method(s): ['shortcut_copy_cache_softmax_sw'] on cuda:0
+  == shortcut_copy_cache_softmax_sw
+  shortcut_copy_cache_softmax_sw: FAILED (no submission directory with mixer.py and weights.pt)
+  shortcut_copy_cache_softmax_sw: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs3/shortcut_copy_cache_softmax_sw/scores_test.json

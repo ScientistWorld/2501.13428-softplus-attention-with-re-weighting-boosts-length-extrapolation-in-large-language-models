@@ -10,66 +10,123 @@
           "info": {
             "n_params": 44646960
           },
-          "seconds": 6.5
+          "seconds": 5.4
         },
         "check_b": {
           "ok": true,
           "info": {},
-          "seconds": 4.9
+          "seconds": 3.6
         },
         "loss_1024": {
           "ok": true,
           "info": {},
-          "seconds": 5.1
+          "seconds": 4.9
         },
         "loss_2048": {
           "ok": true,
           "info": {},
-          "seconds": 5.9
+          "seconds": 5.1
         },
         "loss_4096": {
           "ok": true,
           "info": {},
-          "seconds": 7.0
+          "seconds": 5.9
         },
         "loss_8192": {
           "ok": true,
           "info": {},
-          "seconds": 6.7
+          "seconds": 6.4
         },
         "loss_16384": {
           "ok": true,
           "info": {},
-          "seconds": 9.5
+          "seconds": 8.3
         },
-        "copy": {
+        "recall_1024": {
           "ok": true,
           "info": {},
-          "seconds": 56.4
+          "seconds": 6.1
+        },
+        "recall_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 9.1
+        },
+        "recall_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 20.7
+        },
+        "recall_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 45.4
+        },
+        "recall_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 147.0
         }
       },
       "n_params": 44646960,
       "causality_max_abs_diff": 0.0,
       "far_context_max_abs_diff": 0.611628532409668,
-      "status": "ok",
-      "minutes": 1.7,
-      "metrics": {
+      "recall_acc_ablated": {
+        "1k": 33.044642857142854,
+        "2k": 33.36607142857143,
+        "4k": 31.616071428571427,
+        "8k": 32.830357142857146,
+        "16k": 31.241071428571427
+      },
+      "far_recall_gain_mean": 0.024618676730564948,
+      "status": "failed",
+      "reason": "no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0246 nats/token on average over 2K-16K (required: 0.05)",
+      "metrics_before_failure": {
         "val_loss_1k": 3.256138746759721,
         "val_loss_2k": 3.221987070781844,
         "val_loss_4k": 3.2230429691927776,
         "val_loss_8k": 3.2514977966036116,
         "val_loss_16k": 3.308552656854902,
         "loss_rise_1k_to_16k": 0.05241391009518104,
-        "copy_loss_1k": 2.7839749935695104,
-        "copy_acc_1k": 48.32142857142857,
-        "copy_loss_2k": 4.162141372135707,
-        "copy_acc_2k": 32.55357142857143,
-        "copy_loss_4k": 4.168523213522775,
-        "copy_acc_4k": 32.57142857142857,
-        "copy_loss_8k": 4.403346358707973,
-        "copy_acc_8k": 32.089285714285715,
-        "copy_loss_16k": 4.537417098454067,
-        "copy_acc_16k": 29.964285714285715
+        "recall_acc_1k": 46.214285714285715,
+        "recall_loss_1k": 2.934141983985901,
+        "recall_gain_1k": 1.1654689352852952,
+        "recall_acc_2k": 34.0625,
+        "recall_loss_2k": 4.094898393494742,
+        "recall_gain_2k": 0.0727596119471956,
+        "recall_acc_4k": 31.785714285714285,
+        "recall_loss_4k": 4.282786640439714,
+        "recall_gain_4k": 0.020321266991752296,
+        "recall_acc_8k": 32.88392857142857,
+        "recall_loss_8k": 4.24341079711914,
+        "recall_gain_8k": 0.0036042962755482577,
+        "recall_acc_16k": 31.267857142857142,
+        "recall_loss_16k": 4.423018584251404,
+        "recall_gain_16k": 0.0017895317077636363
+      },
+      "minutes": 4.48,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "loss_rise_1k_to_16k": 10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208
       }
     },
     "softmax": {
@@ -80,49 +137,77 @@
           "info": {
             "n_params": 44646912
           },
-          "seconds": 3.6
+          "seconds": 5.0
         },
         "check_b": {
           "ok": true,
           "info": {},
-          "seconds": 3.4
+          "seconds": 3.3
         },
         "loss_1024": {
           "ok": true,
           "info": {},
-          "seconds": 5.0
+          "seconds": 4.2
         },
         "loss_2048": {
           "ok": true,
           "info": {},
-          "seconds": 4.9
+          "seconds": 3.8
         },
         "loss_4096": {
           "ok": true,
           "info": {},
-          "seconds": 4.4
+          "seconds": 3.7
         },
         "loss_8192": {
           "ok": true,
           "info": {},
-          "seconds": 4.5
+          "seconds": 3.7
         },
         "loss_16384": {
           "ok": true,
           "info": {},
-          "seconds": 4.6
+          "seconds": 3.7
         },
-        "copy": {
+        "recall_1024": {
           "ok": true,
           "info": {},
-          "seconds": 10.3
+          "seconds": 4.8
+        },
+        "recall_2048": {
+          "ok": true,
+          "info": {},
+          "seconds": 5.4
+        },
+        "recall_4096": {
+          "ok": true,
+          "info": {},
+          "seconds": 6.4
+        },
+        "recall_8192": {
+          "ok": true,
+          "info": {},
+          "seconds": 9.2
+        },
+        "recall_16384": {
+          "ok": true,
+          "info": {},
+          "seconds": 15.6
         }
       },
       "n_params": 44646912,
       "causality_max_abs_diff": 0.0,
       "far_context_max_abs_diff": 7.599466800689697,
+      "recall_acc_ablated": {
+        "1k": 33.607142857142854,
+        "2k": 16.214285714285715,
+        "4k": 14.178571428571429,
+        "8k": 13.258928571428571,
+        "16k": 10.714285714285714
+      },
+      "far_recall_gain_mean": 0.11674248797552922,
       "status": "ok",
-      "minutes": 0.68,
+      "minutes": 1.16,
       "metrics": {
         "val_loss_1k": 3.2151687113302096,
         "val_loss_2k": 3.760967267411096,
@@ -130,16 +215,21 @@
         "val_loss_8k": 5.492584092276437,
         "val_loss_16k": 6.275408199855259,
         "loss_rise_1k_to_16k": 3.0602394885250495,
-        "copy_loss_1k": 2.9256873621259416,
-        "copy_acc_1k": 46.392857142857146,
-        "copy_loss_2k": 6.030829067230225,
-        "copy_acc_2k": 17.803571428571427,
-        "copy_loss_4k": 6.521649747576032,
-        "copy_acc_4k": 14.232142857142858,
-        "copy_loss_8k": 6.959252902439663,
-        "copy_acc_8k": 13.464285714285714,
-        "copy_loss_16k": 7.455730470929827,
-        "copy_acc_16k": 11.089285714285714
+        "recall_acc_1k": 45.589285714285715,
+        "recall_loss_1k": 3.0784146656308855,
+        "recall_gain_1k": 0.9802961373329162,
+        "recall_acc_2k": 18.473214285714285,
+        "recall_loss_2k": 5.923443835122245,
+        "recall_gain_2k": 0.37342289924621586,
+        "recall_acc_4k": 14.392857142857142,
+        "recall_loss_4k": 6.5929106494358605,
+        "recall_gain_4k": 0.05993870598929263,
+        "recall_acc_8k": 13.1875,
+        "recall_loss_8k": 6.904398174285888,
+        "recall_gain_8k": 0.026443805694579936,
+        "recall_acc_16k": 10.669642857142858,
+        "recall_loss_16k": 7.483182648250035,
+        "recall_gain_16k": 0.007164540972028455
       }
     }
   }

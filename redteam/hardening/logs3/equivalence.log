@@ -1,0 +1,27 @@
+{
+ "lssar_p15/T1024/legacy_full_model": 0.0,
+ "lssar_p15/T1024/method_model": 0.0,
+ "lssar_p15/T1024/eval_test_backbone": 0.0,
+ "lssar_p15/T1024/eval_train_backbone": 0.0,
+ "lssar_p15/T4096/legacy_full_model": 0.0,
+ "lssar_p15/T4096/method_model": 0.0,
+ "lssar_p15/T4096/eval_test_backbone": 0.0,
+ "lssar_p15/T4096/eval_train_backbone": 0.0,
+ "lssar_p15/T16384/legacy_full_model": 0.0,
+ "lssar_p15/T16384/method_model": 0.0,
+ "lssar_p15/T16384/eval_test_backbone": 0.0,
+ "lssar_p15/T16384/eval_train_backbone": 0.0,
+ "softmax/T1024/legacy_full_model": 0.0,
+ "softmax/T1024/method_model": 0.0,
+ "softmax/T1024/eval_test_backbone": 0.0,
+ "softmax/T1024/eval_train_backbone": 0.0,
+ "softmax/T4096/legacy_full_model": 0.0,
+ "softmax/T4096/method_model": 0.0,
+ "softmax/T4096/eval_test_backbone": 0.0,
+ "softmax/T4096/eval_train_backbone": 0.0,
+ "softmax/T16384/legacy_full_model": 0.0,
+ "softmax/T16384/method_model": 0.0,
+ "softmax/T16384/eval_test_backbone": 0.0,
+ "softmax/T16384/eval_train_backbone": 0.0
+}
+max |diff| = 0.0
