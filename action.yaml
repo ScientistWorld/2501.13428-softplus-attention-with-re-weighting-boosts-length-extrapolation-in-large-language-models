@@ -1,5 +1,5 @@
 action: submit
-gpus: 1
-test: true
+gpus: 2
+test: false
 milestone: core_claim
-notes: "Smoke test of hardened gym: env import, d6 LSSAR/softmax throughput, 700-step pilots, new train/test evaluators end to end (timing, passkey), legacy redteam checkpoints."
+notes: "Rescore all saved models (reference, baseline, variants, shortcuts, failure probes, forged files) with the final train/test evaluators; reproduce.sh evaluate writes the shipped scores. No training."
