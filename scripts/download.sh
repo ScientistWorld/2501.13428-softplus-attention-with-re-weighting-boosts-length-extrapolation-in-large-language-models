@@ -3,12 +3,13 @@
 # nodes have none). Idempotent.
 #
 #   data/tokenizer/                      GPT-2 BPE tokenizer files (huggingface.co/gpt2)
-#   data/downloads/wikitext-103/*.parquet WikiText-103 (raw, v1) train + validation shards
-#                                         (huggingface.co/datasets/Salesforce/wikitext)
+#   data/downloads/wikitext-103/*.parquet WikiText-103 (raw, v1) train, validation and test
+#                                         shards (huggingface.co/datasets/Salesforce/wikitext)
 #
 # Tokenization runs on the compute node in scripts/reproduce.sh. This script only
-# downloads. The independent hidden corpus is tracked exclusively in eval/test/;
-# the public WikiText-103 test split is neither needed nor fetched.
+# downloads. Training uses the train split; the public validation + test splits form the
+# visible evaluation slice (eval/train/). The independent hidden corpus is tracked
+# exclusively in eval/test/.
 set -euo pipefail
 cd /home/user
 
@@ -24,8 +25,9 @@ for f in config.json merges.txt tokenizer.json tokenizer_config.json vocab.json;
     fi
 done
 
-echo "=== WikiText-103 (raw v1) train + validation parquet ==="
-for rel in train-00000-of-00002.parquet train-00001-of-00002.parquet validation-00000-of-00001.parquet; do
+echo "=== WikiText-103 (raw v1) train + validation + test parquet ==="
+for rel in train-00000-of-00002.parquet train-00001-of-00002.parquet validation-00000-of-00001.parquet \
+           test-00000-of-00001.parquet; do
     if [ ! -s "$RAW_DIR/$rel" ]; then
         curl -fsSL --retry 3 -o "$RAW_DIR/$rel" \
             "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/$rel"

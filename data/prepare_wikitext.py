@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Tokenize WikiText-103 (raw v1) train + validation with the GPT-2 BPE tokenizer.
+"""Tokenize WikiText-103 (raw v1) train, validation and test with the GPT-2 BPE tokenizer.
 
-Input : data/downloads/wikitext-103/{train-*,validation-*}.parquet (scripts/download.sh)
-        or, if present, data/wikitext-103-raw-v1/wikitext-103-raw/wiki.{train,valid}.raw
-Output: data/wikitext-103/{train,valid}_tokens.pt  (1-D int64 tensors)
+Input : data/downloads/wikitext-103/{train-*,validation-*,test-*}.parquet (scripts/download.sh)
+        or, if present, data/wikitext-103-raw-v1/wikitext-103-raw/wiki.{train,valid,test}.raw
+Output: data/wikitext-103/{train,valid,test}_tokens.pt  (1-D int64 tensors)
 
 Non-empty lines are stripped and tokenized in chunks of 2048 lines joined by "\n"
-(no special tokens). The public test split is unused; a separate held-out corpus lives only in eval/test/.
+(no special tokens). Training uses only the train split. The public validation and test
+splits together form the visible evaluation slice (eval/train/); the hidden slice is an
+independent corpus that lives only in eval/test/.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ ROOT = Path("/home/user/data")
 PARQUET_DIR = ROOT / "downloads" / "wikitext-103"
 RAW_DIR = ROOT / "wikitext-103-raw-v1" / "wikitext-103-raw"
 OUT_DIR = ROOT / "wikitext-103"
-SPLITS = {"train": "train-*.parquet", "valid": "validation-*.parquet"}
+SPLITS = {"train": "train-*.parquet", "valid": "validation-*.parquet", "test": "test-*.parquet"}
 
 
 def raw_text(split: str) -> str:
@@ -51,7 +53,7 @@ def tokenize(tok: Tokenizer, text: str, chunk_lines: int = 2048) -> torch.Tensor
 def main() -> None:
     tok = Tokenizer.from_file(str(ROOT / "tokenizer" / "tokenizer.json"))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    meta = {"splits": {}, "note": "Only train and validation are prepared here; independent hidden text lives in eval/test/."}
+    meta = {"splits": {}, "note": "train = training text; valid + test = visible evaluation slice (eval/train/). Independent hidden text lives only in eval/test/."}
     for split in SPLITS:
         out = OUT_DIR / f"{split}_tokens.pt"
         if not out.is_file():

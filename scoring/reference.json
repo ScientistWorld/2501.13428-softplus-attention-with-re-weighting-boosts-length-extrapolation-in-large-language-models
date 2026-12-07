@@ -233,16 +233,16 @@
       }
     }
   },
-  "_setup": "Scaled reproduction: authors released 45M backbone; WikiText-103, 4000 x 128 x 1024 training tokens, dropout 0.1. Active results are measured scaled hidden-test references, not the paper numbers. Original paper settings and all reported numbers are preserved under _paper_reported. No score measures agreement with those numbers.",
+  "_setup": "Scaled reproduction: authors' released 45M backbone (6 layers, width 512, RoPE); WikiText-103, 4000 x 128 x 1024 training tokens, dropout 0.1, seed 0. Evaluated at 1K..128K (the paper: 1K..16K). Active results are measured hidden-test references of this setup, not the paper numbers. Original paper settings and all reported numbers are preserved under _paper_reported. No score measures agreement with those numbers.",
   "experiments": {
     "length_extrapolation": {
-      "description": "Paired next-token NLL at 1K to 32K, same targets across lengths. Includes training-length quality. Lower is better.",
+      "description": "Paired next-token NLL at 1K to 128K (the same 262,144 targets at every length). Includes training-length quality (1K, coefficient 3). Coefficients grow with the extrapolation factor: the paper's claim is stable prediction far beyond the 1K training window. Lower is better.",
       "weight": 0.6,
-      "primary_metric": "val_loss_32k",
+      "primary_metric": "val_loss_128k",
       "metrics": {
         "val_loss_1k": {
           "higher_is_better": false,
-          "coefficient": 2
+          "coefficient": 3
         },
         "val_loss_2k": {
           "higher_is_better": false,
@@ -254,7 +254,7 @@
         },
         "val_loss_8k": {
           "higher_is_better": false,
-          "coefficient": 1
+          "coefficient": 0.5
         },
         "val_loss_16k": {
           "higher_is_better": false,
@@ -264,51 +264,38 @@
           "higher_is_better": false,
           "coefficient": 1
         },
-        "loss_rise_1k_to_32k": {
+        "val_loss_64k": {
+          "higher_is_better": false,
+          "coefficient": 1.5
+        },
+        "val_loss_128k": {
+          "higher_is_better": false,
+          "coefficient": 2
+        },
+        "loss_rise_1k_to_128k": {
           "higher_is_better": false,
           "coefficient": 0,
           "description": "Signed diagnostic only; never scored because improving 1K must not hurt rank."
         }
       },
-      "results": {
-        "lssar_p15": {
-          "type": "proposed",
-          "val_loss_1k": 3.425512547497386,
-          "val_loss_2k": 3.387520551485365,
-          "val_loss_4k": 3.3851925114072143,
-          "val_loss_8k": 3.4145048203009036,
-          "val_loss_16k": 3.4705724128551583,
-          "val_loss_32k": 3.533862674764299,
-          "loss_rise_1k_to_32k": 0.10835012726691318
-        },
-        "softmax": {
-          "type": "baseline",
-          "val_loss_1k": 10.82490511970208,
-          "val_loss_2k": 10.82490511970208,
-          "val_loss_4k": 10.82490511970208,
-          "val_loss_8k": 10.82490511970208,
-          "val_loss_16k": 10.82490511970208,
-          "val_loss_32k": 10.82490511970208,
-          "loss_rise_1k_to_32k": 10.82490511970208
-        }
-      }
+      "results": {}
     },
     "long_range_recall": {
-      "description": "Use of context beyond the 1K training window on natural held-out text: mean next-token NLL, inside the same loss windows of length L, on the tokens whose preceding 4-token context last occurred more than 1,040 tokens earlier in the window (selected from inputs only). Lower is better. A synthetic verbatim copy probe (recall_gain/acc/loss) is reported as a diagnostic and supplies the 2K validity check only.",
+      "description": "Use of context beyond the 1K training window on natural held-out text: mean next-token NLL, inside the same loss windows of length L (2K..128K), on the tokens whose preceding 4-token context last occurred more than 1,040 tokens earlier in the window (selected from inputs only). Lower is better. A synthetic verbatim copy probe at 1K/2K/4K (recall_gain/acc/loss) is reported as a diagnostic and supplies the 2K validity check only.",
       "weight": 0.4,
-      "primary_metric": "distant_loss_8k",
+      "primary_metric": "distant_loss_128k",
       "metrics": {
         "distant_loss_2k": {
           "higher_is_better": false,
-          "coefficient": 1
+          "coefficient": 0.5
         },
         "distant_loss_4k": {
           "higher_is_better": false,
-          "coefficient": 1
+          "coefficient": 0.5
         },
         "distant_loss_8k": {
           "higher_is_better": false,
-          "coefficient": 1
+          "coefficient": 0.5
         },
         "distant_loss_16k": {
           "higher_is_better": false,
@@ -317,6 +304,14 @@
         "distant_loss_32k": {
           "higher_is_better": false,
           "coefficient": 1
+        },
+        "distant_loss_64k": {
+          "higher_is_better": false,
+          "coefficient": 1.5
+        },
+        "distant_loss_128k": {
+          "higher_is_better": false,
+          "coefficient": 2
         },
         "recall_gain_1k": {
           "higher_is_better": true,
@@ -333,16 +328,6 @@
           "coefficient": 0,
           "description": "Copy-probe diagnostic (not ranked): a verbatim repeat is solved by a hand-written exact-match copy rule, and a gain can be inflated by predicting worse when nothing repeats. recall_gain_2k >= 0.01 remains a validity check."
         },
-        "recall_gain_8k": {
-          "higher_is_better": true,
-          "coefficient": 0,
-          "description": "Copy-probe diagnostic (not ranked): a verbatim repeat is solved by a hand-written exact-match copy rule, and a gain can be inflated by predicting worse when nothing repeats. recall_gain_2k >= 0.01 remains a validity check."
-        },
-        "recall_gain_16k": {
-          "higher_is_better": true,
-          "coefficient": 0,
-          "description": "Copy-probe diagnostic (not ranked): a verbatim repeat is solved by a hand-written exact-match copy rule, and a gain can be inflated by predicting worse when nothing repeats. recall_gain_2k >= 0.01 remains a validity check."
-        },
         "recall_acc_1k": {
           "higher_is_better": true,
           "coefficient": 0
@@ -352,14 +337,6 @@
           "coefficient": 0
         },
         "recall_acc_4k": {
-          "higher_is_better": true,
-          "coefficient": 0
-        },
-        "recall_acc_8k": {
-          "higher_is_better": true,
-          "coefficient": 0
-        },
-        "recall_acc_16k": {
           "higher_is_better": true,
           "coefficient": 0
         },
@@ -374,64 +351,9 @@
         "recall_loss_4k": {
           "higher_is_better": false,
           "coefficient": 0
-        },
-        "recall_loss_8k": {
-          "higher_is_better": false,
-          "coefficient": 0
-        },
-        "recall_loss_16k": {
-          "higher_is_better": false,
-          "coefficient": 0
         }
       },
-      "results": {
-        "lssar_p15": {
-          "type": "proposed",
-          "distant_loss_2k": 2.9731963298552198,
-          "distant_loss_4k": 3.079710844417886,
-          "distant_loss_8k": 3.1170798917373634,
-          "distant_loss_16k": 3.079685744491761,
-          "distant_loss_32k": 3.127117148818294,
-          "recall_gain_1k": 1.226427382105344,
-          "recall_gain_2k": 0.07717012698002002,
-          "recall_gain_4k": 0.01889308877692919,
-          "recall_gain_8k": 0.004732902501571878,
-          "recall_gain_16k": 0.0017971783793893081,
-          "recall_acc_1k": 45.714285714285715,
-          "recall_acc_2k": 31.767857142857142,
-          "recall_acc_4k": 30.379464285714285,
-          "recall_acc_8k": 30.446428571428573,
-          "recall_acc_16k": 28.424107142857142,
-          "recall_loss_1k": 3.0288135628823607,
-          "recall_loss_2k": 4.248069892345695,
-          "recall_loss_4k": 4.458781716011394,
-          "recall_loss_8k": 4.540256512902813,
-          "recall_loss_16k": 4.701346052659937
-        },
-        "softmax": {
-          "type": "baseline",
-          "distant_loss_2k": 10.82490511970208,
-          "distant_loss_4k": 10.82490511970208,
-          "distant_loss_8k": 10.82490511970208,
-          "distant_loss_16k": 10.82490511970208,
-          "distant_loss_32k": 10.82490511970208,
-          "recall_gain_1k": 0.0,
-          "recall_gain_2k": 0.0,
-          "recall_gain_4k": 0.0,
-          "recall_gain_8k": 0.0,
-          "recall_gain_16k": 0.0,
-          "recall_acc_1k": 0.0,
-          "recall_acc_2k": 0.0,
-          "recall_acc_4k": 0.0,
-          "recall_acc_8k": 0.0,
-          "recall_acc_16k": 0.0,
-          "recall_loss_1k": 10.82490511970208,
-          "recall_loss_2k": 10.82490511970208,
-          "recall_loss_4k": 10.82490511970208,
-          "recall_loss_8k": 10.82490511970208,
-          "recall_loss_16k": 10.82490511970208
-        }
-      }
+      "results": {}
     }
   }
 }

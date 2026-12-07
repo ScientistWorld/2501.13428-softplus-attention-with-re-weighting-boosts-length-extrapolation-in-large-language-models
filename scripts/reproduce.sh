@@ -28,7 +28,8 @@ SEED="${SEED:-0}"
 mkdir -p "$RUNS" "$SUBS"
 
 ensure_data() {
-    if [ ! -f data/wikitext-103/train_tokens.pt ] || [ ! -f data/wikitext-103/valid_tokens.pt ]; then
+    if [ ! -f data/wikitext-103/train_tokens.pt ] || [ ! -f data/wikitext-103/valid_tokens.pt ] \
+            || [ ! -f data/wikitext-103/test_tokens.pt ]; then
         python3 data/prepare_wikitext.py
     fi
 }
