@@ -6,12 +6,9 @@
 #   data/downloads/wikitext-103/*.parquet WikiText-103 (raw, v1) train + validation shards
 #                                         (huggingface.co/datasets/Salesforce/wikitext)
 #
-# Tokenization (data/prepare_wikitext.py -> data/wikitext-103/{train,valid}_tokens.pt)
-# needs torch + tokenizers; it runs here if they are importable, otherwise
-# scripts/reproduce.sh runs it inside the container before training.
-#
-# The WikiText-103 *test* split is deliberately not downloaded: it is the hidden test
-# text and ships only inside eval/test/ (tokenized and obfuscated).
+# Tokenization runs on the compute node in scripts/reproduce.sh. This script only
+# downloads. The independent hidden corpus is tracked exclusively in eval/test/;
+# the public WikiText-103 test split is neither needed nor fetched.
 set -euo pipefail
 cd /home/user
 
@@ -36,9 +33,4 @@ for rel in train-00000-of-00002.parquet train-00001-of-00002.parquet validation-
     fi
 done
 
-if python3 -c "import torch, tokenizers, pyarrow" >/dev/null 2>&1; then
-    python3 /home/user/data/prepare_wikitext.py
-else
-    echo "torch/tokenizers/pyarrow not importable here; scripts/reproduce.sh tokenizes inside the container."
-fi
 ls -lh "$TOK_DIR" "$RAW_DIR"

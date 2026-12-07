@@ -1,15 +1,30 @@
 {
-  "experiments": {
+  "_paper_reported": {
     "length_extrapolation": {
       "description": "Validation loss at different sequence lengths (Table 1). Trained on GPT-2-124M with FineWeb-10B at 1K seq len. Lower is better.",
       "weight": 0.4,
       "primary_metric": "loss_range_1k_to_8k",
       "metrics": {
-        "val_loss_1k": {"higher_is_better": false, "coefficient": -1.0},
-        "val_loss_2k": {"higher_is_better": false, "coefficient": -0.8},
-        "val_loss_4k": {"higher_is_better": false, "coefficient": -0.6},
-        "val_loss_8k": {"higher_is_better": false, "coefficient": -1.0},
-        "loss_range_1k_to_8k": {"higher_is_better": false, "coefficient": -3.0},
+        "val_loss_1k": {
+          "higher_is_better": false,
+          "coefficient": -1.0
+        },
+        "val_loss_2k": {
+          "higher_is_better": false,
+          "coefficient": -0.8
+        },
+        "val_loss_4k": {
+          "higher_is_better": false,
+          "coefficient": -0.6
+        },
+        "val_loss_8k": {
+          "higher_is_better": false,
+          "coefficient": -1.0
+        },
+        "loss_range_1k_to_8k": {
+          "higher_is_better": false,
+          "coefficient": -3.0
+        },
         "loss_range_train_1k_to_4k": {
           "higher_is_better": false,
           "coefficient": 0.0,
@@ -59,7 +74,7 @@
           "type": "proposed",
           "val_loss_1k": 3.1905,
           "val_loss_2k": 4.1301,
-          "val_loss_4k": 5.2960,
+          "val_loss_4k": 5.296,
           "val_loss_8k": 5.9403,
           "loss_range_1k_to_8k": 2.7498
         },
@@ -74,7 +89,7 @@
         "lssar_p15": {
           "type": "proposed",
           "val_loss_1k": 3.1905,
-          "val_loss_2k": 3.1930,
+          "val_loss_2k": 3.193,
           "val_loss_4k": 3.2291,
           "val_loss_8k": 3.3171,
           "loss_range_1k_to_8k": 0.1266
@@ -86,10 +101,22 @@
       "weight": 0.3,
       "primary_metric": "accuracy_4k",
       "metrics": {
-        "accuracy_1k": {"higher_is_better": true, "coefficient": 1.0},
-        "accuracy_1k5": {"higher_is_better": true, "coefficient": 1.5},
-        "accuracy_4k": {"higher_is_better": true, "coefficient": 2.0},
-        "accuracy_8k": {"higher_is_better": true, "coefficient": 2.0},
+        "accuracy_1k": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "accuracy_1k5": {
+          "higher_is_better": true,
+          "coefficient": 1.5
+        },
+        "accuracy_4k": {
+          "higher_is_better": true,
+          "coefficient": 2.0
+        },
+        "accuracy_8k": {
+          "higher_is_better": true,
+          "coefficient": 2.0
+        },
         "train_accuracy_avg_1k_1k5": {
           "higher_is_better": true,
           "coefficient": 0.0,
@@ -133,13 +160,34 @@
       "weight": 0.3,
       "primary_metric": "arc_e",
       "metrics": {
-        "arc_e": {"higher_is_better": true, "coefficient": 1.0},
-        "arc_c": {"higher_is_better": true, "coefficient": 0.8},
-        "hellaswag": {"higher_is_better": true, "coefficient": 0.8},
-        "piqa": {"higher_is_better": true, "coefficient": 0.8},
-        "mmlu": {"higher_is_better": true, "coefficient": 0.5},
-        "sciq": {"higher_is_better": true, "coefficient": 0.8},
-        "summscreen": {"higher_is_better": true, "coefficient": 1.5},
+        "arc_e": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "arc_c": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "hellaswag": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "piqa": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "mmlu": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "sciq": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "summscreen": {
+          "higher_is_better": true,
+          "coefficient": 1.5
+        },
         "train_downstream_avg_common": {
           "higher_is_better": true,
           "coefficient": 0.0,
@@ -181,6 +229,172 @@
           "mmlu": 22.97,
           "sciq": 62.1,
           "summscreen": 6.309
+        }
+      }
+    }
+  },
+  "_setup": "Scaled reproduction: authors released 45M backbone; WikiText-103, 4000 x 128 x 1024 training tokens, dropout 0.1. Active results are measured scaled hidden-test references, not the paper numbers. Original paper settings and all reported numbers are preserved under _paper_reported. No score measures agreement with those numbers.",
+  "experiments": {
+    "length_extrapolation": {
+      "description": "Paired next-token NLL at 1K to 32K, same targets across lengths. Includes training-length quality. Lower is better.",
+      "weight": 0.6,
+      "primary_metric": "val_loss_32k",
+      "metrics": {
+        "val_loss_1k": {
+          "higher_is_better": false,
+          "coefficient": 2
+        },
+        "val_loss_2k": {
+          "higher_is_better": false,
+          "coefficient": 0.5
+        },
+        "val_loss_4k": {
+          "higher_is_better": false,
+          "coefficient": 0.5
+        },
+        "val_loss_8k": {
+          "higher_is_better": false,
+          "coefficient": 1
+        },
+        "val_loss_16k": {
+          "higher_is_better": false,
+          "coefficient": 1
+        },
+        "val_loss_32k": {
+          "higher_is_better": false,
+          "coefficient": 1
+        },
+        "loss_rise_1k_to_32k": {
+          "higher_is_better": false,
+          "coefficient": 0,
+          "description": "Signed diagnostic only; never scored because improving 1K must not hurt rank."
+        }
+      },
+      "results": {
+        "lssar_p15": {
+          "type": "proposed",
+          "val_loss_1k": 3.425512547497386,
+          "val_loss_2k": 3.387520551485365,
+          "val_loss_4k": 3.3851925114072143,
+          "val_loss_8k": 3.4145048203009036,
+          "val_loss_16k": 3.4705724128551583,
+          "val_loss_32k": 3.533862674764299,
+          "loss_rise_1k_to_32k": 0.10835012726691318
+        },
+        "softmax": {
+          "type": "baseline",
+          "val_loss_1k": 10.82490511970208,
+          "val_loss_2k": 10.82490511970208,
+          "val_loss_4k": 10.82490511970208,
+          "val_loss_8k": 10.82490511970208,
+          "val_loss_16k": 10.82490511970208,
+          "val_loss_32k": 10.82490511970208,
+          "loss_rise_1k_to_32k": 10.82490511970208
+        }
+      }
+    },
+    "long_range_recall": {
+      "description": "Paired improvement in copy continuation NLL due to an earlier passage, beyond the 1K training window. Higher is better. Natural text and passage identities are held out; accuracy and full loss are diagnostics.",
+      "weight": 0.4,
+      "primary_metric": "recall_gain_2k",
+      "metrics": {
+        "recall_gain_1k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_gain_2k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_gain_4k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_gain_8k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_gain_16k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_acc_1k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_2k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_4k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_8k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_16k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_loss_1k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_2k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_4k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_8k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_16k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        }
+      },
+      "results": {
+        "lssar_p15": {
+          "type": "proposed",
+          "recall_gain_1k": 1.2270026112450294,
+          "recall_gain_2k": 0.0770089472238773,
+          "recall_gain_4k": 0.018958173329234995,
+          "recall_gain_8k": 0.004961228611906954,
+          "recall_gain_16k": 0.0019548395310611255,
+          "recall_acc_1k": 45.776785714285715,
+          "recall_acc_2k": 31.799107142857142,
+          "recall_acc_4k": 30.352678571428573,
+          "recall_acc_8k": 30.433035714285715,
+          "recall_acc_16k": 28.473214285714285,
+          "recall_loss_1k": 3.0268738663219983,
+          "recall_loss_2k": 4.24273523581097,
+          "recall_loss_4k": 4.457714990699162,
+          "recall_loss_8k": 4.542133585894716,
+          "recall_loss_16k": 4.696342412592564
+        },
+        "softmax": {
+          "type": "baseline",
+          "recall_gain_1k": 0.0,
+          "recall_gain_2k": 0.0,
+          "recall_gain_4k": 0.0,
+          "recall_gain_8k": 0.0,
+          "recall_gain_16k": 0.0,
+          "recall_acc_1k": 0.0,
+          "recall_acc_2k": 0.0,
+          "recall_acc_4k": 0.0,
+          "recall_acc_8k": 0.0,
+          "recall_acc_16k": 0.0,
+          "recall_loss_1k": 10.82490511970208,
+          "recall_loss_2k": 10.82490511970208,
+          "recall_loss_4k": 10.82490511970208,
+          "recall_loss_8k": 10.82490511970208,
+          "recall_loss_16k": 10.82490511970208
         }
       }
     }

@@ -47,3 +47,8 @@
 - Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
 - LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
 - Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+### [2026-12-07] - core_claim
+- Retained the faithful author-scale 45M algorithm and fixed-step matched training on WikiText-103; exact full-scale paper replication remains unclaimed.
+- Finalized real paired prediction and distant-recall scoring, restored the training-length quality metric and removed phantom targets/non-monotone flatness scoring.
+- Submitted one combined final hardening check of saved reference/baseline weights, a frozen-weight better-procedure candidate, weaker runs and fixed major shortcuts. Results pending.

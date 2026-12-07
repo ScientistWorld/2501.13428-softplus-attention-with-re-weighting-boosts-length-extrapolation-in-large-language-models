@@ -19,3 +19,5 @@ A successful solution should:
 3. Retrieve specific information from long distracting contexts better than a matched reference baseline.
 4. Remain numerically stable during training and inference.
 5. Avoid pathological position bias so relevant long-range tokens remain accessible.
+
+The packaged gym tests prediction through 32K and paired natural-text recall through 16K. It preserves short-context prediction as a scored constraint. It uses real held-out English articles rather than a synthetic generating rule. See `evaluation.md` for the fixed task and interface; paper benchmarks not implemented here are not ranking targets.

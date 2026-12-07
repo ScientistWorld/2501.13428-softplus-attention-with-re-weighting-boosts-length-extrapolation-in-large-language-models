@@ -2,14 +2,10 @@
 
 ## length_extrapolation
 
-Tests whether a trained autoregressive language model keeps validation loss stable when evaluated at sequence lengths longer than the training length. The key quantity is the loss range from 1K to 8K tokens, with 1K loss retained as a constraint so a method cannot look good by being uniformly poor.
+Tests useful next-token prediction when input length grows from the 1K training window to 32K. The same targets at each length remove differences in article difficulty from the comparison. Lower loss at every length is rewarded, including training-length quality. Stability is not enough if predictions are poor. This experiment has weight 0.6.
 
-This is the only reproduced experiment included in `scoring/scores.json`. Paper-reported retrieval and downstream results remain in `scoring/reference.json` for context, but they are not part of the reproduced gym score until they are meaningfully reproduced.
+## long_range_recall
 
-The train/test split exposes different extrapolation intervals rather than copy-pasting the full score: `scores_train.json` measures 1K to 4K behavior, while `scores_test.json` measures 2K to 8K behavior. A real improvement should reduce loss growth on both slices. A shortcut that targets only the visible train slice should widen the gap between those two files. These split artifacts are auxiliary anti-shortcut checks, not additional reproduced experiments or public ranking targets.
+Tests whether distant information actually improves predictions. A held-out passage is repeated in distracting natural text; the same continuation is also scored when the earlier occurrence is replaced. The paired difference distinguishes retrieval from predicting a continuation using only nearby words. The scored lengths are 2K, 4K, 8K and 16K. This experiment has weight 0.4. Accuracy and absolute continuation loss provide additional unscored context.
 
-The visible train slice exposes only train-window quantities. The held-out test slice additionally reports a slope-mismatch diagnostic that compares the visible and hidden windows without leaking that hidden quantity into the train file.
-
-On the current reproduced pair, the candidate system remains flatter than the matched reference baseline on both slices, and the test slice is only modestly worse than train for each method. That is the intended regime for the gym: the held-out slice is distinct enough to catch shortcutting, but not so hard that the reproduction collapses.
-
-An auxiliary second-scale checkpoint comparison is stored in `scoring/scores_124m.json`. It reproduces the flatter long-context loss curve at 124M scale, but it is kept outside the official gym score because the training-length constraint is worse there than in the main 45M comparison.
+Both experiments run on independent visible and hidden corpora at the same lengths. Failed or invalid submissions receive the worst value in all metrics of both experiments. No passkey, downstream benchmark, physical-law discovery, speed, or reproduction-agreement score is claimed. Published results for other experiments are retained as metadata in `reference.json`, not ranking targets.

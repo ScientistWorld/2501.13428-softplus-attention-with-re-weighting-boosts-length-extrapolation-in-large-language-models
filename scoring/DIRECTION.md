@@ -1,27 +1,7 @@
 # Research Direction
 
-This gym is about improving length extrapolation in autoregressive language models.
+Improve causal language modeling beyond a fixed 1K training window while preserving short-context quality and useful access to distant information. The challenge extends to 32K inputs and to recalling natural text across distracting passages, where the reference remains imperfect.
 
-## Research Problem
+New token-interaction procedures, position handling, and training-stability changes are expressible through the mixer interface. Compare at the reference's model and token budget. The fixed backbone can be reused to isolate inference improvements without training-seed noise. Extra training may diagnose available capacity but must be reported separately from matched-budget improvements.
 
-The core question is how to keep a language model useful when it is evaluated on sequences much longer than those seen during training. A successful method should reduce the rise in validation loss at longer contexts while preserving quality at the original training length.
-
-## Allowed Scope
-
-Scientists may explore changes that improve long-context behavior while keeping the benchmark comparable:
-
-- Alternative internal token interaction mechanisms.
-- Alternative internal scaling strategies.
-- Position handling changes that do not train directly at the target evaluation length.
-- Training-stability improvements that use the same training data and budget as the comparison method.
-- Data curricula or optimizer changes, if the same total token budget is reported and the comparison remains fair.
-
-## Out Of Bounds
-
-Scientists must not:
-
-- Train at the long evaluation context and claim extrapolation at that same length.
-- Evaluate on training data instead of held-out validation data.
-- Use a substantially larger model or longer training budget without reporting it as a separate scaling result.
-- Change tokenization or preprocessing for only one method in a comparison.
-- Optimize directly on the validation loss measurements used for final scoring without giving the same tuning budget to all compared methods.
+Reducing prediction loss at any scored length helps. Increasing useful distant recall helps. A uniformly bad predictor, a local predictor that discards context, or a model trained at the evaluation lengths does not establish length extrapolation. Do not change data, tokenization, targets, operating points, evaluation code, or metric files to manufacture an improvement.

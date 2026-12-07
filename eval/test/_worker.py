@@ -6,8 +6,8 @@ Protocol (driven by the parent, one request at a time):
   stdin  line k   {"ids": [...], "rows": [lo, hi]}       one input sequence (token ids)
   fd N   replies  header line {"ok", ...,"nbytes"} + raw float32 payload
 The worker returns only the final residual stream h (rows lo..hi-1, before the final
-LayerNorm) of the fixed backbone with the submission's mixer in every block. It never sees
-a target token: the parent applies the submission's (fixed-architecture) final LayerNorm and
+LayerNorm) of the fixed backbone with the submission's mixer in every block. The parent
+applies the submission's (fixed-architecture) final LayerNorm and
 tied LM head to h itself and computes every number from it. Nothing the submission writes
 or prints is read except h. This file holds no data and no keys.
 
@@ -93,6 +93,10 @@ def install_sandbox(workspace: str, sub_dir: str) -> None:
             path = args[0]
             if isinstance(path, int) or path is None:
                 return
+            mode, flags = args[1], args[2]
+            if (isinstance(mode, str) and any(c in mode for c in "wax+")) or \
+                    (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC)):
+                raise PermissionError("gym sandbox: submission file writes are not allowed")
             p = os.path.realpath(os.fsdecode(path))
             if any(under(p, d) for d in deny):
                 raise PermissionError(f"gym sandbox: {p} is not readable by a submission")

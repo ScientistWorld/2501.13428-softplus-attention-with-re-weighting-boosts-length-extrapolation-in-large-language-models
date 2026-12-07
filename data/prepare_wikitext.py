@@ -6,7 +6,7 @@ Input : data/downloads/wikitext-103/{train-*,validation-*}.parquet (scripts/down
 Output: data/wikitext-103/{train,valid}_tokens.pt  (1-D int64 tensors)
 
 Non-empty lines are stripped and tokenized in chunks of 2048 lines joined by "\n"
-(no special tokens). The test split is not handled here: it is the hidden test text.
+(no special tokens). The public test split is unused; a separate held-out corpus lives only in eval/test/.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def tokenize(tok: Tokenizer, text: str, chunk_lines: int = 2048) -> torch.Tensor
 def main() -> None:
     tok = Tokenizer.from_file(str(ROOT / "tokenizer" / "tokenizer.json"))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    meta = {"splits": {}, "note": "The WikiText-103 test split is held out: it ships only (obfuscated) in eval/test/."}
+    meta = {"splits": {}, "note": "Only train and validation are prepared here; independent hidden text lives in eval/test/."}
     for split in SPLITS:
         out = OUT_DIR / f"{split}_tokens.pt"
         if not out.is_file():

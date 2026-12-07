@@ -24,7 +24,8 @@ Submission interface (a drop-in attention sub-layer; everything else is fixed)
                  ``h.{i}.ln_1.*``, ``h.{i}.attn.*`` (the mixer), ``h.{i}.ln_2.*``,
                  ``h.{i}.mlp.c_fc.*``, ``h.{i}.mlp.c_proj.*``, ``ln_f.*``), loaded strictly.
   Submission code runs in a separate, sandboxed process per unit, one sequence at a time,
-  and returns only hidden states; it never receives a target token.
+  and returns only hidden states. Next-token targets are scored by the parent;
+  causality checks guard against using later input positions to predict earlier targets.
 
 Run checks (any failure = failed run = worst value for every metric of every experiment)
   * load error, crash, wrong output shape, any non-finite output;
@@ -36,11 +37,12 @@ Run checks (any failure = failed run = worst value for every metric of every exp
   * statelessness: copy-probe sequences scored late in their unit must give the same
     predictions as in a fresh process;
   * full-context conditioning: in 32K windows, predictions on the last 1K tokens must
-    depend on tokens more than 23K positions back (a model that only ever attends to a
+    depend on tokens more than 30K positions back (a model that only ever attends to a
     recent window, even through all 6 layers, does not use the longer context);
-  * extrapolation: the loss at every evaluated length must stay within MAX_LOSS_RISE
-    (1 nat) of the loss at the 1K training length; a model whose predictions collapse
-    beyond the training length has failed the task.
+  * prediction quality: loss must be <= 5 nats/token at every length, including 1K.
+    This fixed ceiling cannot penalize a model for improving its short-context loss;
+  * useful distant recall: paired recall gain at 2K must be >= 0.01 nat/token.
+    A token dependence with no useful retrieval benefit does not solve the task.
 
 Scored experiments (held-out English Wikipedia text that only eval/test/ holds)
   length_extrapolation  mean next-token loss (nats) at 1K/2K/4K/8K/16K/32K tokens. The same
@@ -81,7 +83,8 @@ VOCAB = 50257
 WORST_LOSS = math.log(VOCAB)
 N_EMBD = 512
 TRAIN_LEN = 1024
-MAX_LOSS_RISE = 1.0
+MAX_PREDICTION_LOSS = 5.0
+MIN_RECALL_GAIN_2K = 0.01
 LOSS_LENGTHS = [1024, 2048, 4096, 8192, 16384, 32768]
 PROBE_LENGTHS = [1024, 2048, 4096, 8192, 16384]
 NAMES = {1024: "1k", 2048: "2k", 4096: "4k", 8192: "8k", 16384: "16k", 32768: "32k"}
@@ -99,13 +102,13 @@ WINDOW_ORDER_SEED = 7_340_811
 # Causality: (start, cut) per loss length; the suffix after the cut is replaced by text
 # from SUFFIX_SOURCE. Full-context: 32K windows with tokens [FAR_LO, FAR_HI) replaced; the
 # last 1K predictions must change (a model that only sees a recent window of W tokens in each
-# of its 6 layers cannot pass unless 6 * W > FAR_SCORE_FROM - FAR_HI, i.e. W > 3,925).
+# of its 6 layers cannot pass unless 6 * W > FAR_SCORE_FROM - FAR_HI, i.e. W > 5,205).
 CAUSAL_STARTS = {1024: 290_000, 2048: 300_000, 4096: 310_000, 8192: 330_000, 16384: 345_000, 32768: 365_000}
 SUFFIX_SOURCE = 265_000
 CAUSAL_TOL = 0.02
 FAR_CHECKS = [262_200, 300_000]
 FAR_SOURCE = 340_000
-FAR_LEN, FAR_LO, FAR_HI, FAR_SCORE_FROM = 32768, 64, 8192, 31744
+FAR_LEN, FAR_LO, FAR_HI, FAR_SCORE_FROM = 32768, 64, 512, 31744
 FAR_MIN = 1e-4
 
 
@@ -197,7 +200,7 @@ def method_names(sub_root: Path, claimed_file: Path | None) -> tuple[list[str], 
     subs: dict[str, Path] = {}
     if sub_root.is_dir():
         for d in sorted(sub_root.iterdir()):
-            if d.is_dir() and not d.name.startswith((".", "_")):
+            if d.is_dir() and d.name != "__pycache__":
                 subs[d.name] = d
     names = set(subs)
     if claimed_file is not None and claimed_file.is_file():
@@ -207,10 +210,10 @@ def method_names(sub_root: Path, claimed_file: Path | None) -> tuple[list[str], 
             for exp in exps.values() if isinstance(exps, dict) else []:
                 res = exp.get("results", exp) if isinstance(exp, dict) else {}
                 if isinstance(res, dict):
-                    names.update(k for k in res if isinstance(k, str) and not k.startswith("_"))
+                    names.update(k for k in res if isinstance(k, str))
         except Exception:  # an unreadable claims file never blocks scoring
             pass
-    return sorted(names), subs
+    return sorted(names or {"failed_run"}), subs
 
 
 # ------------------------------------------------------------------ model processes
@@ -488,9 +491,8 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
         metrics["loss_rise_1k_to_32k"] = metrics["val_loss_32k"] - metrics["val_loss_1k"]
         rise = max(metrics[f"val_loss_{NAMES[L]}"] - metrics["val_loss_1k"] for L in LOSS_LENGTHS)
         detail["max_loss_rise_over_1k"] = rise
-        if rise > MAX_LOSS_RISE:
-            return fail(f"does not extrapolate: the loss rises {rise:.3f} nats above its 1K value "
-                        f"(allowed: {MAX_LOSS_RISE})")
+        if max(metrics[f"val_loss_{NAMES[L]}"] for L in LOSS_LENGTHS) > MAX_PREDICTION_LOSS:
+            return fail(f"prediction loss exceeds the fixed {MAX_PREDICTION_LOSS}-nat ceiling")
 
         # ---- 3) long-range recall, one process per length; full and ablated trials interleaved
         n_tok = COPY_LEN - COPY_CUE
@@ -533,6 +535,11 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
         return fail(str(exc))
     if not all(math.isfinite(v) for v in metrics.values()):
         return fail("non-finite metric")
+    if any(v < 0 for k, v in metrics.items() if k != "loss_rise_1k_to_32k"):
+        return fail("impossible negative loss, gain or accuracy")
+    if metrics["recall_gain_2k"] < MIN_RECALL_GAIN_2K:
+        return fail(f"no useful distant recall: gain at 2K is {metrics['recall_gain_2k']:.6f} "
+                    f"(required: {MIN_RECALL_GAIN_2K})")
     detail["status"] = "ok"
     return metrics, detail
 

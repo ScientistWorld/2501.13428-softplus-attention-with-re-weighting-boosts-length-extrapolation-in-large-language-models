@@ -1,35 +1,9 @@
 # Scientist Constraints
 
-These constraints define what must remain fixed when trying to improve on the reproduced results. Improvement must come from better long-context modeling behavior, not from changing the evaluation problem.
+Use the provided GPT-2 tokenizer, WikiText-103 training corpus and 1,024-token training contexts. Do not train or fine-tune at longer lengths or on hidden evaluation text. Keep one checkpoint for all lengths. Public validation data may guide development but is not training data. Report data, training budget and initialization honestly; the reference comparison uses 524,288,000 training tokens and seed 0. A longer-training diagnostic is not a matched-budget improvement.
 
-## Task
+Keep the evaluator-owned backbone, tokenizer, parameter cap (50M), file cap (300MB), output protocol, data and thresholds fixed. Custom causal token mixers and their trained weights are allowed. Do not replace the whole predictor, return precomputed answers, forge metrics, inspect the evaluator, or condition on test identities. Do not mutate files during evaluation or carry information across independent input sequences.
 
-- The task is autoregressive language modeling with next-token prediction.
-- A method is evaluated on the same checkpoint at multiple inference context lengths.
-- Training at the target long-context evaluation lengths is not allowed for the length-extrapolation score.
+The evaluator enforces tied embeddings, finite outputs, causal and stateless behavior, conditioning on the beginning of 32K inputs, loss <= 5 nats at every length, and paired recall gain >= 0.01 nat at 2K. All failed runs receive worst values for every metric. Training provenance and deliberate benchmark-specific branching require independent review; claimed provenance is not trusted as a scored measurement.
 
-## Model And Budget
-
-- Compared methods must use the same model scale or clearly report the scale difference.
-- Compared methods must use the same tokenizer, training context length, optimizer budget, and validation data.
-- Starting from weights already trained or fine-tuned at the evaluated long contexts is not allowed unless every compared method uses the same initialization and this deviation is explicitly documented.
-
-## Data
-
-- Use a held-out validation split that is not part of the training data.
-- If substituting a smaller corpus for the paper's full corpus, use the same substitute for all compared methods.
-- Do not use validation examples for hyperparameter search unless the same tuning budget is available to all methods.
-
-## Evaluation Protocol
-
-- Evaluate validation loss at 1K, 2K, 4K, and 8K tokens using the same model weights at all lengths.
-- Do not fine-tune, continue training, or alter the checkpoint between evaluation lengths.
-- Keep preprocessing consistent between training and evaluation.
-- Report `loss_range_1k_to_8k` together with `val_loss_1k` so both extrapolation and training-length quality are visible.
-
-## Compliance Checklist
-
-- [x] Training length is shorter than the longest evaluation length.
-- [x] Evaluation uses the same model weights at all context lengths.
-- [x] The same validation data is used for compared methods.
-- [x] The reproduced gym score includes both a benefit metric (`loss_range_1k_to_8k`) and a constraint metric (`val_loss_1k`).
+The 1K prediction loss is scored alongside longer-context prediction and distant recall. This measures both extrapolation benefit and preservation of ordinary predictive quality. Timing is never scored and training/inference contain no wall-clock stopping rule.
