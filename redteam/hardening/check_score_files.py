@@ -13,9 +13,11 @@ OUT = ROOT / 'redteam/hardening/runs_final/file_probes'
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--device', default='cpu')
+    ap.add_argument('--out_dir', default=str(OUT))
     args = ap.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
-    empty = OUT / 'empty_submissions'
+    out_root = Path(args.out_dir)
+    out_root.mkdir(parents=True, exist_ok=True)
+    empty = out_root / 'empty_submissions'
     empty.mkdir(exist_ok=True)
     claims = {
         'negative': {'experiments': {'length_extrapolation': {'results': {'negative': {'val_loss_8k': -1}}}}},
@@ -25,7 +27,7 @@ def main():
         'empty': {},
     }
     for label, doc in claims.items():
-        dest = OUT / label
+        dest = out_root / label
         dest.mkdir(exist_ok=True)
         claim = dest / 'claims.json'
         claim.write_text(json.dumps(doc))

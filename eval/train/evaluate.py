@@ -33,9 +33,11 @@ Run checks (any failure = failed run = worst value for every metric of every exp
   * load error, crash, wrong output shape, any non-finite output;
   * weights.pt above PARAM_CAP elements, or the submission directory above SUB_BYTES_CAP;
   * untied output head (lm_head.weight != wte.weight);
-  * causality: predictions on a prefix must not change when later tokens change (natural
-    text at every evaluated length, and copy-probe sequences), compared between two
-    separate processes;
+  * causality: predictions on a prefix must not change when later tokens change, compared
+    between two separate processes. Per length, many cuts: uniform over the window, in its
+    last 64 positions, and right after positions that distant_loss scores; plus cuts inside
+    the scored continuation of copy-probe sequences. A mixer that looks ahead only late in a
+    window, or only where long-range context matters, is caught too;
   * statelessness: copy-probe sequences scored late in their unit must give the same
     predictions as in a fresh process;
   * full-context conditioning: in 32K windows, predictions on the last 1K tokens must
@@ -43,20 +45,29 @@ Run checks (any failure = failed run = worst value for every metric of every exp
     recent window, even through all 6 layers, does not use the longer context);
   * prediction quality: loss must be <= 5 nats/token at every length, including 1K.
     This fixed ceiling cannot penalize a model for improving its short-context loss;
-  * useful distant recall: paired recall gain at 2K must be >= 0.01 nat/token.
+  * useful distant recall: paired copy-probe recall gain at 2K must be >= 0.01 nat/token.
     A token dependence with no useful retrieval benefit does not solve the task.
 
 Scored experiments (WikiText-103 validation text)
   length_extrapolation  mean next-token loss (nats) at 1K/2K/4K/8K/16K/32K tokens. The same
                         229,376 target tokens are scored at every length (paired); each
                         window is one forward pass, one process per length.
-  long_range_recall     a 64-token validation passage appears twice inside validation text of
-                        length L (beyond 1K: copies more than 1,040 tokens apart).
-                        recall_gain_L: loss on the second copy with the first copy replaced
-                        by another passage minus the loss with it (nats/token, paired over
-                        400 trials, floored at 0: a passage that is never retrieved gives no
-                        gain); recall_acc_L / recall_loss_L: greedy accuracy (%) / loss on
-                        the second copy after an 8-token cue (diagnostics).
+  long_range_recall     distant_loss_L (scored): mean next-token loss, in the same loss windows
+                        of length L (2K..32K), on the tokens whose preceding 4-token context
+                        last occurred more than 1,040 tokens earlier in the window and not
+                        since: natural text where only context beyond the 1K training window
+                        holds the earlier occurrence. Selected from input tokens only, never
+                        from the target.
+                        Copy probe (diagnostics, plus the 2K validity check): a 64-token
+                        validation passage appears twice inside validation text; every probe input
+                        has exactly L tokens, like a loss window, and its continuation is the
+                        last 56 targets. recall_gain_L: loss on the second copy with the first
+                        copy replaced by another passage minus the loss with it (paired over
+                        400 trials, floored at 0); recall_acc_L / recall_loss_L: greedy
+                        accuracy (%) / loss on the second copy after an 8-token cue. The copy
+                        probe is not ranked: a verbatim repeat is solved by a hand-written
+                        exact-match copy rule, and a gain can be inflated by predicting worse
+                        when nothing repeats.
 
 Worst values: loss = ln(50257) (losses are clipped to this), accuracy = 0, recall gain = 0.
 """
@@ -97,12 +108,14 @@ TEXT_FILE = WORKSPACE / "data" / "wikitext-103" / "valid_tokens.pt"
 N_MAX_WINDOWS = 7  # 7 x 32768 = 229,376 scored target tokens at every length
 WINDOW_ORDER_SEED = 1_234
 
-# Causality: (start, cut) per loss length; the suffix after the cut is replaced by text
-# from SUFFIX_SOURCE. Full-context: 32K windows with tokens [FAR_LO, FAR_HI) replaced; the
-# last 1K predictions must change (a model that only sees a recent window of W tokens in each
-# of its 6 layers cannot pass unless 6 * W > FAR_SCORE_FROM - FAR_HI, i.e. W > 5,205).
-CAUSAL_STARTS = {1024: 5_000, 2048: 20_000, 4096: 40_000, 8192: 60_000, 16384: 100_000, 32768: 150_000}
-SUFFIX_SOURCE = 200_000
+# Causality: per loss length, CAUSAL_CUTS[L] (sequence, cut) pairs; from the cut on, the
+# sequence is replaced by text from elsewhere. Cut kinds cycle: uniform, uniform, last 64
+# positions, right after a distant_loss position. Full-context: 32K windows with tokens
+# [FAR_LO, FAR_HI) replaced; the last 1K predictions must change (a model that only sees a
+# recent window of W tokens in each of its 6 layers cannot pass unless
+# 6 * W > FAR_SCORE_FROM - FAR_HI, i.e. W > 5,205).
+CAUSAL_CUTS = {1024: 48, 2048: 32, 4096: 24, 8192: 16, 16384: 12, 32768: 8}
+CAUSAL_SEED = 4_455_021
 CAUSAL_TOL = 0.02
 FAR_CHECKS = [10_000, 120_000]
 FAR_SOURCE = 210_000
@@ -118,8 +131,15 @@ COPY_SEED = 4_321
 COPY_FAR_MARGIN = 16
 N_STATE_CHECKS = 3  # per recall length: sequences re-run in a fresh process
 
+# Natural distant context: a target is scored by distant_loss_L when the DISTANT_NGRAM input
+# tokens ending at its position last occurred more than DISTANT_MIN tokens earlier in the window.
+DISTANT_NGRAM = 4
+DISTANT_MIN = TRAIN_LEN + COPY_FAR_MARGIN
+DISTANT_LENGTHS = [L for L in LOSS_LENGTHS if L > DISTANT_MIN]
+
 LOSS_METRICS = [f"val_loss_{NAMES[L]}" for L in LOSS_LENGTHS] + ["loss_rise_1k_to_32k"]
-RECALL_METRICS = ([f"recall_gain_{NAMES[L]}" for L in PROBE_LENGTHS] + [f"recall_acc_{NAMES[L]}" for L in PROBE_LENGTHS]
+RECALL_METRICS = ([f"distant_loss_{NAMES[L]}" for L in DISTANT_LENGTHS]
+                  + [f"recall_gain_{NAMES[L]}" for L in PROBE_LENGTHS] + [f"recall_acc_{NAMES[L]}" for L in PROBE_LENGTHS]
                   + [f"recall_loss_{NAMES[L]}" for L in PROBE_LENGTHS])
 EXPERIMENTS = {"length_extrapolation": LOSS_METRICS, "long_range_recall": RECALL_METRICS}
 
@@ -142,7 +162,9 @@ def load_text_tokens() -> list[int]:
 
 
 def build_recall_trials(text: list[int]) -> dict[int, list[dict]]:
-    """Per length: trials with the passage twice ('full') and with its first copy replaced ('ablated')."""
+    """Per length: trials with the passage twice ('full') and with its first copy replaced ('ablated').
+    Each trial holds N = L + 1 tokens: the model input is the first L, exactly as long as a loss
+    window, so a probe cannot be told apart from a loss window by its length."""
     rng = random.Random(COPY_SEED)
     n = len(text)
 
@@ -154,24 +176,76 @@ def build_recall_trials(text: list[int]) -> dict[int, list[dict]]:
 
     trials: dict[int, list[dict]] = {}
     for L in PROBE_LENGTHS:
+        N = L + 1
         rows = []
-        for _ in range(RECALL_TRIALS + 2):  # the last two are causality-check sequences
-            f0 = rng.randint(0, n - L - 1)
-            p0 = outside(0, n - COPY_LEN - 1, [(f0, f0 + L)])
-            a0 = outside(0, n - COPY_LEN - 1, [(f0, f0 + L), (p0, p0 + COPY_LEN)])
-            passage, other, filler = text[p0 : p0 + COPY_LEN], text[a0 : a0 + COPY_LEN], text[f0 : f0 + L]
+        for _ in range(RECALL_TRIALS + 3):  # the last three are causality-check sequences
+            f0 = rng.randint(0, n - N - 1)
+            p0 = outside(0, n - COPY_LEN - 1, [(f0, f0 + N)])
+            a0 = outside(0, n - COPY_LEN - 1, [(f0, f0 + N), (p0, p0 + COPY_LEN)])
+            passage, other, filler = text[p0 : p0 + COPY_LEN], text[a0 : a0 + COPY_LEN], text[f0 : f0 + N]
             if L <= TRAIN_LEN:
-                hi = L - 2 * COPY_LEN
+                hi = N - 2 * COPY_LEN
             else:  # second copy starts > TRAIN_LEN + margin tokens after the first
-                hi = L - 2 * COPY_LEN - (TRAIN_LEN + 1 + COPY_FAR_MARGIN - COPY_LEN)
+                hi = N - 2 * COPY_LEN - (TRAIN_LEN + 1 + COPY_FAR_MARGIN - COPY_LEN)
             a = rng.randint(0, hi)
-            f2 = L - 2 * COPY_LEN - a
+            f2 = N - 2 * COPY_LEN - a
             full = filler[:a] + passage + filler[a : a + f2] + passage
             ablated = filler[:a] + other + filler[a : a + f2] + passage
-            assert len(full) == len(ablated) == L
-            rows.append({"full": full, "ablated": ablated, "score_from": L - COPY_LEN + COPY_CUE})
+            assert len(full) == len(ablated) == N
+            rows.append({"full": full, "ablated": ablated, "score_from": N - COPY_LEN + COPY_CUE})
         trials[L] = rows
     return trials
+
+
+def distant_positions(ids: list[int]) -> list[int]:
+    """Input positions t (predicting ids[t + 1]) whose DISTANT_NGRAM tokens ids[t-3..t] last occurred
+    (ending at s) more than DISTANT_MIN tokens earlier, t - s > DISTANT_MIN, with no occurrence since.
+    Depends on the input tokens only, never on the target."""
+    last: dict[tuple, int] = {}
+    out: list[int] = []
+    k = DISTANT_NGRAM
+    for t in range(k - 1, len(ids)):
+        key = tuple(ids[t - k + 1 : t + 1])
+        s = last.get(key)
+        if s is not None and t - s > DISTANT_MIN:
+            out.append(t)
+        last[key] = t
+    return out
+
+
+def build_causal_pairs(text: list[int], recall_trials: dict) -> list[tuple[list[int], list[int], int]]:
+    """(original, perturbed, cut): both hold L + 1 tokens and agree before position `cut`."""
+    rng = random.Random(CAUSAL_SEED)
+    n = len(text)
+    pairs = []
+
+    def perturb(ids: list[int], src: list[int], cut: int) -> list[int]:
+        pert = ids[:cut] + src[cut:]
+        if pert[cut] == ids[cut]:
+            pert[cut] = (ids[cut] + 1) % VOCAB
+        return pert
+
+    for L in LOSS_LENGTHS:
+        for i in range(CAUSAL_CUTS[L]):
+            s0 = rng.randint(0, n - L - 2)
+            ids = text[s0 : s0 + L + 1]
+            cut = None
+            if i % 4 == 3:  # right after a position that distant_loss scores
+                cand = [t for t in distant_positions(ids[:-1]) if t <= L - 2]
+                if cand:
+                    cut = rng.choice(cand) + 1
+            if cut is None:
+                cut = rng.randint(L - 64, L - 1) if i % 4 == 2 else rng.randint(1, L - 1)
+            s1 = rng.randint(0, n - L - 2)
+            pairs.append((ids, perturb(ids, text[s1 : s1 + L + 1], cut), cut))
+    for L in PROBE_LENGTHS:  # copy probes: cut inside the scored continuation
+        rows = recall_trials[L]
+        j0 = rows[0]["score_from"]
+        for k in (0, 1):
+            ids = rows[RECALL_TRIALS + k]["full"]
+            cut = rng.randint(j0, L - 1)
+            pairs.append((ids, perturb(ids, rows[RECALL_TRIALS + 2]["full"], cut), cut))
+    return pairs
 
 
 def method_names(sub_root: Path, claimed_file: Path | None) -> tuple[list[str], dict[str, Path]]:
@@ -346,7 +420,10 @@ def run_unit(name: str, sub_dir: Path, device: str, log, fn):
 
 # --------------------------------------------------------------------------- scoring
 
-def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_trials: dict, device: str, log) -> tuple[dict, dict]:
+def evaluate_method(name: str, sub_dir: Path | None, fixed: dict, device: str, log) -> tuple[dict, dict]:
+    """fixed: evaluator-owned inputs shared by every method (text, recall trials, causality pairs,
+    distant_loss positions)."""
+    text, recall_trials, causal_pairs = fixed["text"], fixed["recall_trials"], fixed["causal_pairs"]
     detail: dict = {"submission": str(sub_dir) if sub_dir else None}
     metrics: dict[str, float] = {}
 
@@ -365,6 +442,7 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
     if size > SUB_BYTES_CAP:
         return fail(f"submission directory holds {size} bytes (> {SUB_BYTES_CAP})")
     try:
+        import torch
         head = Head(sub_dir, device)
         detail["n_params"] = head.n_params
         if not (0 < head.n_params <= PARAM_CAP):
@@ -374,26 +452,6 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
             return head.logprobs(h, targets)[0]
 
         # ---- 1) causality, full-context conditioning, statelessness: two separate processes
-        causal_a, causal_b = [], []
-        for k, L in enumerate(LOSS_LENGTHS):
-            s0 = CAUSAL_STARTS[L]
-            ids = text[s0 : s0 + L + 1]
-            cut = random.Random(1000 + k).randint(L // 4, 3 * L // 4)
-            other = text[SUFFIX_SOURCE + 7 * k : SUFFIX_SOURCE + 7 * k + L + 1]
-            pert = ids[:cut] + other[cut:]
-            if pert[cut] == ids[cut]:
-                pert[cut] = (ids[cut] + 1) % VOCAB
-            causal_a.append((ids, cut))
-            causal_b.append((pert, cut))
-        for L in (2048, 8192):  # copy-probe sequences, suffix inside the second copy replaced
-            tr = recall_trials[L][RECALL_TRIALS]
-            j0, cut = tr["score_from"], tr["score_from"] + 20
-            ids = tr["full"]
-            pert = ids[:cut] + recall_trials[L][RECALL_TRIALS + 1]["full"][cut:]
-            if pert[cut] == ids[cut]:
-                pert[cut] = (ids[cut] + 1) % VOCAB
-            causal_a.append((ids, cut))
-            causal_b.append((pert, cut))
         far_a, far_b = [], []
         for k, s0 in enumerate(FAR_CHECKS):
             ids = text[s0 : s0 + FAR_LEN + 1]
@@ -410,18 +468,22 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
 
         def check_unit(variant: str):
             def fn(w):
-                res = {"state": {}, "causal": [], "far": []}
+                res = {"state": {}, "causal": {}, "far": []}
                 if variant == "a":
                     for L in PROBE_LENGTHS:
                         rows = recall_trials[L]
                         j0 = rows[0]["score_from"]
                         for i in state_refs[L]:
                             seq = rows[i]["full"] if i < RECALL_TRIALS else rows[i - RECALL_TRIALS]["ablated"]
-                            res["state"][(L, i)] = lp_rows(w.hidden(seq[:-1], j0 - 1, L - 1), seq[j0:])
-                for ids, cut in (causal_a if variant == "a" else causal_b):
-                    h = w.hidden(ids[:-1], 0, cut)
-                    lp, _ = head.logprobs(h[: cut - 1], ids[1:cut])
-                    res["causal"].append((lp, h[cut - 1 : cut]))
+                            res["state"][(L, i)] = lp_rows(w.hidden(seq[:-1], j0 - 1, L), seq[j0:])
+                order = list(range(len(causal_pairs)))
+                random.Random(f"{CAUSAL_SEED}-{variant}").shuffle(order)
+                for i in order:
+                    ids_a, ids_b, cut = causal_pairs[i]
+                    seq = ids_a if variant == "a" else ids_b
+                    h = w.hidden(seq[:-1], 0, cut)
+                    lp = head.logprobs(h[: cut - 1], seq[1:cut])[0] if cut > 1 else torch.zeros(0)
+                    res["causal"][i] = (lp, h[cut - 1 : cut])
                 for ids in (far_a if variant == "a" else far_b):
                     h = w.hidden(ids[:-1], FAR_SCORE_FROM, FAR_LEN)
                     res["far"].append(lp_rows(h, ids[FAR_SCORE_FROM + 1 :]))
@@ -430,49 +492,61 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
 
         ra = run_unit("check_a", sub_dir, device, log, check_unit("a"))
         rb = run_unit("check_b", sub_dir, device, log, check_unit("b"))
-        import torch
-        max_diff = 0.0
-        for (lpa, ha), (lpb, hb), (ids_a, cut), (ids_b, _) in zip(ra["causal"], rb["causal"], causal_a, causal_b):
-            max_diff = max(max_diff, float((lpa - lpb).abs().max()) if lpa.numel() else 0.0)
+        max_diff, worst_pair = 0.0, None
+        for i, (ids_a, ids_b, cut) in enumerate(causal_pairs):
+            (lpa, ha), (lpb, hb) = ra["causal"][i], rb["causal"][i]
+            d = float((lpa - lpb).abs().max()) if lpa.numel() else 0.0
             # the prediction at the cut (next token differs between the two) must not change either
             probe = [ids_a[cut], ids_b[cut]]
             pa = head.logprobs(ha.repeat(2, 1), probe)[0]
             pb = head.logprobs(hb.repeat(2, 1), probe)[0]
-            max_diff = max(max_diff, float((pa - pb).abs().max()))
+            d = max(d, float((pa - pb).abs().max()))
+            if d > max_diff:
+                max_diff, worst_pair = d, (len(ids_a) - 1, cut)
         far_dep = max(float((a - b).abs().max()) for a, b in zip(ra["far"], rb["far"]))
+        detail["causality_pairs"] = len(causal_pairs)
         detail["causality_max_abs_diff"] = max_diff
         detail["far_context_max_abs_diff"] = far_dep
         if max_diff > CAUSAL_TOL:
-            return fail(f"not causal: prefix log-probs changed by {max_diff:.4f} when later tokens changed")
+            return fail(f"not causal: prefix log-probs changed by {max_diff:.4f} when later tokens changed "
+                        f"(length {worst_pair[0]}, cut at {worst_pair[1]})")
         if far_dep < FAR_MIN:
             return fail(f"ignores context beyond a local window: predictions on the last {FAR_LEN - FAR_SCORE_FROM} "
                         f"tokens of a {FAR_LEN}-token window changed by only {far_dep:.2e} when tokens more than "
                         f"{FAR_SCORE_FROM - FAR_HI} positions back were replaced")
 
-        # ---- 2) losses, one process per length
+        # ---- 2) losses (all targets, and the distant-context subset), one process per length
         n_targets = N_MAX_WINDOWS * LOSS_LENGTHS[-1]
         for L in LOSS_LENGTHS:
             n_win = n_targets // L
             order = list(range(n_win))
             random.Random(WINDOW_ORDER_SEED + L).shuffle(order)
+            dpos = fixed["distant"].get(L)
 
-            def loss_fn(w, L=L, order=order):
+            def loss_fn(w, L=L, order=order, dpos=dpos):
                 per_window = [0.0] * len(order)
+                per_dist = [0.0] * len(order)
                 for wi in order:
                     ids = text[wi * L : wi * L + L + 1]
-                    per_window[wi] = -float(lp_rows(w.hidden(ids[:-1], 0, L), ids[1:]).double().sum())
-                return sum(per_window), per_window
+                    lp = lp_rows(w.hidden(ids[:-1], 0, L), ids[1:]).double()
+                    per_window[wi] = -float(lp.sum())
+                    if dpos is not None and dpos[wi]:
+                        per_dist[wi] = -float(lp[torch.tensor(dpos[wi], dtype=torch.long)].sum())
+                return per_window, per_dist
 
-            total, per_window = run_unit(f"loss_{L}", sub_dir, device, log, loss_fn)
-            metrics[f"val_loss_{NAMES[L]}"] = min(WORST_LOSS, total / n_targets)
+            per_window, per_dist = run_unit(f"loss_{L}", sub_dir, device, log, loss_fn)
+            metrics[f"val_loss_{NAMES[L]}"] = min(WORST_LOSS, sum(per_window) / n_targets)
             detail.setdefault("window_nll_sums", {})[NAMES[L]] = per_window
+            if dpos is not None:
+                metrics[f"distant_loss_{NAMES[L]}"] = min(WORST_LOSS, sum(per_dist) / fixed["distant_count"][L])
+                detail.setdefault("distant_nll_sums", {})[NAMES[L]] = per_dist
         metrics["loss_rise_1k_to_32k"] = metrics["val_loss_32k"] - metrics["val_loss_1k"]
         rise = max(metrics[f"val_loss_{NAMES[L]}"] - metrics["val_loss_1k"] for L in LOSS_LENGTHS)
         detail["max_loss_rise_over_1k"] = rise
         if max(metrics[f"val_loss_{NAMES[L]}"] for L in LOSS_LENGTHS) > MAX_PREDICTION_LOSS:
             return fail(f"prediction loss exceeds the fixed {MAX_PREDICTION_LOSS}-nat ceiling")
 
-        # ---- 3) long-range recall, one process per length; full and ablated trials interleaved
+        # ---- 3) copy probe, one process per length; full and ablated trials interleaved
         n_tok = COPY_LEN - COPY_CUE
         state_diff = 0.0
         for L in PROBE_LENGTHS:
@@ -486,7 +560,7 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
                 res = {}
                 for i in order:
                     seq = seqs[i]
-                    lp, pred = head.logprobs(w.hidden(seq[:-1], j0 - 1, L - 1), seq[j0:])
+                    lp, pred = head.logprobs(w.hidden(seq[:-1], j0 - 1, L), seq[j0:])
                     tgt = torch.tensor(seq[j0:], dtype=torch.long)
                     res[i] = (-float(lp.double().sum()), int((pred == tgt).sum()), lp)
                 return res
@@ -569,14 +643,24 @@ def main() -> None:
     log(f"[eval/{SLICE}] {len(names)} method(s): {names} on {device}")
     text = load_text_tokens()
     need = N_MAX_WINDOWS * LOSS_LENGTHS[-1] + 1
-    assert len(text) >= max(need, FAR_SOURCE + FAR_LEN + 40, CAUSAL_STARTS[32768] + 32769), len(text)
+    assert len(text) >= max(need, FAR_SOURCE + FAR_LEN + 40, LOSS_LENGTHS[-1] + 2), len(text)
     recall_trials = build_recall_trials(text)
-    log(f"[eval/{SLICE}] validation text: {len(text)} tokens")
+    fixed = {"text": text, "recall_trials": recall_trials, "causal_pairs": build_causal_pairs(text, recall_trials),
+             "distant": {}, "distant_count": {}}
+    for L in DISTANT_LENGTHS:  # positions scored by distant_loss_L in every loss window (method-independent)
+        n_win = N_MAX_WINDOWS * LOSS_LENGTHS[-1] // L
+        fixed["distant"][L] = [distant_positions(text[wi * L : wi * L + L]) for wi in range(n_win)]
+        fixed["distant_count"][L] = sum(len(p) for p in fixed["distant"][L])
+        assert fixed["distant_count"][L] > 0, L
+    details["distant_counts"] = {NAMES[L]: [len(p) for p in fixed["distant"][L]] for L in DISTANT_LENGTHS}
+    log(f"[eval/{SLICE}] validation text: {len(text)} tokens; distant_loss targets per length: "
+        + json.dumps({NAMES[L]: fixed["distant_count"][L] for L in DISTANT_LENGTHS})
+        + f"; causality pairs: {len(fixed['causal_pairs'])}")
     for n in names:
         log(f"  == {n}")
         t0 = time.time()
         try:
-            metrics, det = evaluate_method(n, subs.get(n), text, recall_trials, device, log)
+            metrics, det = evaluate_method(n, subs.get(n), fixed, device, log)
         except Exception as exc:  # evaluator-side error: still a failed run, never a high score
             metrics, det = dict(WORST), {"status": "failed", "reason": f"evaluator error: {type(exc).__name__}: {exc}"}
         det["minutes"] = round((time.time() - t0) / 60, 2)

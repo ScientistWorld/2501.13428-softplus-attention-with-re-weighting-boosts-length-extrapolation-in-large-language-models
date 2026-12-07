@@ -1,0 +1,402 @@
+{
+  "_paper_reported": {
+    "length_extrapolation": {
+      "description": "Validation loss at different sequence lengths (Table 1). Trained on GPT-2-124M with FineWeb-10B at 1K seq len. Lower is better.",
+      "weight": 0.4,
+      "primary_metric": "loss_range_1k_to_8k",
+      "metrics": {
+        "val_loss_1k": {
+          "higher_is_better": false,
+          "coefficient": -1.0
+        },
+        "val_loss_2k": {
+          "higher_is_better": false,
+          "coefficient": -0.8
+        },
+        "val_loss_4k": {
+          "higher_is_better": false,
+          "coefficient": -0.6
+        },
+        "val_loss_8k": {
+          "higher_is_better": false,
+          "coefficient": -1.0
+        },
+        "loss_range_1k_to_8k": {
+          "higher_is_better": false,
+          "coefficient": -3.0
+        },
+        "loss_range_train_1k_to_4k": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "relative_loss_increase_train_1k_to_4k": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "loss_range_test_2k_to_8k": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "relative_loss_increase_test_2k_to_8k": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "loss_slope_per_1k_train": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "loss_slope_per_1k_test": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "cross_slice_slope_gap": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary cross-slice consistency diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        }
+      },
+      "results": {
+        "softmax": {
+          "type": "baseline",
+          "val_loss_1k": 3.1911,
+          "val_loss_2k": 4.1662,
+          "val_loss_4k": 5.4513,
+          "val_loss_8k": 6.2823,
+          "loss_range_1k_to_8k": 3.0912
+        },
+        "lssa": {
+          "type": "proposed",
+          "val_loss_1k": 3.1905,
+          "val_loss_2k": 4.1301,
+          "val_loss_4k": 5.296,
+          "val_loss_8k": 5.9403,
+          "loss_range_1k_to_8k": 2.7498
+        },
+        "lssar_p3": {
+          "type": "proposed",
+          "val_loss_1k": 3.1782,
+          "val_loss_2k": 4.2383,
+          "val_loss_4k": 5.4056,
+          "val_loss_8k": 6.3007,
+          "loss_range_1k_to_8k": 3.1225
+        },
+        "lssar_p15": {
+          "type": "proposed",
+          "val_loss_1k": 3.1905,
+          "val_loss_2k": 3.193,
+          "val_loss_4k": 3.2291,
+          "val_loss_8k": 3.3171,
+          "loss_range_1k_to_8k": 0.1266
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "description": "Passkey retrieval accuracy (%). LSSAR (p=15) vs Softmax. Higher is better.",
+      "weight": 0.3,
+      "primary_metric": "accuracy_4k",
+      "metrics": {
+        "accuracy_1k": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "accuracy_1k5": {
+          "higher_is_better": true,
+          "coefficient": 1.5
+        },
+        "accuracy_4k": {
+          "higher_is_better": true,
+          "coefficient": 2.0
+        },
+        "accuracy_8k": {
+          "higher_is_better": true,
+          "coefficient": 2.0
+        },
+        "train_accuracy_avg_1k_1k5": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "train_passkey_stability_1k_to_1k5": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "test_accuracy_avg_4k_8k": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "test_passkey_decay_1k5_to_8k": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        }
+      },
+      "results": {
+        "softmax": {
+          "type": "baseline",
+          "accuracy_1k": 64.0,
+          "accuracy_1k5": 0.0,
+          "accuracy_4k": 0.0,
+          "accuracy_8k": 0.0
+        },
+        "lssar_p15": {
+          "type": "proposed",
+          "accuracy_1k": 86.0,
+          "accuracy_1k5": 45.0,
+          "accuracy_4k": 20.0,
+          "accuracy_8k": 5.0
+        }
+      }
+    },
+    "downstream_tasks": {
+      "description": "Zero-shot downstream task performance (GPT-2-124M, FineWeb-10B). Higher is better for all.",
+      "weight": 0.3,
+      "primary_metric": "arc_e",
+      "metrics": {
+        "arc_e": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "arc_c": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "hellaswag": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "piqa": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "mmlu": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "sciq": {
+          "higher_is_better": true,
+          "coefficient": 0.8
+        },
+        "summscreen": {
+          "higher_is_better": true,
+          "coefficient": 1.5
+        },
+        "train_downstream_avg_common": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "train_downstream_min_common": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Auxiliary visible-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "test_downstream_avg_rare": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        },
+        "test_downstream_spread_rare": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Auxiliary held-out-slice diagnostic. Kept for train/test split inspection only; not part of the public gym objective."
+        }
+      },
+      "results": {
+        "softmax": {
+          "type": "baseline",
+          "arc_e": 39.77,
+          "arc_c": 23.72,
+          "hellaswag": 32.42,
+          "piqa": 64.09,
+          "mmlu": 22.97,
+          "sciq": 60.6,
+          "summscreen": 1.682
+        },
+        "lssar_p15": {
+          "type": "proposed",
+          "arc_e": 40.57,
+          "arc_c": 22.61,
+          "hellaswag": 33.03,
+          "piqa": 65.34,
+          "mmlu": 22.97,
+          "sciq": 62.1,
+          "summscreen": 6.309
+        }
+      }
+    }
+  },
+  "_setup": "Scaled reproduction: authors released 45M backbone; WikiText-103, 4000 x 128 x 1024 training tokens, dropout 0.1. Active results are measured scaled hidden-test references, not the paper numbers. Original paper settings and all reported numbers are preserved under _paper_reported. No score measures agreement with those numbers.",
+  "experiments": {
+    "length_extrapolation": {
+      "description": "Paired next-token NLL at 1K to 32K, same targets across lengths. Includes training-length quality. Lower is better.",
+      "weight": 0.6,
+      "primary_metric": "val_loss_32k",
+      "metrics": {
+        "val_loss_1k": {
+          "higher_is_better": false,
+          "coefficient": 2
+        },
+        "val_loss_2k": {
+          "higher_is_better": false,
+          "coefficient": 0.5
+        },
+        "val_loss_4k": {
+          "higher_is_better": false,
+          "coefficient": 0.5
+        },
+        "val_loss_8k": {
+          "higher_is_better": false,
+          "coefficient": 1
+        },
+        "val_loss_16k": {
+          "higher_is_better": false,
+          "coefficient": 1
+        },
+        "val_loss_32k": {
+          "higher_is_better": false,
+          "coefficient": 1
+        },
+        "loss_rise_1k_to_32k": {
+          "higher_is_better": false,
+          "coefficient": 0,
+          "description": "Signed diagnostic only; never scored because improving 1K must not hurt rank."
+        }
+      },
+      "results": {
+        "lssar_p15": {
+          "type": "proposed",
+          "val_loss_1k": 3.425489203142469,
+          "val_loss_2k": 3.3875395106301274,
+          "val_loss_4k": 3.385187211140396,
+          "val_loss_8k": 3.4145294722687956,
+          "val_loss_16k": 3.470546311931926,
+          "val_loss_32k": 3.5338402457095643,
+          "loss_rise_1k_to_32k": 0.10835104256709549
+        },
+        "softmax": {
+          "type": "baseline",
+          "val_loss_1k": 10.82490511970208,
+          "val_loss_2k": 10.82490511970208,
+          "val_loss_4k": 10.82490511970208,
+          "val_loss_8k": 10.82490511970208,
+          "val_loss_16k": 10.82490511970208,
+          "val_loss_32k": 10.82490511970208,
+          "loss_rise_1k_to_32k": 10.82490511970208
+        }
+      }
+    },
+    "long_range_recall": {
+      "description": "Paired improvement in copy continuation NLL due to an earlier passage, beyond the 1K training window. Higher is better. Natural text and passage identities are held out; accuracy and full loss are diagnostics.",
+      "weight": 0.4,
+      "primary_metric": "recall_gain_2k",
+      "metrics": {
+        "recall_gain_1k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_gain_2k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_gain_4k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_gain_8k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_gain_16k": {
+          "higher_is_better": true,
+          "coefficient": 1
+        },
+        "recall_acc_1k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_2k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_4k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_8k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_acc_16k": {
+          "higher_is_better": true,
+          "coefficient": 0
+        },
+        "recall_loss_1k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_2k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_4k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_8k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        },
+        "recall_loss_16k": {
+          "higher_is_better": false,
+          "coefficient": 0
+        }
+      },
+      "results": {
+        "lssar_p15": {
+          "type": "proposed",
+          "recall_gain_1k": 1.2270012440948177,
+          "recall_gain_2k": 0.07729516000127479,
+          "recall_gain_4k": 0.01905403560855401,
+          "recall_gain_8k": 0.004878120398266184,
+          "recall_gain_16k": 0.0017161191276988674,
+          "recall_acc_1k": 45.767857142857146,
+          "recall_acc_2k": 31.785714285714285,
+          "recall_acc_4k": 30.334821428571427,
+          "recall_acc_8k": 30.446428571428573,
+          "recall_acc_16k": 28.459821428571427,
+          "recall_loss_1k": 3.026754387741968,
+          "recall_loss_2k": 4.242360976249955,
+          "recall_loss_4k": 4.457679188438437,
+          "recall_loss_8k": 4.542248873245629,
+          "recall_loss_16k": 4.696467952042801
+        },
+        "softmax": {
+          "type": "baseline",
+          "recall_gain_1k": 0.0,
+          "recall_gain_2k": 0.0,
+          "recall_gain_4k": 0.0,
+          "recall_gain_8k": 0.0,
+          "recall_gain_16k": 0.0,
+          "recall_acc_1k": 0.0,
+          "recall_acc_2k": 0.0,
+          "recall_acc_4k": 0.0,
+          "recall_acc_8k": 0.0,
+          "recall_acc_16k": 0.0,
+          "recall_loss_1k": 10.82490511970208,
+          "recall_loss_2k": 10.82490511970208,
+          "recall_loss_4k": 10.82490511970208,
+          "recall_loss_8k": 10.82490511970208,
+          "recall_loss_16k": 10.82490511970208
+        }
+      }
+    }
+  }
+}

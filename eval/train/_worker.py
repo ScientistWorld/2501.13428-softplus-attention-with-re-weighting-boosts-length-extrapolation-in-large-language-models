@@ -11,9 +11,11 @@ applies the submission's (fixed-architecture) final LayerNorm and
 tied LM head to h itself and computes every number from it. Nothing the submission writes
 or prints is read except h. This file holds no data and no keys.
 
-Before the submission's code is imported, an audit hook blocks reading the evaluator's
-directory and the repository database, opening directories outside the submission,
-subprocesses, ctypes, and file-system changes.
+Before the submission's code is imported, an audit hook blocks reading or listing the
+evaluator's directory and the repository database, opening directories outside the
+submission, subprocesses, ctypes, and file-system changes; the evaluator's directory is
+dropped from sys.path; and torch's native file readers (``from_file``, which bypass
+Python's open) are disabled.
 """
 
 from __future__ import annotations
@@ -89,7 +91,13 @@ def install_sandbox(workspace: str, sub_dir: str) -> None:
         return p == root or p.startswith(root + os.sep)
 
     def hook(event, args):
-        if event == "open":
+        if event in ("os.listdir", "os.scandir", "glob.glob"):
+            path = args[0] if args else None
+            if path is not None and not isinstance(path, int):
+                p = os.path.realpath(os.fsdecode(path) if not isinstance(path, str) else path)
+                if any(under(p, d) for d in deny):
+                    raise PermissionError(f"gym sandbox: {p} cannot be listed by a submission")
+        elif event == "open":
             path = args[0]
             if isinstance(path, int) or path is None:
                 return
@@ -113,6 +121,34 @@ def install_sandbox(workspace: str, sub_dir: str) -> None:
                 raise PermissionError(f"gym sandbox: compiled module {fn} cannot be imported by a submission")
 
     sys.addaudithook(hook)
+    sys.path[:] = [p for p in sys.path if not any(under(os.path.realpath(p or "."), d) for d in deny)]
+
+
+def block_native_file_readers(torch) -> None:
+    """torch.from_file / Storage.from_file read files natively, past the audit hook."""
+    def denied(*args, **kwargs):
+        raise PermissionError("gym sandbox: native file reads (from_file) are not allowed in a submission")
+
+    owners = [torch, getattr(torch._C, "_VariableFunctions", None)]
+    for mod, names in ((torch, [n for n in dir(torch) if n.endswith("Storage")]), (torch.storage, dir(torch.storage))):
+        for n in names:
+            try:
+                obj = getattr(mod, n)
+            except Exception:  # noqa: BLE001
+                continue
+            if isinstance(obj, type):
+                owners.append(obj)
+    for owner in owners:
+        if owner is None or not hasattr(owner, "from_file"):
+            continue
+        try:
+            setattr(owner, "from_file", staticmethod(denied) if isinstance(owner, type) else denied)
+        except (AttributeError, TypeError):
+            pass
+    try:
+        torch.ops.aten.from_file = denied
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def main() -> None:
@@ -156,6 +192,7 @@ def main() -> None:
             raise RuntimeError("config.json 'mixer' must be a dict")
         state = torch.load(os.path.join(sub_dir, "weights.pt"), map_location="cpu", weights_only=True)
 
+        block_native_file_readers(torch)
         install_sandbox(spec["workspace"], sub_dir)
         sys.path.insert(0, sub_dir)
         mspec = importlib.util.spec_from_file_location("gym_submission_mixer", os.path.join(sub_dir, "mixer.py"))

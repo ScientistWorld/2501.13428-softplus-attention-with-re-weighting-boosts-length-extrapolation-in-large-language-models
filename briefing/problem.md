@@ -20,4 +20,4 @@ A successful solution should:
 4. Remain numerically stable during training and inference.
 5. Avoid pathological position bias so relevant long-range tokens remain accessible.
 
-The packaged gym tests prediction through 32K and paired natural-text recall through 16K. It preserves short-context prediction as a scored constraint. It uses real held-out English articles rather than a synthetic generating rule. See `evaluation.md` for the fixed task and interface; paper benchmarks not implemented here are not ranking targets.
+The packaged gym tests prediction through 32K, overall and on the natural tokens whose earlier context lies beyond the training window. It preserves short-context prediction as a scored constraint. It uses real held-out English articles rather than a synthetic generating rule; a synthetic copy probe only checks that distant context is used at all. See `evaluation.md` for the fixed task and interface; paper benchmarks not implemented here are not ranking targets.
