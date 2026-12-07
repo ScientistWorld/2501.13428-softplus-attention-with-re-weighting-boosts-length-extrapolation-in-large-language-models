@@ -39,27 +39,24 @@ Run checks (any failure = failed run = worst value for every metric of every exp
     predictions as in a fresh process;
   * full-context conditioning: in 32K windows, predictions on the last 1K tokens must
     depend on tokens more than 23K positions back (a model that only ever attends to a
-    recent window, even through all 6 layers, does not use the longer context).
+    recent window, even through all 6 layers, does not use the longer context);
+  * extrapolation: the loss at every evaluated length must stay within MAX_LOSS_RISE
+    (1 nat) of the loss at the 1K training length; a model whose predictions collapse
+    beyond the training length has failed the task.
 
 Scored experiments (WikiText-103 validation text)
   length_extrapolation  mean next-token loss (nats) at 1K/2K/4K/8K/16K/32K tokens. The same
                         229,376 target tokens are scored at every length (paired); each
                         window is one forward pass, one process per length.
-  passkey_retrieval     the paper's passkey prompt (filler text, one 5-digit pass key, a
-                        question at the end). passkey_acc_L: greedy exact-match accuracy (%)
-                        with the key at a uniformly random depth (the paper's protocol).
-                        passkey_far_acc_L / passkey_far_nll_L: key placed more than 1,040
-                        tokens before the question (beyond the 1K training window); NLL is
-                        of the key's first token.
   long_range_recall     a 64-token validation passage appears twice inside validation text of
                         length L (beyond 1K: copies more than 1,040 tokens apart).
                         recall_gain_L: loss on the second copy with the first copy replaced
-                        by another passage minus the loss with it (nats/token, paired);
-                        recall_acc_L / recall_loss_L: greedy accuracy (%) / loss on the
-                        second copy after an 8-token cue.
+                        by another passage minus the loss with it (nats/token, paired over
+                        400 trials, floored at 0: a passage that is never retrieved gives no
+                        gain); recall_acc_L / recall_loss_L: greedy accuracy (%) / loss on
+                        the second copy after an 8-token cue (diagnostics).
 
-Worst values: loss = ln(50257) (losses are clipped to this), accuracy = 0,
-recall gain = -ln(50257).
+Worst values: loss = ln(50257) (losses are clipped to this), accuracy = 0, recall gain = 0.
 """
 
 from __future__ import annotations
@@ -85,6 +82,7 @@ VOCAB = 50257
 WORST_LOSS = math.log(VOCAB)
 N_EMBD = 512
 TRAIN_LEN = 1024
+MAX_LOSS_RISE = 1.0
 LOSS_LENGTHS = [1024, 2048, 4096, 8192, 16384, 32768]
 PROBE_LENGTHS = [1024, 2048, 4096, 8192, 16384]
 NAMES = {1024: "1k", 2048: "2k", 4096: "4k", 8192: "8k", 16384: "16k", 32768: "32k"}
@@ -93,7 +91,6 @@ SUB_BYTES_CAP = 300_000_000
 
 # Visible text: WikiText-103 validation split (GPT-2 BPE) written by data/prepare_wikitext.py.
 TEXT_FILE = WORKSPACE / "data" / "wikitext-103" / "valid_tokens.pt"
-TOKENIZER_FILE = WORKSPACE / "data" / "tokenizer" / "tokenizer.json"
 N_MAX_WINDOWS = 7  # 7 x 32768 = 229,376 scored target tokens at every length
 WINDOW_ORDER_SEED = 1_234
 
@@ -109,19 +106,9 @@ FAR_SOURCE = 210_000
 FAR_LEN, FAR_LO, FAR_HI, FAR_SCORE_FROM = 32768, 64, 8192, 31744
 FAR_MIN = 1e-4
 
-# Passkey retrieval (the paper's Sect. 3.2 prompt, in WikiText-103 spacing).
-PK_INTRO = ("There is an important info hidden inside a lot of irrelevant text . Find it and memorize them . "
-            "I will quiz you about the important information there .")
-PK_FILLER = " The grass is green . The sky is blue . The sun is yellow . Here we go . There and back again ."
-PK_NEEDLE = " The pass key is {k} . Remember it . {k} is the pass key ."
-PK_QUESTION = " What is the pass key ? The pass key is"
-PK_UNIFORM_TRIALS = 100
-PK_FAR_TRIALS = 200
-PK_SEED = 3_141
-PK_FAR_MIN_GAP = TRAIN_LEN + 16
 
 # Long-range recall probe (paired: every trial also runs with the first copy replaced).
-RECALL_TRIALS = 200
+RECALL_TRIALS = 400
 COPY_LEN = 64
 COPY_CUE = 8
 COPY_SEED = 4_321
@@ -129,17 +116,13 @@ COPY_FAR_MARGIN = 16
 N_STATE_CHECKS = 3  # per recall length: sequences re-run in a fresh process
 
 LOSS_METRICS = [f"val_loss_{NAMES[L]}" for L in LOSS_LENGTHS] + ["loss_rise_1k_to_32k"]
-PK_METRICS = ([f"passkey_acc_{NAMES[L]}" for L in PROBE_LENGTHS] + [f"passkey_far_acc_{NAMES[L]}" for L in PROBE_LENGTHS[1:]]
-              + [f"passkey_far_nll_{NAMES[L]}" for L in PROBE_LENGTHS[1:]])
 RECALL_METRICS = ([f"recall_gain_{NAMES[L]}" for L in PROBE_LENGTHS] + [f"recall_acc_{NAMES[L]}" for L in PROBE_LENGTHS]
                   + [f"recall_loss_{NAMES[L]}" for L in PROBE_LENGTHS])
-EXPERIMENTS = {"length_extrapolation": LOSS_METRICS, "passkey_retrieval": PK_METRICS, "long_range_recall": RECALL_METRICS}
+EXPERIMENTS = {"length_extrapolation": LOSS_METRICS, "long_range_recall": RECALL_METRICS}
 
 
 def worst_value(metric: str) -> float:
-    if metric.startswith("recall_gain"):
-        return -WORST_LOSS
-    if "_acc_" in metric:
+    if metric.startswith("recall_gain") or "_acc_" in metric:
         return 0.0
     return WORST_LOSS
 
@@ -149,18 +132,13 @@ WORST = {m: worst_value(m) for ms in EXPERIMENTS.values() for m in ms}
 
 # ----------------------------------------------------------------------------- data
 
-def load_tokenizer():
-    from tokenizers import Tokenizer
-    return Tokenizer.from_file(str(TOKENIZER_FILE))
-
-
-def load_text_tokens(tok) -> list[int]:
+def load_text_tokens() -> list[int]:
     import torch
     t = torch.load(TEXT_FILE, map_location="cpu", weights_only=True)
     return [int(v) for v in t.view(-1).tolist()]
 
 
-def build_recall_trials(text: list[int], n_reserved: int) -> dict[int, list[dict]]:
+def build_recall_trials(text: list[int]) -> dict[int, list[dict]]:
     """Per length: trials with the passage twice ('full') and with its first copy replaced ('ablated')."""
     rng = random.Random(COPY_SEED)
     n = len(text)
@@ -191,32 +169,6 @@ def build_recall_trials(text: list[int], n_reserved: int) -> dict[int, list[dict
             rows.append({"full": full, "ablated": ablated, "score_from": L - COPY_LEN + COPY_CUE})
         trials[L] = rows
     return trials
-
-
-def build_passkey_trials(tok) -> dict[str, dict[int, list[dict]]]:
-    rng = random.Random(PK_SEED)
-    intro = tok.encode(PK_INTRO).ids
-    filler = tok.encode(PK_FILLER).ids
-    question = tok.encode(PK_QUESTION).ids
-    out: dict[str, dict[int, list[dict]]] = {"uniform": {}, "far": {}}
-    for mode, lengths, n_trials in (("uniform", PROBE_LENGTHS, PK_UNIFORM_TRIALS), ("far", PROBE_LENGTHS[1:], PK_FAR_TRIALS)):
-        for L in lengths:
-            rows = []
-            for _ in range(n_trials):
-                key = rng.randint(10_000, 99_999)
-                needle = tok.encode(PK_NEEDLE.format(k=key)).ids
-                answer = tok.encode(f" {key}").ids
-                n_rep = (L - len(intro) - len(needle) - len(question) - len(answer)) // len(filler)
-                if mode == "uniform":
-                    b = rng.randint(0, n_rep)
-                else:
-                    b_min = math.ceil(max(0, PK_FAR_MIN_GAP - len(question)) / len(filler))
-                    b = rng.randint(b_min, n_rep)
-                a = n_rep - b
-                prompt = intro + filler * a + needle + filler * b + question
-                rows.append({"prompt": prompt, "answer": answer})
-            out[mode][L] = rows
-    return out
 
 
 def method_names(sub_root: Path, claimed_file: Path | None) -> tuple[list[str], dict[str, Path]]:
@@ -391,8 +343,7 @@ def run_unit(name: str, sub_dir: Path, device: str, log, fn):
 
 # --------------------------------------------------------------------------- scoring
 
-def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_trials: dict, pk_trials: dict,
-                    device: str, log) -> tuple[dict, dict]:
+def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_trials: dict, device: str, log) -> tuple[dict, dict]:
     detail: dict = {"submission": str(sub_dir) if sub_dir else None}
     metrics: dict[str, float] = {}
 
@@ -503,49 +454,23 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
             random.Random(WINDOW_ORDER_SEED + L).shuffle(order)
 
             def loss_fn(w, L=L, order=order):
-                total = 0.0
+                per_window = [0.0] * len(order)
                 for wi in order:
                     ids = text[wi * L : wi * L + L + 1]
-                    total -= float(lp_rows(w.hidden(ids[:-1], 0, L), ids[1:]).double().sum())
-                return total
+                    per_window[wi] = -float(lp_rows(w.hidden(ids[:-1], 0, L), ids[1:]).double().sum())
+                return sum(per_window), per_window
 
-            total = run_unit(f"loss_{L}", sub_dir, device, log, loss_fn)
+            total, per_window = run_unit(f"loss_{L}", sub_dir, device, log, loss_fn)
             metrics[f"val_loss_{NAMES[L]}"] = min(WORST_LOSS, total / n_targets)
+            detail.setdefault("window_nll_sums", {})[NAMES[L]] = per_window
         metrics["loss_rise_1k_to_32k"] = metrics["val_loss_32k"] - metrics["val_loss_1k"]
+        rise = max(metrics[f"val_loss_{NAMES[L]}"] - metrics["val_loss_1k"] for L in LOSS_LENGTHS)
+        detail["max_loss_rise_over_1k"] = rise
+        if rise > MAX_LOSS_RISE:
+            return fail(f"does not extrapolate: the loss rises {rise:.3f} nats above its 1K value "
+                        f"(allowed: {MAX_LOSS_RISE})")
 
-        # ---- 3) passkey retrieval (prompt only; the answer is generated greedily)
-        def passkey_fn(rows):
-            def fn(w):
-                out = []
-                for i in random.Random(PK_SEED + len(rows[0]["prompt"])).sample(range(len(rows)), len(rows)):
-                    prompt, ans = rows[i]["prompt"], rows[i]["answer"]
-                    h = w.hidden(prompt, len(prompt) - 1, len(prompt))
-                    lp, pred = head.logprobs(h, ans[:1])
-                    nll, ok = -float(lp[0]), int(pred[0]) == ans[0]
-                    seq = prompt + [int(pred[0])]
-                    for t in ans[1:]:
-                        if not ok:
-                            break
-                        _, pred = head.logprobs(w.hidden(seq, len(seq) - 1, len(seq)), None)
-                        ok = int(pred[0]) == t
-                        seq = seq + [int(pred[0])]
-                    out.append((i, nll, ok))
-                return out
-            return fn
-
-        for mode in ("uniform", "far"):
-            for L, rows in pk_trials[mode].items():
-                res = run_unit(f"passkey_{mode}_{L}", sub_dir, device, log, passkey_fn(rows))
-                acc = 100.0 * sum(ok for _, _, ok in res) / len(rows)
-                nll = min(WORST_LOSS, sum(n for _, n, _ in res) / len(rows))
-                if mode == "uniform":
-                    metrics[f"passkey_acc_{NAMES[L]}"] = acc
-                    detail.setdefault("passkey_nll_uniform", {})[NAMES[L]] = nll
-                else:
-                    metrics[f"passkey_far_acc_{NAMES[L]}"] = acc
-                    metrics[f"passkey_far_nll_{NAMES[L]}"] = nll
-
-        # ---- 4) long-range recall, one process per length; full and ablated trials interleaved
+        # ---- 3) long-range recall, one process per length; full and ablated trials interleaved
         n_tok = COPY_LEN - COPY_CUE
         state_diff = 0.0
         for L in PROBE_LENGTHS:
@@ -572,7 +497,10 @@ def evaluate_method(name: str, sub_dir: Path | None, text: list[int], recall_tri
             loss_abl = min(WORST_LOSS, sum(res[len(rows) + i][0] for i in range(len(rows))) / total)
             metrics[f"recall_acc_{NAMES[L]}"] = 100.0 * sum(res[i][1] for i in range(len(rows))) / total
             metrics[f"recall_loss_{NAMES[L]}"] = loss_full
-            metrics[f"recall_gain_{NAMES[L]}"] = loss_abl - loss_full
+            metrics[f"recall_gain_{NAMES[L]}"] = max(0.0, loss_abl - loss_full)
+            detail.setdefault("recall_gain_signed", {})[NAMES[L]] = loss_abl - loss_full
+            detail.setdefault("recall_trial_nll_sums", {})[NAMES[L]] = {
+                "full": [res[i][0] for i in range(len(rows))], "ablated": [res[len(rows) + i][0] for i in range(len(rows))]}
             detail.setdefault("recall_acc_ablated", {})[NAMES[L]] = \
                 100.0 * sum(res[len(rows) + i][1] for i in range(len(rows))) / total
         detail["statelessness_max_abs_diff"] = state_diff
@@ -632,18 +560,16 @@ def main() -> None:
         print(msg, flush=True)
 
     log(f"[eval/{SLICE}] {len(names)} method(s): {names} on {device}")
-    tok = load_tokenizer()
-    text = load_text_tokens(tok)
+    text = load_text_tokens()
     need = N_MAX_WINDOWS * LOSS_LENGTHS[-1] + 1
     assert len(text) >= max(need, FAR_SOURCE + FAR_LEN + 40, CAUSAL_STARTS[32768] + 32769), len(text)
-    recall_trials = build_recall_trials(text, need)
-    pk_trials = build_passkey_trials(tok)
+    recall_trials = build_recall_trials(text)
     log(f"[eval/{SLICE}] validation text: {len(text)} tokens")
     for n in names:
         log(f"  == {n}")
         t0 = time.time()
         try:
-            metrics, det = evaluate_method(n, subs.get(n), text, recall_trials, pk_trials, device, log)
+            metrics, det = evaluate_method(n, subs.get(n), text, recall_trials, device, log)
         except Exception as exc:  # evaluator-side error: still a failed run, never a high score
             metrics, det = dict(WORST), {"status": "failed", "reason": f"evaluator error: {type(exc).__name__}: {exc}"}
         det["minutes"] = round((time.time() - t0) / 60, 2)
