@@ -1,0 +1,14 @@
+[eval/test] 1 method(s): ['lssar_p15_plus50pct'] on cuda:0
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865}; causality pairs: 150
+  == lssar_p15_plus50pct
+    check_a: 190.9s
+    check_b: 179.9s
+    loss_1024: 20.1s
+    loss_2048: 20.8s
+    loss_4096: 26.9s
+    loss_8192: 31.7s
+    loss_16384: 47.1s
+    loss_32768: 95.8s
+    recall_1024: 45.1s
+    recall_2048: 87.5s
+    recall_4096: 241.6s

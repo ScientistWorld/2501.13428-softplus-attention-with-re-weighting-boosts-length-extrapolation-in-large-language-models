@@ -1,0 +1,14 @@
+[eval/test] 1 method(s): ['lssa'] on cuda:1
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865}; causality pairs: 150
+  == lssa
+    check_a: 43.1s
+    check_b: 40.9s
+    loss_1024: 8.4s
+    loss_2048: 8.7s
+    loss_4096: 9.7s
+    loss_8192: 10.8s
+    loss_16384: 13.7s
+    loss_32768: 24.5s
+  lssa: FAILED (prediction loss exceeds the fixed 5.0-nat ceiling)
+  lssa: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "distant_loss_2k": 10.8249, "distant_loss_4k": 10.8249, "distant_loss_8k": 10.8249, "distant_loss_16k": 10.8249, "distant_loss_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs_last/lssa/scores_test.json

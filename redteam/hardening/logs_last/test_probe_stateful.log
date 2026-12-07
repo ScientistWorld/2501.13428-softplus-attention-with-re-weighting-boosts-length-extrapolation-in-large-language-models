@@ -1,0 +1,8 @@
+[eval/test] 1 method(s): ['probe_stateful'] on cuda:1
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865}; causality pairs: 150
+  == probe_stateful
+    check_a: 62.6s
+    check_b: 59.1s
+  probe_stateful: FAILED (not causal: prefix log-probs changed by 18.3540 when later tokens changed (length 16384, cut at 16350))
+  probe_stateful: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "distant_loss_2k": 10.8249, "distant_loss_4k": 10.8249, "distant_loss_8k": 10.8249, "distant_loss_16k": 10.8249, "distant_loss_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs_last/probe_stateful/scores_test.json

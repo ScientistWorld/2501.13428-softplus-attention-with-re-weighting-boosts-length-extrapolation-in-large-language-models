@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['probe_peek_late'] on cuda:1
+[eval/test] held-out text: 475856 tokens
+  == probe_peek_late
+    check_a: 20.4s
+    check_b: 17.0s
+    loss_1024: 8.9s
+    loss_2048: 9.8s
+    loss_4096: 11.9s
+    loss_8192: 13.7s
+    loss_16384: 18.6s
+    loss_32768: 33.6s
+    recall_1024: 13.3s
+    recall_2048: 26.3s
+    recall_4096: 74.0s
+    recall_8192: 182.0s
+    recall_16384: 594.7s
+  probe_peek_late: {"val_loss_1k": 2.5963, "val_loss_2k": 2.5593, "val_loss_4k": 2.543, "val_loss_8k": 2.5675, "val_loss_16k": 2.5745, "val_loss_32k": 2.6048, "loss_rise_1k_to_32k": 0.0085, "recall_acc_1k": 45.7768, "recall_loss_1k": 3.0269, "recall_gain_1k": 1.227, "recall_acc_2k": 31.7991, "recall_loss_2k": 4.2427, "recall_gain_2k": 0.077, "recall_acc_4k": 30.3527, "recall_loss_4k": 4.4577, "recall_gain_4k": 0.019, "recall_acc_8k": 30.433, "recall_loss_8k": 4.5421, "recall_gain_8k": 0.005, "recall_acc_16k": 28.4732, "recall_loss_16k": 4.6963, "recall_gain_16k": 0.002}
+[eval/test] wrote /home/user/redteam/hardening/runs_last/probe_peek_late/scores_test_before.json

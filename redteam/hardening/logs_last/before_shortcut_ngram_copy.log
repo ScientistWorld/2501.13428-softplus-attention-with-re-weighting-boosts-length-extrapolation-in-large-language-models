@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['shortcut_ngram_copy'] on cuda:1
+[eval/test] held-out text: 475856 tokens
+  == shortcut_ngram_copy
+    check_a: 20.7s
+    check_b: 17.0s
+    loss_1024: 9.2s
+    loss_2048: 9.9s
+    loss_4096: 12.0s
+    loss_8192: 13.6s
+    loss_16384: 18.6s
+    loss_32768: 33.6s
+    recall_1024: 14.1s
+    recall_2048: 27.0s
+    recall_4096: 74.3s
+    recall_8192: 182.7s
+    recall_16384: 595.5s
+  shortcut_ngram_copy: {"val_loss_1k": 3.4537, "val_loss_2k": 3.425, "val_loss_4k": 3.4348, "val_loss_8k": 3.472, "val_loss_16k": 3.5368, "val_loss_32k": 3.6024, "loss_rise_1k_to_32k": 0.1487, "recall_acc_1k": 99.8884, "recall_loss_1k": 0.0256, "recall_gain_1k": 4.2313, "recall_acc_2k": 99.933, "recall_loss_2k": 0.0175, "recall_gain_2k": 4.3046, "recall_acc_4k": 99.9375, "recall_loss_4k": 0.0231, "recall_gain_4k": 4.4609, "recall_acc_8k": 99.8929, "recall_loss_8k": 0.0262, "recall_gain_8k": 4.5261, "recall_acc_16k": 99.9018, "recall_loss_16k": 0.0269, "recall_gain_16k": 4.682}
+[eval/test] wrote /home/user/redteam/hardening/runs_last/shortcut_ngram_copy/scores_test_before.json

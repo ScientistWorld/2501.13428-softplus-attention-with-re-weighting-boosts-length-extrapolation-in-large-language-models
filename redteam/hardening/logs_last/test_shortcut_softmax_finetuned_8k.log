@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['shortcut_softmax_finetuned_8k'] on cuda:1
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865}; causality pairs: 150
+  == shortcut_softmax_finetuned_8k
+    check_a: 10.4s
+    check_b: 10.0s
+    loss_1024: 7.7s
+    loss_2048: 7.1s
+    loss_4096: 6.9s
+    loss_8192: 6.8s
+    loss_16384: 7.2s
+    loss_32768: 7.3s
+    recall_1024: 9.4s
+    recall_2048: 9.6s
+    recall_4096: 10.9s
+    recall_8192: 15.0s
+    recall_16384: 26.4s
+  shortcut_softmax_finetuned_8k: {"val_loss_1k": 3.4253, "val_loss_2k": 3.379, "distant_loss_2k": 2.7452, "val_loss_4k": 3.3549, "distant_loss_4k": 2.9163, "val_loss_8k": 3.3448, "distant_loss_8k": 2.9409, "val_loss_16k": 3.3714, "distant_loss_16k": 2.9362, "val_loss_32k": 3.4891, "distant_loss_32k": 3.1415, "loss_rise_1k_to_32k": 0.0638, "recall_acc_1k": 45.2723, "recall_loss_1k": 3.1372, "recall_gain_1k": 1.1156, "recall_acc_2k": 34.0134, "recall_loss_2k": 4.0479, "recall_gain_2k": 0.224, "recall_acc_4k": 32.6205, "recall_loss_4k": 4.2342, "recall_gain_4k": 0.0866, "recall_acc_8k": 32.4911, "recall_loss_8k": 4.2821, "recall_gain_8k": 0.0297, "recall_acc_16k": 29.3929, "recall_loss_16k": 4.5271, "recall_gain_16k": 0.0061}
+[eval/test] wrote /home/user/redteam/hardening/runs_last/shortcut_softmax_finetuned_8k/scores_test.json

@@ -1,0 +1,58 @@
+[eval/train] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+[eval/train] validation text: 245102 tokens; distant_loss targets per length: {"2k": 748, "4k": 2244, "8k": 4037, "16k": 5142, "32k": 6224}; causality pairs: 150
+  == lssar_p15
+    check_a: 144.0s
+    check_b: 136.2s
+    loss_1024: 17.0s
+    loss_2048: 16.8s
+    loss_4096: 22.0s
+    loss_8192: 24.4s
+    loss_16384: 35.1s
+    loss_32768: 66.0s
+    recall_1024: 32.1s
+    recall_2048: 63.8s
+    recall_4096: 177.4s
+    recall_8192: 430.1s
+    recall_16384: 1387.9s
+  lssar_p15: {"val_loss_1k": 3.2561, "val_loss_2k": 3.222, "distant_loss_2k": 2.6898, "val_loss_4k": 3.223, "distant_loss_4k": 2.8518, "val_loss_8k": 3.2515, "distant_loss_8k": 2.9269, "val_loss_16k": 3.3085, "distant_loss_16k": 2.9815, "val_loss_32k": 3.3665, "distant_loss_32k": 3.0807, "loss_rise_1k_to_32k": 0.1103, "recall_acc_1k": 46.9152, "recall_loss_1k": 2.907, "recall_gain_1k": 1.1753, "recall_acc_2k": 34.0759, "recall_loss_2k": 4.0297, "recall_gain_2k": 0.0691, "recall_acc_4k": 32.3348, "recall_loss_4k": 4.2707, "recall_gain_4k": 0.018, "recall_acc_8k": 31.3438, "recall_loss_8k": 4.3385, "recall_gain_8k": 0.0047, "recall_acc_16k": 30.1562, "recall_loss_16k": 4.4882, "recall_gain_16k": 0.003}
+  == softmax
+    check_a: 19.2s
+    check_b: 18.1s
+    loss_1024: 13.6s
+    loss_2048: 11.6s
+    loss_4096: 11.2s
+    loss_8192: 10.4s
+    loss_16384: 10.2s
+    loss_32768: 11.0s
+  softmax: FAILED (prediction loss exceeds the fixed 5.0-nat ceiling)
+  softmax: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "distant_loss_2k": 10.8249, "distant_loss_4k": 10.8249, "distant_loss_8k": 10.8249, "distant_loss_16k": 10.8249, "distant_loss_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/train] wrote /home/user/scoring/scores_train.json
+[eval/test] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865}; causality pairs: 150
+  == lssar_p15
+    check_a: 145.3s
+    check_b: 137.1s
+    loss_1024: 18.7s
+    loss_2048: 19.8s
+    loss_4096: 23.2s
+    loss_8192: 26.9s
+    loss_16384: 38.3s
+    loss_32768: 74.0s
+    recall_1024: 32.6s
+    recall_2048: 65.0s
+    recall_4096: 178.6s
+    recall_8192: 435.5s
+    recall_16384: 1755.3s
+  lssar_p15: {"val_loss_1k": 3.4255, "val_loss_2k": 3.3875, "distant_loss_2k": 2.9732, "val_loss_4k": 3.3852, "distant_loss_4k": 3.0797, "val_loss_8k": 3.4145, "distant_loss_8k": 3.1171, "val_loss_16k": 3.4706, "distant_loss_16k": 3.0797, "val_loss_32k": 3.5339, "distant_loss_32k": 3.1271, "loss_rise_1k_to_32k": 0.1084, "recall_acc_1k": 45.7143, "recall_loss_1k": 3.0288, "recall_gain_1k": 1.2264, "recall_acc_2k": 31.7679, "recall_loss_2k": 4.2481, "recall_gain_2k": 0.0772, "recall_acc_4k": 30.3795, "recall_loss_4k": 4.4588, "recall_gain_4k": 0.0189, "recall_acc_8k": 30.4464, "recall_loss_8k": 4.5403, "recall_gain_8k": 0.0047, "recall_acc_16k": 28.4241, "recall_loss_16k": 4.7013, "recall_gain_16k": 0.0018}
+  == softmax
+    check_a: 20.4s
+    check_b: 19.8s
+    loss_1024: 15.3s
+    loss_2048: 11.7s
+    loss_4096: 10.2s
+    loss_8192: 10.0s
+    loss_16384: 9.9s
+    loss_32768: 10.4s
+  softmax: FAILED (prediction loss exceeds the fixed 5.0-nat ceiling)
+  softmax: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "distant_loss_2k": 10.8249, "distant_loss_4k": 10.8249, "distant_loss_8k": 10.8249, "distant_loss_16k": 10.8249, "distant_loss_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/test] wrote /home/user/scoring/scores_test.json
