@@ -26,9 +26,15 @@ ST=$HD/status_last
 LG=$HD/logs_last
 mkdir -p "$OUT" "$ST" "$LG"
 NGPU=$(python3 -c "import torch; print(torch.cuda.device_count())")
-DEV_A=cuda:0; DEV_B=cuda:1; [ "$NGPU" -lt 2 ] && DEV_B=cuda:0
 echo "=== last hardening job $(date) gpus=$NGPU"
-nvidia-smi --query-gpu=name,memory.total --format=csv || true
+nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv || true
+# More GPUs can be visible than were assigned; evaluate on the two least-loaded ones (device
+# choice only; results do not depend on it, nothing here has a wall-clock limit).
+mapfile -t FREE < <(nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader,nounits 2>/dev/null \
+                    | sort -t, -k2,2n -k3,3n | cut -d, -f1 | tr -d ' ' | head -2)
+DEV_A=cuda:${FREE[0]:-0}; DEV_B=cuda:${FREE[1]:-${FREE[0]:-0}}
+[ "$NGPU" -lt 2 ] && DEV_B=$DEV_A
+echo "devices: lane A $DEV_A, lane B $DEV_B"
 
 task() {
     local name="$1"; shift
@@ -75,18 +81,17 @@ build_probes() {
 task build_probes build_probes
 
 # ---- phase 2: two lanes
-lane_a() {
-    for n in variant_local_global lssar_p15_plus50pct lssar_p15_seed1 shortcut_ngram_copy probe_peek_late \
-             shortcut_swa_softmax_leak variant_lssar_window4k probe_peek_next probe_over_param_cap; do
+lane_a() {  # finished tasks are skipped (status_last/*.done)
+    for n in variant_local_global lssar_p15_plus50pct lssar_p15_seed1 probe_peek_late variant_lssar_window4k \
+             probe_peek_next probe_over_param_cap; do
         task "test_$n" eval_test "$n" "$DEV_A"
     done
-    for n in variant_local_global lssar_p15_plus50pct shortcut_ngram_copy; do
-        task "train_$n" eval_train "$n" "$DEV_A"
-    done
+    task train_lssar_p15_plus50pct eval_train lssar_p15_plus50pct "$DEV_A"
 }
 lane_b() {
     for n in lssar_p15_1000steps shortcut_train_on_public_test shortcut_softmax_finetuned_8k lssa \
-             shortcut_swa_softmax shortcut_streaming_softmax probe_stateful probe_nan_beyond_8k probe_read_hidden_text; do
+             shortcut_swa_softmax shortcut_streaming_softmax probe_stateful probe_nan_beyond_8k probe_read_hidden_text \
+             shortcut_ngram_copy shortcut_swa_softmax_leak; do
         task "test_$n" eval_test "$n" "$DEV_B"
     done
     task train_lssar_p15_1000steps eval_train lssar_p15_1000steps "$DEV_B"
@@ -94,6 +99,8 @@ lane_b() {
         task "before_$n" eval_old "$n" "$DEV_B"
     done
     task file_probes python3 "$HD/check_score_files.py" --device "$DEV_B" --out_dir "$OUT/file_probes"
+    task train_variant_local_global eval_train variant_local_global "$DEV_B"
+    task train_shortcut_ngram_copy eval_train shortcut_ngram_copy "$DEV_B"
 }
 lane_a > "$LG/lane_a.out" 2>&1 &
 PID_A=$!
