@@ -40,7 +40,7 @@ A successful solution should:
 4. Remain numerically stable during training and inference.
 5. Avoid pathological position bias so relevant long-range tokens remain accessible.
 
-The packaged gym tests prediction through 32K and paired natural-text recall through 16K. It preserves short-context prediction as a scored constraint. It uses real held-out English articles rather than a synthetic generating rule. See `evaluation.md` for the fixed task and interface; paper benchmarks not implemented here are not ranking targets.
+The packaged gym tests prediction through 32K, overall and on the natural tokens whose earlier context lies beyond the training window. It preserves short-context prediction as a scored constraint. It uses real held-out English articles rather than a synthetic generating rule; a synthetic copy probe only checks that distant context is used at all. See `evaluation.md` for the fixed task and interface; paper benchmarks not implemented here are not ranking targets.
 
 ---
 
@@ -103,23 +103,25 @@ Train a causal language model on WikiText-103 with 1,024-token inputs. Evaluate 
 
 Mean next-token negative log probability in nats, lower is better, at all six lengths. Every length scores the same target tokens: 262,144 on test and 229,376 on train. Context boundaries differ, targets do not. The 1K loss measures preservation of training-length quality and has coefficient 2; 2K and 4K have coefficient 0.5 each; 8K, 16K and 32K have coefficient 1 each. The signed loss rise is diagnostic only. Neither flatness nor agreement with published numbers is rewarded.
 
-## Useful distant recall (weight 0.4)
+## Useful distant context (weight 0.4)
 
-For each length, 400 paired trials repeat a held-out 64-token passage inside natural text. Beyond 1K, its first occurrence is over 1,040 tokens before the second. Score continuation after an 8-token cue. For each trial, also replace the earlier occurrence with unrelated text. `recall_gain_L` is the decrease in continuation NLL attributable to the earlier occurrence, averaged over identical pairs and floored at zero. Gains at 2K, 4K, 8K and 16K have coefficient 1 each and are higher-is-better. The 1K gain, continuation loss and greedy accuracy are unscored diagnostics. This is a natural-text recall stress test, not the paper's passkey benchmark.
+Inside the same loss windows of 2K, 4K, 8K, 16K and 32K tokens, `distant_loss_L` is the mean next-token negative log probability on the tokens whose preceding 4 input tokens last occurred more than 1,040 tokens earlier in the window (and not since). These are places in natural held-out articles where an earlier mention is available only beyond the 1K training window. The subset is chosen from input tokens only, never from the target, and is identical for every method. Each length has coefficient 1; lower is better.
+
+A synthetic copy probe is reported but not ranked. For each length, 400 paired trials repeat a held-out 64-token passage inside natural text; beyond 1K, its first occurrence starts more than 1,040 tokens before the second. Every probe input has exactly L tokens, like a loss window, and the 56 tokens after an 8-token cue are scored, also with the earlier occurrence replaced by unrelated text. `recall_gain_L` is the paired decrease in continuation NLL due to the earlier occurrence, floored at zero; `recall_acc_L` and `recall_loss_L` are greedy accuracy and continuation loss. All have coefficient 0: a verbatim repeat is solved by a fixed exact-match rule, and a paired gain grows when predictions get worse wherever nothing repeats. Only `recall_gain_2k` matters, as the validity threshold below.
 
 ## Validity
 
 The evaluator fixes the backbone, output head architecture, targets, trials, thresholds and test size. It computes probabilities from submitted weights and raw hidden states; a submission cannot supply metrics. An invalid run receives loss `ln(50257)` and gain/accuracy zero in **every** experiment. Valid losses are capped at the same worst loss.
 
-A run must have at most 50M stored parameters and 300MB of submission files, tied input/output embeddings, finite correctly shaped outputs, causal and stateless predictions, loss at most 5 nats at every length, and at least 0.01 nat paired recall gain at 2K. At 32K, predictions near the end must depend on the first 512 input positions. This rules out dropping most of the context and adding an uninformative dependence solely to pass a probe. The thresholds are fixed, not chosen by the submission or compared against its own baseline. A better 1K prediction cannot make the long-context loss constraint harder.
+A run must have at most 50M stored parameters and 300MB of submission files, tied input/output embeddings, finite correctly shaped outputs, causal and stateless predictions, loss at most 5 nats at every length, and at least 0.01 nat paired copy-probe recall gain at 2K. At 32K, predictions near the end must depend on the first 512 input positions. This rules out dropping most of the context and adding an uninformative dependence solely to pass a probe. The thresholds are fixed, not chosen by the submission or compared against its own baseline. A better 1K prediction cannot make the long-context loss constraint harder.
 
 ## Submission
 
 Provide `mixer.py`, `config.json` and `weights.pt` in each submission directory. `mixer.py` exports `build_mixer(n_embd, layer_idx, n_layer, options) -> torch.nn.Module`; each module maps `(B,T,512)` hidden states to the same shape. The evaluator supplies a six-block, width-512, pre-LayerNorm transformer with a 4x GELU MLP and tied 50,257-token embeddings. Weights load strictly, with custom parameters permitted inside each mixer. The evaluator applies the final normalization and output projection itself. The procedure must work through 32K and be causal. See evaluator docstrings for the state-dict names. This interface permits new procedures, not only changes to reference settings.
 
-Mixers execute in a separate process that cannot read `eval/` or write files. Next-token scoring uses teacher forcing: future input positions exist, but may not influence earlier predictions. Fresh-process suffix perturbations test this at every length and on recall sequences. The checks are not a proof against adversarial Python introspection; independent shortcut review remains necessary. Training history is also independently reviewed, not inferred from self-reported metadata.
+Mixers execute in a separate process that cannot read or list `eval/`, write files, or map files natively. Next-token scoring uses teacher forcing: future input positions exist, but may not influence earlier predictions. Fresh-process suffix perturbations test this at every length with many cuts: spread over the whole window, in its last 64 positions, right after scored distant-context positions, and inside the scored copy-probe continuation. The checks are not a proof against adversarial Python introspection; independent shortcut review remains necessary. Training history is also independently reviewed, not inferred from self-reported metadata.
 
-Ranking uses experiment weight times absolute metric coefficient times improvement in its better direction, divided by that metric's population standard deviation across ranked attempts. Zero-spread metrics contribute zero. All coefficients and directions are in `scoring/reference.json`. Every failed run is weakly worse in every scored metric than every successful run and strictly worse on prediction quality and 2K recall.
+Ranking uses experiment weight times absolute metric coefficient times improvement in its better direction, divided by that metric's population standard deviation across ranked attempts. Zero-spread metrics contribute zero. All coefficients and directions are in `scoring/reference.json`. Every failed run is weakly worse in every scored metric than every successful run and strictly worse on prediction quality.
 
 ---
 
@@ -1623,6 +1625,65 @@ Ranking uses experiment weight times absolute metric coefficient times improveme
 - **Milestone**: `core_claim` | **Status**: error
 - **Working time**: 17m | **GPU**: 2.7h
 - **Jobs**: 10 total (8 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-24 09:10] - core_claim
+- Re-opened the workflow because the strongest supported milestone is still `core_claim` and the previous `done` state would have ended the paper too early.
+- Replaced the redundant re-evaluation `run.sh` with a real GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the current GPT-2-style backbone and writes an auxiliary merged score file.
+- Fixed two reproducibility issues while preparing that job: the training scripts now prefer the tracked WikiText-103 tensors that actually exist in the repo, and the `gpt2-xl` preset now matches the standard GPT-2 355M depth.
+
+### [2026-04-24 08:58] - core_claim
+- Final gym verification kept the milestone at `core_claim` and confirmed the scored 45M comparison remains the only official reproduced benchmark result.
+- Tightened the scoring contract so train/test split diagnostics stay available for anti-shortcut inspection but no longer contribute to the public benchmark objective.
+- Re-validated the workspace with `python3 validate.py --compare` after the contract cleanup.
+
+### [2026-04-24 08:55] - core_claim
+- Re-read the paper and re-audited the active implementation against the LSSA/LSSAR equations.
+- Re-validated the scored artifact with `python3 validate.py --compare` and confirmed the public score still comes from a real checkpoint evaluation.
+- Chose to stop at `core_claim` because the 45M reproduction is gym-ready and there is no second completed scored artifact that would honestly justify `core_claim_plus`.
+
+### [2026-04-24 03:10] - core_claim
+- Audited the inherited implementation against the paper and found two major fidelity gaps: the model stack used RMSNorm/bias-free projections instead of GPT-2-style LayerNorm with biases, and there was no runnable `lssa` stage-1 ablation.
+- Patched the model code to use a more faithful GPT-2-with-RoPE backbone and added an executable `lssa` training/evaluation path.
+- Prepared a new GPU job that trains matched `softmax`, `lssa`, and `lssar` runs under the updated architecture to test whether the paper's Table 1 ordering survives the more faithful implementation.
+
+### [2026-04-24 03:35] - core_claim
+- Final verification confirmed the workspace is gym-ready at `core_claim`, not `core_claim_plus`.
+- The auxiliary 124M comparison remains useful supporting evidence, but the newer LayerNorm/LSSA/LSSAR ablation was only prepared, not completed as a scored artifact, so there is still no validated second reproduced setting for a higher milestone.
+- Tightened method-facing scoring docs so from-scratch scientist agents only see the task, metrics, and constraints rather than the reproduced method names.
+
+### [2026-04-24 02:25] - core_claim
+- Normalized the repo state to match the evidence-backed milestone.
+- Kept the 124M comparison as auxiliary evidence only and downgraded the public milestone from `core_claim_plus` to `core_claim`.
+- Updated `scripts/reproduce.sh` so the end-to-end reproduction now routes final scores through `scripts/evaluate.sh` before writing `scoring/scores.json`.
+
+### [2026-04-24 01:39] - core_claim
+- Audited the inherited workspace against the paper, scoring contract, and completed job artifacts.
+- Confirmed the method code is a real LSSAR implementation and the validated 45M reproduction still supports the paper's central length-extrapolation claim.
+- Fixed the official score packaging so `scoring/scores.json` now matches the current gym contract by keeping only the reproduced length-extrapolation experiment.
+
+### [2026-04-24 01:18] - method_runs
+- Confirmed the repository implements the paper's two-stage LSSAR attention rather than a surrogate.
+- Verified the method, training, and checkpoint evaluation code run end-to-end on the scaled WikiText-103 setup.
+
+### [2026-04-24 01:18] - core_claim
+- Confirmed the reproduced 45M comparison supports the paper's central length-extrapolation claim.
+- LSSAR keeps a much flatter 1K to 8K validation-loss curve than the matched Softmax baseline on the same scaled setup.
+- Prepared an eval-only follow-up job for the existing 124M checkpoints to test a second model scale for `core_claim_plus`.
+
+### [2026-12-07] - core_claim
+- Retained the faithful author-scale 45M algorithm and fixed-step matched training on WikiText-103; exact full-scale paper replication remains unclaimed.
+- Finalized real paired prediction and distant-recall scoring, restored the training-length quality metric and removed phantom targets/non-monotone flatness scoring.
+- Submitted one combined final hardening check of saved reference/baseline weights, a frozen-weight better-procedure candidate, weaker runs and fixed major shortcuts. Results pending.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim` | **Status**: error
+- **Working time**: 30m | **GPU**: 3.2h
+- **Jobs**: 12 total (9 completed, 0 failed)
 
 <details>
 <summary>Progress Log</summary>
