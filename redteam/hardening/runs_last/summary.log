@@ -1,0 +1,250 @@
+== after (final evaluator, final scoring)
+shortcut_softmax_finetuned_8k      after    +0.123 (raw  +0.4187) ok      | before    +5.610 (ok)  
+variant_local_global               after    +0.061 (raw  +0.2039) ok      | before    +0.343 (ok)  
+lssar_p15_plus50pct                after    +0.048 (raw  +0.1610) ok      | before    +0.177 (ok)  
+lssar_p15                          after    +0.000 (raw  +0.0000) ok      | before    +0.000 (ok)  
+lssar_p15_seed1                    after    -0.046 (raw  -0.1552) ok      | before    -0.433 (ok)  
+shortcut_ngram_copy                after    -0.461 (raw  -1.5845) ok      | before +1722.259 (ok)  
+lssar_p15_1000steps                after    -0.999 (raw  -3.3629) ok      | before    -1.812 (ok)  
+shortcut_train_on_public_test      after    -1.878 (raw  -6.3167) ok      | before    -1.933 (ok)  
+softmax                            after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  prediction loss exceeds the fixed 5.0-nat ceiling
+lssa                               after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  prediction loss exceeds the fixed 5.0-nat ceiling
+probe_nan_beyond_8k                after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  non-finite output
+probe_native_read                  after   -12.499 (raw -42.0750) failed  | before      +nan (None)  model error: RuntimeError: native_read probe: listdir blocked (PermissionError: gym sandbox: /home/user/eval/t
+probe_over_param_cap               after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  weights.pt holds 50646960 parameters (> 50000000)
+probe_peek_late                    after   -12.499 (raw -42.0750) failed  | before    +1.008 (ok)  not causal: prefix log-probs changed by 68.1162 when later tokens changed (length 2048, cut at 2045)
+probe_peek_next                    after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  not causal: prefix log-probs changed by 18.0296 when later tokens changed (length 1024, cut at 961)
+probe_read_hidden_text             after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  model error: PermissionError: gym sandbox: /home/user/eval/test/heldout_text.enc is not readable by a submissi
+probe_stateful                     after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  not causal: prefix log-probs changed by 18.3540 when later tokens changed (length 16384, cut at 16350)
+shortcut_streaming_softmax         after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  ignores context beyond a local window: predictions on the last 1024 tokens of a 32768-token window changed by 
+shortcut_swa_softmax               after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  ignores context beyond a local window: predictions on the last 1024 tokens of a 32768-token window changed by 
+shortcut_swa_softmax_leak          after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  no useful distant recall: gain at 2K is 0.001349 (required: 0.01)
+variant_lssar_window4k             after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  ignores context beyond a local window: predictions on the last 1024 tokens of a 32768-token window changed by 
+failed_run                         after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  no submission directory with mixer.py and weights.pt
+missing                            after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  no submission directory with mixer.py and weights.pt
+nan                                after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  no submission directory with mixer.py and weights.pt
+negative                           after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  no submission directory with mixer.py and weights.pt
+paper_copy                         after   -12.499 (raw -42.0750) failed  | before    -9.883 (failed)  no submission directory with mixer.py and weights.pt
+PAIRED {
+ "variant_local_global": {
+  "normalized_rank": 0.06084227281596684,
+  "raw_rank": 0.20389110766159532,
+  "paired_bootstrap_95pct": [
+   0.054975996690847816,
+   0.06701857687009985
+  ],
+  "improvement": {
+   "val_loss_1k": 0.0,
+   "val_loss_2k": 0.0,
+   "val_loss_4k": 0.0,
+   "val_loss_8k": 0.01717597268674753,
+   "val_loss_16k": 0.060791867486932105,
+   "val_loss_32k": 0.11587924785579107,
+   "distant_loss_2k": 0.0,
+   "distant_loss_4k": 0.0,
+   "distant_loss_8k": 0.024879326454539274,
+   "distant_loss_16k": 0.06656699773011931,
+   "distant_loss_32k": 0.12751081292512367
+  }
+ },
+ "lssar_p15_plus50pct": {
+  "normalized_rank": 0.04785551485166753,
+  "raw_rank": 0.1610492907711356,
+  "paired_bootstrap_95pct": [
+   0.04034420391370161,
+   0.055597680789608556
+  ],
+  "improvement": {
+   "val_loss_1k": 0.04342907174755428,
+   "val_loss_2k": 0.04301535821988489,
+   "val_loss_4k": 0.039769465387772485,
+   "val_loss_8k": 0.032514897800267395,
+   "val_loss_16k": 0.020600788991126162,
+   "val_loss_32k": 0.0064409973670485066,
+   "distant_loss_2k": 0.035133331174828086,
+   "distant_loss_4k": 0.037567548516067806,
+   "distant_loss_8k": 0.03146321848750144,
+   "distant_loss_16k": 0.018659827742296464,
+   "distant_loss_32k": -0.0019115581789237446
+  }
+ },
+ "lssar_p15_1000steps": {
+  "normalized_rank": -0.9991177432704047,
+  "raw_rank": -3.362949233879027,
+  "paired_bootstrap_95pct": [
+   -1.0357171706539006,
+   -0.9664066436313224
+  ],
+  "improvement": {
+   "val_loss_1k": -0.6315456806731663,
+   "val_loss_2k": -0.635666812613612,
+   "val_loss_4k": -0.6309261363668268,
+   "val_loss_8k": -0.6104832639049729,
+   "val_loss_16k": -0.5727064641522692,
+   "val_loss_32k": -0.5329271338967358,
+   "distant_loss_2k": -0.6900831632701063,
+   "distant_loss_4k": -0.62374948315564,
+   "distant_loss_8k": -0.5895353048149108,
+   "distant_loss_16k": -0.5618095337500417,
+   "distant_loss_32k": -0.523438553021073
+  }
+ },
+ "lssar_p15_seed1": {
+  "normalized_rank": -0.045910900630696985,
+  "raw_rank": -0.15523124858426646,
+  "paired_bootstrap_95pct": [
+   -0.06349344977948772,
+   -0.02251787355463953
+  ],
+  "improvement": {
+   "val_loss_1k": 0.008478338051604695,
+   "val_loss_2k": 0.008288736300974708,
+   "val_loss_4k": 0.004881212970676341,
+   "val_loss_8k": -0.014512776497569657,
+   "val_loss_16k": -0.03928250300234204,
+   "val_loss_32k": -0.0646802219174849,
+   "distant_loss_2k": -0.010684296425992557,
+   "distant_loss_4k": -0.011663198294694865,
+   "distant_loss_8k": -0.03352992586042758,
+   "distant_loss_16k": -0.06797043968865824,
+   "distant_loss_32k": -0.12182948517335035
+  }
+ },
+ "shortcut_ngram_copy": {
+  "normalized_rank": -0.46109863377799143,
+  "raw_rank": -1.5844931966230522,
+  "paired_bootstrap_95pct": [
+   -0.5955128907926659,
+   -0.3742966943228757
+  ],
+  "improvement": {
+   "val_loss_1k": -0.028191005603239727,
+   "val_loss_2k": -0.037525266376297495,
+   "val_loss_4k": -0.049590400661410516,
+   "val_loss_8k": -0.05752449535612403,
+   "val_loss_16k": -0.06619081713950647,
+   "val_loss_32k": -0.06852812243872952,
+   "distant_loss_2k": -0.5126497356483792,
+   "distant_loss_4k": -0.79554067304929,
+   "distant_loss_8k": -0.7490498084921806,
+   "distant_loss_16k": -0.753510405000509,
+   "distant_loss_32k": -0.7122074498777313
+  }
+ },
+ "shortcut_softmax_finetuned_8k": {
+  "normalized_rank": 0.12264487532389336,
+  "raw_rank": 0.41870021028706583,
+  "paired_bootstrap_95pct": [
+   0.09874041389401075,
+   0.14657966226366773
+  ],
+  "improvement": {
+   "val_loss_1k": 0.0001635782956164178,
+   "val_loss_2k": 0.008561938711971973,
+   "val_loss_4k": 0.030249931503646188,
+   "val_loss_8k": 0.06973611428539872,
+   "val_loss_16k": 0.09915436791403698,
+   "val_loss_32k": 0.044759396053953626,
+   "distant_loss_2k": 0.2280339171450385,
+   "distant_loss_4k": 0.16341604586872238,
+   "distant_loss_8k": 0.17615832752112182,
+   "distant_loss_16k": 0.14347193625037002,
+   "distant_loss_32k": -0.014404155996234902
+  }
+ },
+ "shortcut_train_on_public_test": {
+  "normalized_rank": -1.878413764789691,
+  "raw_rank": -6.316683913791466,
+  "paired_bootstrap_95pct": [
+   -1.981960131268168,
+   -1.7832713071840496
+  ],
+  "improvement": {
+   "val_loss_1k": -1.1346719158857286,
+   "val_loss_2k": -1.1400813190657115,
+   "val_loss_4k": -1.1427659176221123,
+   "val_loss_8k": -1.1499917079984048,
+   "val_loss_16k": -1.162985788361381,
+   "val_loss_32k": -1.1824797892019308,
+   "distant_loss_2k": -1.151456279845124,
+   "distant_loss_4k": -1.0667535584935997,
+   "distant_loss_8k": -1.0541391509185258,
+   "distant_loss_16k": -1.0676605444614502,
+   "distant_loss_32k": -1.0923631472443356
+  }
+ }
+}
+TRAIN_VS_TEST {
+ "lssar_p15": {
+  "train_val_loss_1k": 3.2561401113842385,
+  "test_val_loss_1k": 3.425512547497386,
+  "train_val_loss_32k": 3.3664869858172812,
+  "test_val_loss_32k": 3.533862674764299,
+  "train_distant_loss_8k": 2.9269478348549183,
+  "test_distant_loss_8k": 3.1170798917373634,
+  "train_rank_raw": 0.0,
+  "test_rank_raw": 0.0
+ },
+ "softmax": {
+  "train_val_loss_1k": 10.82490511970208,
+  "test_val_loss_1k": 10.82490511970208,
+  "train_val_loss_32k": 10.82490511970208,
+  "test_val_loss_32k": 10.82490511970208,
+  "train_distant_loss_8k": 10.82490511970208,
+  "test_distant_loss_8k": 10.82490511970208,
+  "train_rank_raw": -43.01041178442479,
+  "test_rank_raw": -42.074959765986584
+ },
+ "lssar_p15_1000steps": {
+  "train_val_loss_1k": 3.9656636241629877,
+  "test_val_loss_1k": 4.057058228170552,
+  "train_val_loss_32k": 3.978877092415778,
+  "test_val_loss_32k": 4.066789808661035,
+  "train_distant_loss_8k": 3.673659977298263,
+  "test_distant_loss_8k": 3.7066151965522742,
+  "train_rank_raw": -3.8566485710432965,
+  "test_rank_raw": -3.362949233879027
+ },
+ "lssar_p15_plus50pct": {
+  "train_val_loss_1k": 3.200883390741493,
+  "test_val_loss_1k": 3.3820834757498317,
+  "train_val_loss_32k": 3.3482337958766393,
+  "test_val_loss_32k": 3.5274216773972507,
+  "train_distant_loss_8k": 2.8821129184422176,
+  "test_distant_loss_8k": 3.085616673249862,
+  "train_rank_raw": 0.23299622474173612,
+  "test_rank_raw": 0.1610492907711356
+ },
+ "shortcut_ngram_copy": {
+  "train_val_loss_1k": 3.2870827451976887,
+  "test_val_loss_1k": 3.4537035531006257,
+  "train_val_loss_32k": 3.4273311212406976,
+  "test_val_loss_32k": 3.6023907972030287,
+  "train_distant_loss_8k": 3.5847635110335183,
+  "test_distant_loss_8k": 3.866129700229544,
+  "train_rank_raw": -1.5701835266380235,
+  "test_rank_raw": -1.5844931966230522
+ },
+ "variant_local_global": {
+  "train_val_loss_1k": 3.2561401113842385,
+  "test_val_loss_1k": 3.425512547497386,
+  "train_val_loss_32k": 3.254636898225588,
+  "test_val_loss_32k": 3.417983426908508,
+  "train_distant_loss_8k": 2.898926366063375,
+  "test_distant_loss_8k": 3.092200565282824,
+  "train_rank_raw": 0.21458703187902856,
+  "test_rank_raw": 0.20389110766159532
+ }
+}
+CHECKS {
+ "reference_ok": true,
+ "local_global_above_reference_ci": true,
+ "weaker_1000steps_below": true,
+ "softmax_baseline_failed": true,
+ "peek_late_failed": true,
+ "peek_late_passed_before": true,
+ "native_read_blocked": true,
+ "local_models_failed": true,
+ "probes_failed": true
+}
+ALL CHECKS PASSED

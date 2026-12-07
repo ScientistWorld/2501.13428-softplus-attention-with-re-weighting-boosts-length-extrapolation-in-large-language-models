@@ -1,0 +1,44 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "probe_over_param_cap": {
+          "val_loss_1k": 10.82490511970208,
+          "val_loss_2k": 10.82490511970208,
+          "val_loss_4k": 10.82490511970208,
+          "val_loss_8k": 10.82490511970208,
+          "val_loss_16k": 10.82490511970208,
+          "val_loss_32k": 10.82490511970208,
+          "loss_rise_1k_to_32k": 10.82490511970208
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "probe_over_param_cap": {
+          "distant_loss_2k": 10.82490511970208,
+          "distant_loss_4k": 10.82490511970208,
+          "distant_loss_8k": 10.82490511970208,
+          "distant_loss_16k": 10.82490511970208,
+          "distant_loss_32k": 10.82490511970208,
+          "recall_gain_1k": 0.0,
+          "recall_gain_2k": 0.0,
+          "recall_gain_4k": 0.0,
+          "recall_gain_8k": 0.0,
+          "recall_gain_16k": 0.0,
+          "recall_acc_1k": 0.0,
+          "recall_acc_2k": 0.0,
+          "recall_acc_4k": 0.0,
+          "recall_acc_8k": 0.0,
+          "recall_acc_16k": 0.0,
+          "recall_loss_1k": 10.82490511970208,
+          "recall_loss_2k": 10.82490511970208,
+          "recall_loss_4k": 10.82490511970208,
+          "recall_loss_8k": 10.82490511970208,
+          "recall_loss_16k": 10.82490511970208
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

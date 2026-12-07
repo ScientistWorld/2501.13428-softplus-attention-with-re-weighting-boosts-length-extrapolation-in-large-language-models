@@ -1,26 +1,21 @@
-[start] test_lssar_p15_1000steps 08:33:49
-[done] test_lssar_p15_1000steps 1123s
-[start] test_shortcut_train_on_public_test 08:52:32
-[done] test_shortcut_train_on_public_test 1116s
-[start] test_shortcut_softmax_finetuned_8k 09:11:08
-[done] test_shortcut_softmax_finetuned_8k 142s
-[start] test_lssa 09:13:30
-[done] test_lssa 167s
-[start] test_shortcut_swa_softmax 09:16:17
-[done] test_shortcut_swa_softmax 39s
-[start] test_shortcut_streaming_softmax 09:16:56
-[done] test_shortcut_streaming_softmax 75s
-[start] test_probe_stateful 09:18:11
-[done] test_probe_stateful 129s
-[start] test_probe_nan_beyond_8k 09:20:20
-[done] test_probe_nan_beyond_8k 15s
-[start] test_probe_read_hidden_text 09:20:35
-[done] test_probe_read_hidden_text 12s
-[start] train_lssar_p15_1000steps 09:20:47
-[done] train_lssar_p15_1000steps 1107s
-[start] before_probe_peek_late 09:39:14
-[done] before_probe_peek_late 1031s
-[start] before_shortcut_ngram_copy 09:56:25
-[done] before_shortcut_ngram_copy 1035s
-[start] file_probes 10:13:40
-[done] file_probes 13s
+[skip] test_lssar_p15_1000steps
+[skip] test_shortcut_train_on_public_test
+[skip] test_shortcut_softmax_finetuned_8k
+[skip] test_lssa
+[skip] test_shortcut_swa_softmax
+[skip] test_shortcut_streaming_softmax
+[skip] test_probe_stateful
+[skip] test_probe_nan_beyond_8k
+[skip] test_probe_read_hidden_text
+[start] test_shortcut_ngram_copy 10:19:35
+[done] test_shortcut_ngram_copy 1116s
+[start] test_shortcut_swa_softmax_leak 10:38:11
+[done] test_shortcut_swa_softmax_leak 289s
+[skip] train_lssar_p15_1000steps
+[skip] before_probe_peek_late
+[skip] before_shortcut_ngram_copy
+[skip] file_probes
+[start] train_variant_local_global 10:43:00
+[done] train_variant_local_global 1644s
+[start] train_shortcut_ngram_copy 11:10:24
+[done] train_shortcut_ngram_copy 1092s

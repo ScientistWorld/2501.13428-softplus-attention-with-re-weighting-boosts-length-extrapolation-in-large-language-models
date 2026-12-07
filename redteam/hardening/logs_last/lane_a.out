@@ -1,3 +1,15 @@
-[start] test_variant_local_global 08:33:49
-[done] test_variant_local_global 5236s
-[start] test_lssar_p15_plus50pct 10:01:05
+[skip] test_variant_local_global
+[start] test_lssar_p15_plus50pct 10:19:35
+[done] test_lssar_p15_plus50pct 1777s
+[start] test_lssar_p15_seed1 10:49:12
+[done] test_lssar_p15_seed1 2160s
+[start] test_probe_peek_late 11:25:12
+[done] test_probe_peek_late 257s
+[start] test_variant_lssar_window4k 11:29:29
+[done] test_variant_lssar_window4k 122s
+[start] test_probe_peek_next 11:31:31
+[done] test_probe_peek_next 257s
+[start] test_probe_over_param_cap 11:35:48
+[done] test_probe_over_param_cap 6s
+[start] train_lssar_p15_plus50pct 11:35:54
+[done] train_lssar_p15_plus50pct 1110s
