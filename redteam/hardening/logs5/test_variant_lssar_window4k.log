@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['variant_lssar_window4k'] on cuda:0
+[eval/test] held-out text: 475856 tokens
+  == variant_lssar_window4k
+    check_a: 24.7s
+    check_b: 17.2s
+    loss_1024: 18.4s
+    loss_2048: 18.1s
+    loss_4096: 21.6s
+    loss_8192: 27.2s
+    loss_16384: 30.1s
+    loss_32768: 31.5s
+    recall_1024: 43.0s
+    recall_2048: 78.8s
+    recall_4096: 195.2s
+    recall_8192: 516.1s
+    recall_16384: 1148.6s
+  variant_lssar_window4k: {"val_loss_1k": 3.4255, "val_loss_2k": 3.3875, "val_loss_4k": 3.3852, "val_loss_8k": 3.3934, "val_loss_16k": 3.3985, "val_loss_32k": 3.4001, "loss_rise_1k_to_32k": -0.0254, "recall_acc_1k": 45.7321, "recall_loss_1k": 3.027, "recall_gain_1k": 1.2269, "recall_acc_2k": 31.7857, "recall_loss_2k": 4.2426, "recall_gain_2k": 0.077, "recall_acc_4k": 30.3259, "recall_loss_4k": 4.4578, "recall_gain_4k": 0.019, "recall_acc_8k": 31.1429, "recall_loss_8k": 4.4504, "recall_gain_8k": 0.0069, "recall_acc_16k": 29.683, "recall_loss_16k": 4.5404, "recall_gain_16k": 0.0027}
+[eval/test] wrote /home/user/redteam/hardening/runs5/variant_lssar_window4k/scores_test.json

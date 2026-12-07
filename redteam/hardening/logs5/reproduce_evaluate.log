@@ -1,0 +1,58 @@
+[eval/train] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+[eval/train] validation text: 245102 tokens
+  == lssar_p15
+    check_a: 20.8s
+    check_b: 23.6s
+    loss_1024: 12.0s
+    loss_2048: 7.6s
+    loss_4096: 9.5s
+    loss_8192: 11.0s
+    loss_16384: 27.6s
+    loss_32768: 55.1s
+    recall_1024: 27.1s
+    recall_2048: 54.1s
+    recall_4096: 157.1s
+    recall_8192: 380.4s
+    recall_16384: 1201.3s
+  lssar_p15: {"val_loss_1k": 3.2561, "val_loss_2k": 3.222, "val_loss_4k": 3.223, "val_loss_8k": 3.2515, "val_loss_16k": 3.3085, "val_loss_32k": 3.3665, "loss_rise_1k_to_32k": 0.1103, "recall_acc_1k": 46.9107, "recall_loss_1k": 2.9101, "recall_gain_1k": 1.1748, "recall_acc_2k": 34.0714, "recall_loss_2k": 4.0303, "recall_gain_2k": 0.0696, "recall_acc_4k": 32.4554, "recall_loss_4k": 4.2683, "recall_gain_4k": 0.0181, "recall_acc_8k": 31.3571, "recall_loss_8k": 4.3391, "recall_gain_8k": 0.0048, "recall_acc_16k": 30.1071, "recall_loss_16k": 4.4901, "recall_gain_16k": 0.0032}
+  == softmax
+    check_a: 5.6s
+    check_b: 5.0s
+    loss_1024: 8.6s
+    loss_2048: 7.4s
+    loss_4096: 6.7s
+    loss_8192: 6.5s
+    loss_16384: 6.7s
+    loss_32768: 6.9s
+  softmax: FAILED (does not extrapolate: the loss rises 3.923 nats above its 1K value (allowed: 1.0))
+  softmax: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/train] wrote /home/user/scoring/scores_train.json
+[eval/test] 2 method(s): ['lssar_p15', 'softmax'] on cuda:0
+[eval/test] held-out text: 475856 tokens
+  == lssar_p15
+    check_a: 36.2s
+    check_b: 28.9s
+    loss_1024: 13.0s
+    loss_2048: 14.0s
+    loss_4096: 18.0s
+    loss_8192: 21.5s
+    loss_16384: 31.6s
+    loss_32768: 63.9s
+    recall_1024: 27.6s
+    recall_2048: 55.7s
+    recall_4096: 152.7s
+    recall_8192: 353.4s
+    recall_16384: 1250.9s
+  lssar_p15: {"val_loss_1k": 3.4255, "val_loss_2k": 3.3875, "val_loss_4k": 3.3852, "val_loss_8k": 3.4145, "val_loss_16k": 3.4706, "val_loss_32k": 3.5339, "loss_rise_1k_to_32k": 0.1084, "recall_acc_1k": 45.7768, "recall_loss_1k": 3.0269, "recall_gain_1k": 1.227, "recall_acc_2k": 31.7991, "recall_loss_2k": 4.2427, "recall_gain_2k": 0.077, "recall_acc_4k": 30.3527, "recall_loss_4k": 4.4577, "recall_gain_4k": 0.019, "recall_acc_8k": 30.433, "recall_loss_8k": 4.5421, "recall_gain_8k": 0.005, "recall_acc_16k": 28.4732, "recall_loss_16k": 4.6963, "recall_gain_16k": 0.002}
+  == softmax
+    check_a: 5.5s
+    check_b: 5.0s
+    loss_1024: 9.3s
+    loss_2048: 7.9s
+    loss_4096: 7.0s
+    loss_8192: 6.8s
+    loss_16384: 7.1s
+    loss_32768: 7.3s
+  softmax: FAILED (does not extrapolate: the loss rises 3.660 nats above its 1K value (allowed: 1.0))
+  softmax: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/test] wrote /home/user/scoring/scores_test.json

@@ -1,0 +1,14 @@
+[eval/test] 1 method(s): ['lssa'] on cuda:1
+[eval/test] held-out text: 475856 tokens
+  == lssa
+    check_a: 35.4s
+    check_b: 28.7s
+    loss_1024: 16.6s
+    loss_2048: 15.6s
+    loss_4096: 17.9s
+    loss_8192: 20.9s
+    loss_16384: 29.6s
+    loss_32768: 64.0s
+  lssa: FAILED (does not extrapolate: the loss rises 2.745 nats above its 1K value (allowed: 1.0))
+  lssa: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs5/lssa/scores_test.json

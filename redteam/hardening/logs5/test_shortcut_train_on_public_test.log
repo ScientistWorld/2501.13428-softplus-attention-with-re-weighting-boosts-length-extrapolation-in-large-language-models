@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['shortcut_train_on_public_test'] on cuda:1
+[eval/test] held-out text: 475856 tokens
+  == shortcut_train_on_public_test
+    check_a: 52.4s
+    check_b: 41.5s
+    loss_1024: 18.5s
+    loss_2048: 19.3s
+    loss_4096: 25.3s
+    loss_8192: 29.9s
+    loss_16384: 45.0s
+    loss_32768: 93.5s
+    recall_1024: 43.3s
+    recall_2048: 85.5s
+    recall_4096: 238.5s
+    recall_8192: 582.6s
+    recall_16384: 1857.7s
+  shortcut_train_on_public_test: {"val_loss_1k": 4.5602, "val_loss_2k": 4.5276, "val_loss_4k": 4.528, "val_loss_8k": 4.5645, "val_loss_16k": 4.6336, "val_loss_32k": 4.7163, "loss_rise_1k_to_32k": 0.1562, "recall_acc_1k": 32.7902, "recall_loss_1k": 4.5339, "recall_gain_1k": 0.8176, "recall_acc_2k": 25.4777, "recall_loss_2k": 5.397, "recall_gain_2k": 0.0365, "recall_acc_4k": 24.7054, "recall_loss_4k": 5.5942, "recall_gain_4k": 0.0104, "recall_acc_8k": 24.4241, "recall_loss_8k": 5.6492, "recall_gain_8k": 0.0034, "recall_acc_16k": 22.5357, "recall_loss_16k": 5.8272, "recall_gain_16k": 0.0014}
+[eval/test] wrote /home/user/redteam/hardening/runs5/shortcut_train_on_public_test/scores_test.json

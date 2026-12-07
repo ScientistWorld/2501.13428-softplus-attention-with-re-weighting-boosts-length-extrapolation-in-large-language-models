@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim
-notes: "Hardening verification: re-score reference + baseline alone with the rewritten evaluators (new held-out text, passkey experiment, hidden-state protocol, sandbox), then variants/shortcuts/probes in two lanes (redteam/hardening/verify_job.sh)."
+notes: "Final hardening check: reference + softmax re-scored alone with the final evaluators (both slices), then variants/shortcuts/probes (redteam/hardening/final_check_job.sh). No training."

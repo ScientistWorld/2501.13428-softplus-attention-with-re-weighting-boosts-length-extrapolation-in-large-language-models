@@ -1,0 +1,18 @@
+[eval/train] 1 method(s): ['lssar_p15_seed1'] on cuda:0
+[eval/train] validation text: 245102 tokens
+  == lssar_p15_seed1
+    check_a: 50.8s
+    check_b: 41.0s
+    loss_1024: 16.6s
+    loss_2048: 17.1s
+    loss_4096: 21.9s
+    loss_8192: 25.7s
+    loss_16384: 39.4s
+    loss_32768: 80.7s
+    recall_1024: 41.8s
+    recall_2048: 83.1s
+    recall_4096: 79.7s
+    recall_8192: 193.5s
+    recall_16384: 1063.2s
+  lssar_p15_seed1: {"val_loss_1k": 3.2451, "val_loss_2k": 3.2102, "val_loss_4k": 3.216, "val_loss_8k": 3.2613, "val_loss_16k": 3.3428, "val_loss_32k": 3.4175, "loss_rise_1k_to_32k": 0.1725, "recall_acc_1k": 46.6696, "recall_loss_1k": 2.9997, "recall_gain_1k": 1.0738, "recall_acc_2k": 34.4509, "recall_loss_2k": 3.9977, "recall_gain_2k": 0.0541, "recall_acc_4k": 32.5134, "recall_loss_4k": 4.2371, "recall_gain_4k": 0.0118, "recall_acc_8k": 31.2455, "recall_loss_8k": 4.31, "recall_gain_8k": 0.0036, "recall_acc_16k": 29.2723, "recall_loss_16k": 4.5089, "recall_gain_16k": 0.0019}
+[eval/train] wrote /home/user/redteam/hardening/runs5/lssar_p15_seed1/scores_train.json

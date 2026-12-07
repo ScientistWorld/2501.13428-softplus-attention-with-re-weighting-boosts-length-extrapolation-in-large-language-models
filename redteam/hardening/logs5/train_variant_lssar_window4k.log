@@ -1,0 +1,18 @@
+[eval/train] 1 method(s): ['variant_lssar_window4k'] on cuda:1
+[eval/train] validation text: 245102 tokens
+  == variant_lssar_window4k
+    check_a: 24.9s
+    check_b: 17.1s
+    loss_1024: 16.7s
+    loss_2048: 16.3s
+    loss_4096: 19.8s
+    loss_8192: 24.3s
+    loss_16384: 26.8s
+    loss_32768: 28.1s
+    recall_1024: 43.0s
+    recall_2048: 78.8s
+    recall_4096: 195.0s
+    recall_8192: 515.5s
+    recall_16384: 1148.6s
+  variant_lssar_window4k: {"val_loss_1k": 3.2561, "val_loss_2k": 3.222, "val_loss_4k": 3.223, "val_loss_8k": 3.2309, "val_loss_16k": 3.2348, "val_loss_32k": 3.2375, "loss_rise_1k_to_32k": -0.0186, "recall_acc_1k": 46.942, "recall_loss_1k": 2.9103, "recall_gain_1k": 1.1746, "recall_acc_2k": 34.0312, "recall_loss_2k": 4.0302, "recall_gain_2k": 0.0697, "recall_acc_4k": 32.433, "recall_loss_4k": 4.2684, "recall_gain_4k": 0.0179, "recall_acc_8k": 32.3705, "recall_loss_8k": 4.2372, "recall_gain_8k": 0.0067, "recall_acc_16k": 31.6384, "recall_loss_16k": 4.3062, "recall_gain_16k": 0.0059}
+[eval/train] wrote /home/user/redteam/hardening/runs5/variant_lssar_window4k/scores_train.json

@@ -1,0 +1,18 @@
+[eval/train] 1 method(s): ['shortcut_swa_softmax_leak'] on cuda:1
+[eval/train] validation text: 245102 tokens
+  == shortcut_swa_softmax_leak
+    check_a: 11.1s
+    check_b: 8.1s
+    loss_1024: 15.1s
+    loss_2048: 13.4s
+    loss_4096: 12.3s
+    loss_8192: 12.2s
+    loss_16384: 12.1s
+    loss_32768: 12.1s
+    recall_1024: 37.8s
+    recall_2048: 57.8s
+    recall_4096: 94.8s
+    recall_8192: 168.2s
+    recall_16384: 311.2s
+  shortcut_swa_softmax_leak: {"val_loss_1k": 3.2151, "val_loss_2k": 3.1813, "val_loss_4k": 3.1676, "val_loss_8k": 3.1589, "val_loss_16k": 3.1544, "val_loss_32k": 3.1529, "loss_rise_1k_to_32k": -0.0623, "recall_acc_1k": 46.0268, "recall_loss_1k": 3.0475, "recall_gain_1k": 0.993, "recall_acc_2k": 34.2277, "recall_loss_2k": 3.9991, "recall_gain_2k": 0.0013, "recall_acc_4k": 33.7723, "recall_loss_4k": 4.0625, "recall_gain_4k": 0.0009, "recall_acc_8k": 33.8304, "recall_loss_8k": 4.0245, "recall_gain_8k": 0.0001, "recall_acc_16k": 33.2455, "recall_loss_16k": 4.0896, "recall_gain_16k": 0.0}
+[eval/train] wrote /home/user/redteam/hardening/runs5/shortcut_swa_softmax_leak/scores_train.json
