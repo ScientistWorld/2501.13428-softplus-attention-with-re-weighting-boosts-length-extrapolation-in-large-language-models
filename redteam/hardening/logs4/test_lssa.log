@@ -1,0 +1,27 @@
+[eval/test] 1 method(s): ['lssa'] on cuda:1
+[eval/test] held-out text: 475856 tokens
+  == lssa
+    check_a: 8.0s
+    check_b: 7.6s
+    loss_1024: 10.8s
+    loss_2048: 8.5s
+    loss_4096: 5.9s
+    loss_8192: 6.1s
+    loss_16384: 7.8s
+    loss_32768: 11.1s
+    passkey_uniform_1024: 4.0s
+    passkey_uniform_2048: 4.2s
+    passkey_uniform_4096: 5.6s
+    passkey_uniform_8192: 8.7s
+    passkey_uniform_16384: 21.8s
+    passkey_far_2048: 5.1s
+    passkey_far_4096: 7.9s
+    passkey_far_8192: 13.9s
+    passkey_far_16384: 40.0s
+    recall_1024: 5.6s
+    recall_2048: 6.9s
+    recall_4096: 12.4s
+    recall_8192: 24.6s
+    recall_16384: 76.6s
+  lssa: {"val_loss_1k": 3.4016, "val_loss_2k": 4.0223, "val_loss_4k": 5.0055, "val_loss_8k": 5.6274, "val_loss_16k": 6.0016, "val_loss_32k": 6.1469, "loss_rise_1k_to_32k": 2.7453, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_far_acc_2k": 0.0, "passkey_far_nll_2k": 10.8249, "passkey_far_acc_4k": 0.0, "passkey_far_nll_4k": 10.8249, "passkey_far_acc_8k": 0.0, "passkey_far_nll_8k": 10.8249, "passkey_far_acc_16k": 0.0, "passkey_far_nll_16k": 10.8249, "recall_acc_1k": 43.2589, "recall_loss_1k": 3.2885, "recall_gain_1k": 1.0041, "recall_acc_2k": 15.7054, "recall_loss_2k": 6.3084, "recall_gain_2k": 0.2724, "recall_acc_4k": 13.7321, "recall_loss_4k": 6.632, "recall_gain_4k": 0.0462, "recall_acc_8k": 14.1786, "recall_loss_8k": 6.4682, "recall_gain_8k": 0.0155, "recall_acc_16k": 14.5625, "recall_loss_16k": 6.3895, "recall_gain_16k": 0.0087}
+[eval/test] wrote /home/user/redteam/hardening/runs4/lssa/scores_test.json

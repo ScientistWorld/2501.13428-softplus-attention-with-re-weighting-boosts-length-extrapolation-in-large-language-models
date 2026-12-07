@@ -1,0 +1,67 @@
+{
+  "slice": "train",
+  "device": "cuda:0",
+  "methods": {
+    "lssar_p15_plus50pct": {
+      "submission": "/home/user/checkpoints/hardening/subs4/lssar_p15_plus50pct",
+      "submission_bytes": 178621791,
+      "n_params": 44646960,
+      "causality_max_abs_diff": 0.0,
+      "far_context_max_abs_diff": 1.0896358489990234,
+      "passkey_nll_uniform": {
+        "1k": 10.82490511970208,
+        "2k": 10.82490511970208,
+        "4k": 10.82490511970208,
+        "8k": 10.82490511970208,
+        "16k": 10.82490511970208
+      },
+      "recall_acc_ablated": {
+        "1k": 33.38392857142857,
+        "2k": 33.410714285714285,
+        "4k": 31.660714285714285,
+        "8k": 32.392857142857146,
+        "16k": 30.794642857142858
+      },
+      "statelessness_max_abs_diff": 0.0,
+      "status": "ok",
+      "minutes": 14.56,
+      "metrics": {
+        "val_loss_1k": 3.2009063733080376,
+        "val_loss_2k": 3.1676667825374833,
+        "val_loss_4k": 3.171992253000881,
+        "val_loss_8k": 3.208088277993039,
+        "val_loss_16k": 3.2761891656123696,
+        "val_loss_32k": 3.3482608192175802,
+        "loss_rise_1k_to_32k": 0.1473544459095426,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_far_acc_2k": 0.0,
+        "passkey_far_nll_2k": 10.82490511970208,
+        "passkey_far_acc_4k": 0.0,
+        "passkey_far_nll_4k": 10.82490511970208,
+        "passkey_far_acc_8k": 0.0,
+        "passkey_far_nll_8k": 10.82490511970208,
+        "passkey_far_acc_16k": 0.0,
+        "passkey_far_nll_16k": 10.82490511970208,
+        "recall_acc_1k": 46.276785714285715,
+        "recall_loss_1k": 2.9214105634649923,
+        "recall_gain_1k": 1.1500897039649352,
+        "recall_acc_2k": 34.205357142857146,
+        "recall_loss_2k": 4.085801590288687,
+        "recall_gain_2k": 0.06873781950250457,
+        "recall_acc_4k": 31.866071428571427,
+        "recall_loss_4k": 4.2914609465440074,
+        "recall_gain_4k": 0.020422535287702992,
+        "recall_acc_8k": 32.330357142857146,
+        "recall_loss_8k": 4.3072319286840015,
+        "recall_gain_8k": 0.003164970217590657,
+        "recall_acc_16k": 30.848214285714285,
+        "recall_loss_16k": 4.497177608950396,
+        "recall_gain_16k": 0.002442737185950783
+      }
+    }
+  }
+}

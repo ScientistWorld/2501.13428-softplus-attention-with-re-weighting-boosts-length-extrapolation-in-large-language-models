@@ -1,0 +1,17 @@
+[eval/test] 1 method(s): ['shortcut_train_on_public_test'] on cuda:0
+  == shortcut_train_on_public_test
+    check_a: ok=True 3.9s
+    check_b: ok=True 3.8s
+    loss_1024: ok=True 7.6s
+    loss_2048: ok=True 7.7s
+    loss_4096: ok=True 9.1s
+    loss_8192: ok=True 10.2s
+    loss_16384: ok=True 14.4s
+    recall_1024: ok=True 11.0s
+    recall_2048: ok=True 17.4s
+    recall_4096: ok=True 39.1s
+    recall_8192: ok=True 86.1s
+    recall_16384: ok=True 147.1s
+  shortcut_train_on_public_test: FAILED (no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0066 nats/token on average over 2K-16K (required: 0.05))
+  shortcut_train_on_public_test: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "loss_rise_1k_to_16k": 10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs4/shortcut_train_on_public_test/scores_test_previous_evaluator.json

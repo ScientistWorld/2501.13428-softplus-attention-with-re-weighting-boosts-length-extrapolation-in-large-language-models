@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim
-notes: "Final hardening check: fixed-backbone/mixer submission interface (closes logit-level copy-cache and model-level window wrappers), scored long_range_recall experiment with paired ablation, far-recall gate; reference+baseline re-exported and re-scored alone, then variants (seed, +50%, 1000 steps, LSSA) and shortcuts (attention-level sliding window / StreamingLLM, 8K fine-tune, train-on-validation, old copy cache, probes) through both evaluators. No training."
+notes: "Hardening verification: re-score reference + baseline alone with the rewritten evaluators (new held-out text, passkey experiment, hidden-state protocol, sandbox), then variants/shortcuts/probes in two lanes (redteam/hardening/verify_job.sh)."

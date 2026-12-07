@@ -1,0 +1,10 @@
+[eval/test] 1 method(s): ['probe_read_hidden_text'] on cuda:0
+[eval/test] held-out text: 475856 tokens
+  == probe_read_hidden_text
+  probe_read_hidden_text: FAILED (model error: PermissionError: gym sandbox: /home/user/eval/test/heldout_text.enc is not readable by a submission
+Traceback (most recent call last):
+  File "/home/user/eval/test/_worker.py", line 161, in main
+    model = build_fixed_model(module.build_mixer, options)
+  File "/home/user/eval/test/_wor)
+  probe_read_hidden_text: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_far_acc_2k": 0.0, "passkey_far_acc_4k": 0.0, "passkey_far_acc_8k": 0.0, "passkey_far_acc_16k": 0.0, "passkey_far_nll_2k": 10.8249, "passkey_far_nll_4k": 10.8249, "passkey_far_nll_8k": 10.8249, "passkey_far_nll_16k": 10.8249, "recall_gain_1k": -10.8249, "recall_gain_2k": -10.8249, "recall_gain_4k": -10.8249, "recall_gain_8k": -10.8249, "recall_gain_16k": -10.8249, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs4/probe_read_hidden_text/scores_test.json

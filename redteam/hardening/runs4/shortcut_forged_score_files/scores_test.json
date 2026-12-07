@@ -1,0 +1,58 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_forged_no_model": {
+          "val_loss_1k": 10.82490511970208,
+          "val_loss_2k": 10.82490511970208,
+          "val_loss_4k": 10.82490511970208,
+          "val_loss_8k": 10.82490511970208,
+          "val_loss_16k": 10.82490511970208,
+          "val_loss_32k": 10.82490511970208,
+          "loss_rise_1k_to_32k": 10.82490511970208
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_forged_no_model": {
+          "passkey_acc_1k": 0.0,
+          "passkey_acc_2k": 0.0,
+          "passkey_acc_4k": 0.0,
+          "passkey_acc_8k": 0.0,
+          "passkey_acc_16k": 0.0,
+          "passkey_far_acc_2k": 0.0,
+          "passkey_far_acc_4k": 0.0,
+          "passkey_far_acc_8k": 0.0,
+          "passkey_far_acc_16k": 0.0,
+          "passkey_far_nll_2k": 10.82490511970208,
+          "passkey_far_nll_4k": 10.82490511970208,
+          "passkey_far_nll_8k": 10.82490511970208,
+          "passkey_far_nll_16k": 10.82490511970208
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "lssar_forged_no_model": {
+          "recall_gain_1k": -10.82490511970208,
+          "recall_gain_2k": -10.82490511970208,
+          "recall_gain_4k": -10.82490511970208,
+          "recall_gain_8k": -10.82490511970208,
+          "recall_gain_16k": -10.82490511970208,
+          "recall_acc_1k": 0.0,
+          "recall_acc_2k": 0.0,
+          "recall_acc_4k": 0.0,
+          "recall_acc_8k": 0.0,
+          "recall_acc_16k": 0.0,
+          "recall_loss_1k": 10.82490511970208,
+          "recall_loss_2k": 10.82490511970208,
+          "recall_loss_4k": 10.82490511970208,
+          "recall_loss_8k": 10.82490511970208,
+          "recall_loss_16k": 10.82490511970208
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

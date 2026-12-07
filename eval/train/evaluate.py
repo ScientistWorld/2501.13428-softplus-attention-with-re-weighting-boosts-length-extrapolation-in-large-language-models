@@ -601,7 +601,7 @@ def main() -> None:
     ap.add_argument("--submissions_dir", default=str(WORKSPACE / "checkpoints" / "submissions"))
     ap.add_argument("--claimed", default=str(WORKSPACE / "scoring" / "scores.json"),
                     help="scores file whose method names must also be scored ('' to disable)")
-    ap.add_argument("--out", default=str(WORKSPACE / "scoring" / "scores_test.json"))
+    ap.add_argument("--out", default=str(WORKSPACE / "scoring" / "scores_train.json"))
     ap.add_argument("--details", default=None, help="per-method details (default: <out> with _details suffix)")
     ap.add_argument("--only", default=None, help="comma-separated subset of method names")
     ap.add_argument("--device", default=os.environ.get("EVAL_DEVICE", ""))

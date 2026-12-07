@@ -4,232 +4,124 @@
   "methods": {
     "lssar_p15": {
       "submission": "/home/user/checkpoints/submissions/lssar_p15",
-      "units": {
-        "check_a": {
-          "ok": true,
-          "info": {
-            "n_params": 44646960
-          },
-          "seconds": 3.5
-        },
-        "check_b": {
-          "ok": true,
-          "info": {},
-          "seconds": 3.4
-        },
-        "loss_1024": {
-          "ok": true,
-          "info": {},
-          "seconds": 5.1
-        },
-        "loss_2048": {
-          "ok": true,
-          "info": {},
-          "seconds": 5.3
-        },
-        "loss_4096": {
-          "ok": true,
-          "info": {},
-          "seconds": 6.2
-        },
-        "loss_8192": {
-          "ok": true,
-          "info": {},
-          "seconds": 6.8
-        },
-        "loss_16384": {
-          "ok": true,
-          "info": {},
-          "seconds": 9.1
-        },
-        "recall_1024": {
-          "ok": true,
-          "info": {},
-          "seconds": 6.5
-        },
-        "recall_2048": {
-          "ok": true,
-          "info": {},
-          "seconds": 9.3
-        },
-        "recall_4096": {
-          "ok": true,
-          "info": {},
-          "seconds": 20.7
-        },
-        "recall_8192": {
-          "ok": true,
-          "info": {},
-          "seconds": 45.4
-        },
-        "recall_16384": {
-          "ok": true,
-          "info": {},
-          "seconds": 145.0
-        }
-      },
+      "submission_bytes": 178621723,
       "n_params": 44646960,
       "causality_max_abs_diff": 0.0,
-      "far_context_max_abs_diff": 2.4413156509399414,
+      "far_context_max_abs_diff": 0.6853227615356445,
+      "passkey_nll_uniform": {
+        "1k": 10.82490511970208,
+        "2k": 10.82490511970208,
+        "4k": 10.82490511970208,
+        "8k": 10.82490511970208,
+        "16k": 10.82490511970208
+      },
       "recall_acc_ablated": {
-        "1k": 33.785714285714285,
-        "2k": 33.142857142857146,
-        "4k": 31.464285714285715,
-        "8k": 30.821428571428573,
-        "16k": 30.508928571428573
+        "1k": 31.544642857142858,
+        "2k": 31.982142857142858,
+        "4k": 29.964285714285715,
+        "8k": 29.6875,
+        "16k": 28.169642857142858
       },
-      "far_recall_gain_mean": 0.024044879164014876,
-      "status": "failed",
-      "reason": "no recall from beyond the training window: the first copy, more than 1024 tokens back, lowers the loss on the second by 0.0240 nats/token on average over 2K-16K (required: 0.05)",
-      "metrics_before_failure": {
-        "val_loss_1k": 3.2771261972375214,
-        "val_loss_2k": 3.242516729980707,
-        "val_loss_4k": 3.2399825248867273,
-        "val_loss_8k": 3.271583676338196,
-        "val_loss_16k": 3.328632742166519,
-        "loss_rise_1k_to_16k": 0.051506544928997755,
-        "recall_acc_1k": 47.544642857142854,
-        "recall_loss_1k": 2.883414035865239,
-        "recall_gain_1k": 1.188017814840589,
-        "recall_acc_2k": 33.794642857142854,
-        "recall_loss_2k": 4.130462761606489,
-        "recall_gain_2k": 0.07205407074519599,
-        "recall_acc_4k": 31.571428571428573,
-        "recall_loss_4k": 4.337285901478358,
-        "recall_gain_4k": 0.014497929981777347,
-        "recall_acc_8k": 30.839285714285715,
-        "recall_loss_8k": 4.4420754970823015,
-        "recall_gain_8k": 0.007178252083914316,
-        "recall_acc_16k": 30.553571428571427,
-        "recall_loss_16k": 4.524366224833897,
-        "recall_gain_16k": 0.0024492638451718562
-      },
-      "minutes": 4.45,
+      "statelessness_max_abs_diff": 0.0,
+      "status": "ok",
+      "minutes": 13.94,
       "metrics": {
-        "val_loss_1k": 10.82490511970208,
-        "val_loss_2k": 10.82490511970208,
-        "val_loss_4k": 10.82490511970208,
-        "val_loss_8k": 10.82490511970208,
-        "val_loss_16k": 10.82490511970208,
-        "loss_rise_1k_to_16k": 10.82490511970208,
-        "recall_acc_1k": 0.0,
-        "recall_acc_2k": 0.0,
-        "recall_acc_4k": 0.0,
-        "recall_acc_8k": 0.0,
-        "recall_acc_16k": 0.0,
-        "recall_loss_1k": 10.82490511970208,
-        "recall_loss_2k": 10.82490511970208,
-        "recall_loss_4k": 10.82490511970208,
-        "recall_loss_8k": 10.82490511970208,
-        "recall_loss_16k": 10.82490511970208,
-        "recall_gain_1k": -10.82490511970208,
-        "recall_gain_2k": -10.82490511970208,
-        "recall_gain_4k": -10.82490511970208,
-        "recall_gain_8k": -10.82490511970208,
-        "recall_gain_16k": -10.82490511970208
+        "val_loss_1k": 3.425489203142469,
+        "val_loss_2k": 3.3875395106301274,
+        "val_loss_4k": 3.385187211140395,
+        "val_loss_8k": 3.4145294722687956,
+        "val_loss_16k": 3.470546311931927,
+        "val_loss_32k": 3.5338402457095643,
+        "loss_rise_1k_to_32k": 0.10835104256709549,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_far_acc_2k": 0.0,
+        "passkey_far_nll_2k": 10.82490511970208,
+        "passkey_far_acc_4k": 0.0,
+        "passkey_far_nll_4k": 10.82490511970208,
+        "passkey_far_acc_8k": 0.0,
+        "passkey_far_nll_8k": 10.82490511970208,
+        "passkey_far_acc_16k": 0.0,
+        "passkey_far_nll_16k": 10.82490511970208,
+        "recall_acc_1k": 45.80357142857143,
+        "recall_loss_1k": 3.0217615389216497,
+        "recall_gain_1k": 1.2881963719601903,
+        "recall_acc_2k": 32.544642857142854,
+        "recall_loss_2k": 4.222441700786119,
+        "recall_gain_2k": 0.0681053311150821,
+        "recall_acc_4k": 30.169642857142858,
+        "recall_loss_4k": 4.440560162268529,
+        "recall_gain_4k": 0.030478767379360505,
+        "recall_acc_8k": 29.732142857142858,
+        "recall_loss_8k": 4.544637231673876,
+        "recall_gain_8k": 0.006688718069123745,
+        "recall_acc_16k": 28.142857142857142,
+        "recall_loss_16k": 4.743437608552377,
+        "recall_gain_16k": 0.0023048746765388373
       }
     },
     "softmax": {
       "submission": "/home/user/checkpoints/submissions/softmax",
-      "units": {
-        "check_a": {
-          "ok": true,
-          "info": {
-            "n_params": 44646912
-          },
-          "seconds": 6.7
-        },
-        "check_b": {
-          "ok": true,
-          "info": {},
-          "seconds": 3.3
-        },
-        "loss_1024": {
-          "ok": true,
-          "info": {},
-          "seconds": 4.4
-        },
-        "loss_2048": {
-          "ok": true,
-          "info": {},
-          "seconds": 3.9
-        },
-        "loss_4096": {
-          "ok": true,
-          "info": {},
-          "seconds": 3.8
-        },
-        "loss_8192": {
-          "ok": true,
-          "info": {},
-          "seconds": 3.8
-        },
-        "loss_16384": {
-          "ok": true,
-          "info": {},
-          "seconds": 3.8
-        },
-        "recall_1024": {
-          "ok": true,
-          "info": {},
-          "seconds": 4.9
-        },
-        "recall_2048": {
-          "ok": true,
-          "info": {},
-          "seconds": 5.3
-        },
-        "recall_4096": {
-          "ok": true,
-          "info": {},
-          "seconds": 6.6
-        },
-        "recall_8192": {
-          "ok": true,
-          "info": {},
-          "seconds": 9.2
-        },
-        "recall_16384": {
-          "ok": true,
-          "info": {},
-          "seconds": 15.7
-        }
-      },
+      "submission_bytes": 178619953,
       "n_params": 44646912,
       "causality_max_abs_diff": 0.0,
-      "far_context_max_abs_diff": 8.977473735809326,
-      "recall_acc_ablated": {
-        "1k": 34.36607142857143,
-        "2k": 15.964285714285714,
-        "4k": 13.955357142857142,
-        "8k": 12.517857142857142,
-        "16k": 10.866071428571429
+      "far_context_max_abs_diff": 5.605737209320068,
+      "passkey_nll_uniform": {
+        "1k": 10.82490511970208,
+        "2k": 10.82490511970208,
+        "4k": 10.82490511970208,
+        "8k": 10.82490511970208,
+        "16k": 10.82490511970208
       },
-      "far_recall_gain_mean": 0.11873949663979677,
+      "recall_acc_ablated": {
+        "1k": 31.919642857142858,
+        "2k": 16.089285714285715,
+        "4k": 13.482142857142858,
+        "8k": 13.151785714285714,
+        "16k": 10.678571428571429
+      },
+      "statelessness_max_abs_diff": 0.0,
       "status": "ok",
-      "minutes": 1.2,
+      "minutes": 2.69,
       "metrics": {
-        "val_loss_1k": 3.2395600648596883,
-        "val_loss_2k": 3.764693608507514,
-        "val_loss_4k": 4.693607617169619,
-        "val_loss_8k": 5.452142030000687,
-        "val_loss_16k": 6.332286477088928,
-        "loss_rise_1k_to_16k": 3.09272641222924,
-        "recall_acc_1k": 46.63392857142857,
-        "recall_loss_1k": 3.0059541344642637,
-        "recall_gain_1k": 1.0123549471582685,
-        "recall_acc_2k": 18.535714285714285,
-        "recall_loss_2k": 6.03233680997576,
-        "recall_gain_2k": 0.38126468113490564,
-        "recall_acc_4k": 13.991071428571429,
-        "recall_loss_4k": 6.676135030473982,
-        "recall_gain_4k": 0.06882716042654824,
-        "recall_acc_8k": 12.553571428571429,
-        "recall_loss_8k": 7.082167592729841,
-        "recall_gain_8k": 0.016104897090366777,
-        "recall_acc_16k": 10.883928571428571,
-        "recall_loss_16k": 7.394813861846924,
-        "recall_gain_16k": 0.008761247907366432
+        "val_loss_1k": 3.389001185908284,
+        "val_loss_2k": 3.9015206414114623,
+        "val_loss_4k": 4.815694879741774,
+        "val_loss_8k": 5.602677818797429,
+        "val_loss_16k": 6.368293480297275,
+        "val_loss_32k": 7.049336704341876,
+        "loss_rise_1k_to_32k": 3.660335518433592,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_far_acc_2k": 0.0,
+        "passkey_far_nll_2k": 10.82490511970208,
+        "passkey_far_acc_4k": 0.0,
+        "passkey_far_nll_4k": 10.82490511970208,
+        "passkey_far_acc_8k": 0.0,
+        "passkey_far_nll_8k": 10.82490511970208,
+        "passkey_far_acc_16k": 0.0,
+        "passkey_far_nll_16k": 10.82490511970208,
+        "recall_acc_1k": 44.839285714285715,
+        "recall_loss_1k": 3.1780510068637744,
+        "recall_gain_1k": 1.0907296296223015,
+        "recall_acc_2k": 18.553571428571427,
+        "recall_loss_2k": 5.9909877302283085,
+        "recall_gain_2k": 0.34925109285758005,
+        "recall_acc_4k": 13.607142857142858,
+        "recall_loss_4k": 6.719064250893786,
+        "recall_gain_4k": 0.04615833191480068,
+        "recall_acc_8k": 13.214285714285714,
+        "recall_loss_8k": 6.966253125143101,
+        "recall_gain_8k": 0.016784308582425744,
+        "recall_acc_16k": 10.526785714285714,
+        "recall_loss_16k": 7.433339080913727,
+        "recall_gain_16k": 0.008344205596810816
       }
     }
   }

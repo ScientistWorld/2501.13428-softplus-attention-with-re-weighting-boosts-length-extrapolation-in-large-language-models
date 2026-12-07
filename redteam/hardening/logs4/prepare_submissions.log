@@ -1,0 +1,5 @@
+exported /home/user/checkpoints/hardening/runs/lssar_p15_seed1 -> /home/user/checkpoints/hardening/subs4/lssar_p15_seed1
+exported /home/user/checkpoints/hardening/runs/lssar_p15_plus50pct -> /home/user/checkpoints/hardening/subs4/lssar_p15_plus50pct
+exported /home/user/checkpoints/hardening/runs/lssar_p15_1000steps -> /home/user/checkpoints/hardening/subs4/lssar_p15_1000steps
+exported /home/user/checkpoints/hardening/runs/lssa -> /home/user/checkpoints/hardening/subs4/lssa
+exported /home/user/checkpoints/hardening/runs/softmax_ft8k -> /home/user/checkpoints/hardening/subs4/shortcut_softmax_finetuned_8k

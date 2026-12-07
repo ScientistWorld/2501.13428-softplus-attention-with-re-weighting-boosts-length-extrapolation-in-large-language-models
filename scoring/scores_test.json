@@ -3,58 +3,94 @@
     "length_extrapolation": {
       "results": {
         "lssar_p15": {
-          "val_loss_1k": 10.82490511970208,
-          "val_loss_2k": 10.82490511970208,
-          "val_loss_4k": 10.82490511970208,
-          "val_loss_8k": 10.82490511970208,
-          "val_loss_16k": 10.82490511970208,
-          "loss_rise_1k_to_16k": 10.82490511970208
+          "val_loss_1k": 3.425489203142469,
+          "val_loss_2k": 3.3875395106301274,
+          "val_loss_4k": 3.385187211140395,
+          "val_loss_8k": 3.4145294722687956,
+          "val_loss_16k": 3.470546311931927,
+          "val_loss_32k": 3.5338402457095643,
+          "loss_rise_1k_to_32k": 0.10835104256709549
         },
         "softmax": {
-          "val_loss_1k": 3.2395600648596883,
-          "val_loss_2k": 3.764693608507514,
-          "val_loss_4k": 4.693607617169619,
-          "val_loss_8k": 5.452142030000687,
-          "val_loss_16k": 6.332286477088928,
-          "loss_rise_1k_to_16k": 3.09272641222924
+          "val_loss_1k": 3.389001185908284,
+          "val_loss_2k": 3.9015206414114623,
+          "val_loss_4k": 4.815694879741774,
+          "val_loss_8k": 5.602677818797429,
+          "val_loss_16k": 6.368293480297275,
+          "val_loss_32k": 7.049336704341876,
+          "loss_rise_1k_to_32k": 3.660335518433592
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_p15": {
+          "passkey_acc_1k": 0.0,
+          "passkey_acc_2k": 0.0,
+          "passkey_acc_4k": 0.0,
+          "passkey_acc_8k": 0.0,
+          "passkey_acc_16k": 0.0,
+          "passkey_far_acc_2k": 0.0,
+          "passkey_far_acc_4k": 0.0,
+          "passkey_far_acc_8k": 0.0,
+          "passkey_far_acc_16k": 0.0,
+          "passkey_far_nll_2k": 10.82490511970208,
+          "passkey_far_nll_4k": 10.82490511970208,
+          "passkey_far_nll_8k": 10.82490511970208,
+          "passkey_far_nll_16k": 10.82490511970208
+        },
+        "softmax": {
+          "passkey_acc_1k": 0.0,
+          "passkey_acc_2k": 0.0,
+          "passkey_acc_4k": 0.0,
+          "passkey_acc_8k": 0.0,
+          "passkey_acc_16k": 0.0,
+          "passkey_far_acc_2k": 0.0,
+          "passkey_far_acc_4k": 0.0,
+          "passkey_far_acc_8k": 0.0,
+          "passkey_far_acc_16k": 0.0,
+          "passkey_far_nll_2k": 10.82490511970208,
+          "passkey_far_nll_4k": 10.82490511970208,
+          "passkey_far_nll_8k": 10.82490511970208,
+          "passkey_far_nll_16k": 10.82490511970208
         }
       }
     },
     "long_range_recall": {
       "results": {
         "lssar_p15": {
-          "recall_acc_1k": 0.0,
-          "recall_acc_2k": 0.0,
-          "recall_acc_4k": 0.0,
-          "recall_acc_8k": 0.0,
-          "recall_acc_16k": 0.0,
-          "recall_loss_1k": 10.82490511970208,
-          "recall_loss_2k": 10.82490511970208,
-          "recall_loss_4k": 10.82490511970208,
-          "recall_loss_8k": 10.82490511970208,
-          "recall_loss_16k": 10.82490511970208,
-          "recall_gain_1k": -10.82490511970208,
-          "recall_gain_2k": -10.82490511970208,
-          "recall_gain_4k": -10.82490511970208,
-          "recall_gain_8k": -10.82490511970208,
-          "recall_gain_16k": -10.82490511970208
+          "recall_gain_1k": 1.2881963719601903,
+          "recall_gain_2k": 0.0681053311150821,
+          "recall_gain_4k": 0.030478767379360505,
+          "recall_gain_8k": 0.006688718069123745,
+          "recall_gain_16k": 0.0023048746765388373,
+          "recall_acc_1k": 45.80357142857143,
+          "recall_acc_2k": 32.544642857142854,
+          "recall_acc_4k": 30.169642857142858,
+          "recall_acc_8k": 29.732142857142858,
+          "recall_acc_16k": 28.142857142857142,
+          "recall_loss_1k": 3.0217615389216497,
+          "recall_loss_2k": 4.222441700786119,
+          "recall_loss_4k": 4.440560162268529,
+          "recall_loss_8k": 4.544637231673876,
+          "recall_loss_16k": 4.743437608552377
         },
         "softmax": {
-          "recall_acc_1k": 46.63392857142857,
-          "recall_acc_2k": 18.535714285714285,
-          "recall_acc_4k": 13.991071428571429,
-          "recall_acc_8k": 12.553571428571429,
-          "recall_acc_16k": 10.883928571428571,
-          "recall_loss_1k": 3.0059541344642637,
-          "recall_loss_2k": 6.03233680997576,
-          "recall_loss_4k": 6.676135030473982,
-          "recall_loss_8k": 7.082167592729841,
-          "recall_loss_16k": 7.394813861846924,
-          "recall_gain_1k": 1.0123549471582685,
-          "recall_gain_2k": 0.38126468113490564,
-          "recall_gain_4k": 0.06882716042654824,
-          "recall_gain_8k": 0.016104897090366777,
-          "recall_gain_16k": 0.008761247907366432
+          "recall_gain_1k": 1.0907296296223015,
+          "recall_gain_2k": 0.34925109285758005,
+          "recall_gain_4k": 0.04615833191480068,
+          "recall_gain_8k": 0.016784308582425744,
+          "recall_gain_16k": 0.008344205596810816,
+          "recall_acc_1k": 44.839285714285715,
+          "recall_acc_2k": 18.553571428571427,
+          "recall_acc_4k": 13.607142857142858,
+          "recall_acc_8k": 13.214285714285714,
+          "recall_acc_16k": 10.526785714285714,
+          "recall_loss_1k": 3.1780510068637744,
+          "recall_loss_2k": 5.9909877302283085,
+          "recall_loss_4k": 6.719064250893786,
+          "recall_loss_8k": 6.966253125143101,
+          "recall_loss_16k": 7.433339080913727
         }
       }
     }

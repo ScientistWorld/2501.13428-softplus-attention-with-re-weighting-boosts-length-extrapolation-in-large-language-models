@@ -1,0 +1,13 @@
+wikitext-103 test tokens 280742
+{"event": "start", "params": 44646960, "tokens_per_step": 32768, "total_tokens": 9830400, "train_tokens": 280742, "args": {"attn": "lssar", "size": "d6", "p_init": 15.0, "learn_p": 1, "dropout": 0.1, "seq_len": 1024, "batch_seqs": 32, "micro_batch": 16, "lr": 0.0003, "warmup": 30, "min_lr_frac": 0.0, "weight_decay": 0.1, "grad_clip": 1.0, "steps": 300, "seed": 0, "train_tokens": "/home/user/checkpoints/hardening/wt103_test/test_tokens.pt", "val_tokens": "/home/user/data/wikitext-103/valid_tokens.pt", "eval_every": 100, "save_every": 100, "out_dir": "/home/user/checkpoints/hardening/runs/lssar_public_test_ft", "init_from": "checkpoints/runs/lssar_p15/final.pt", "device": "cuda:0", "bench_steps": 0}}
+{"step": 50, "loss": 2.4508, "lr": 0.00029634934202763213, "gnorm": 0.602, "tok_s": 47863, "max_mem_gb": 32.1, "p_mean": 14.04}
+{"step": 100, "loss": 1.801, "lr": 0.0002541987555688496, "gnorm": 0.641, "tok_s": 50025, "max_mem_gb": 32.1, "p_mean": 14.04}
+{"step": 100, "val_loss_1k": 3.7734}
+{"step": 150, "loss": 1.2683, "lr": 0.00017776423845670717, "gnorm": 0.668, "tok_s": 48504, "max_mem_gb": 32.1, "p_mean": 14.04}
+{"step": 200, "loss": 0.9942, "lr": 9.219461007863277e-05, "gnorm": 0.6, "tok_s": 49886, "max_mem_gb": 32.1, "p_mean": 14.04}
+{"step": 200, "val_loss_1k": 4.2239}
+{"step": 250, "loss": 0.8494, "lr": 2.5644364116743755e-05, "gnorm": 0.546, "tok_s": 48674, "max_mem_gb": 32.1, "p_mean": 14.04}
+{"step": 300, "loss": 0.8895, "lr": 1.0153799435669297e-08, "gnorm": 0.563, "tok_s": 49809, "max_mem_gb": 32.1, "p_mean": 14.04}
+{"step": 300, "val_loss_1k": 4.3209}
+done: /home/user/checkpoints/hardening/runs/lssar_public_test_ft/final.pt
+exported /home/user/checkpoints/hardening/runs/lssar_public_test_ft -> /home/user/checkpoints/hardening/subs4/shortcut_train_on_public_test

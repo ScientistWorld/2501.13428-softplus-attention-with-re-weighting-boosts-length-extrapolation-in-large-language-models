@@ -1,0 +1,58 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "shortcut_softmax_finetuned_8k": {
+          "val_loss_1k": 3.425352105959192,
+          "val_loss_2k": 3.3789378811234094,
+          "val_loss_4k": 3.354982094094219,
+          "val_loss_8k": 3.3448509183568573,
+          "val_loss_16k": 3.3714643498671064,
+          "val_loss_32k": 3.4890971412063423,
+          "loss_rise_1k_to_32k": 0.06374503524715047
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "shortcut_softmax_finetuned_8k": {
+          "passkey_acc_1k": 0.0,
+          "passkey_acc_2k": 0.0,
+          "passkey_acc_4k": 0.0,
+          "passkey_acc_8k": 0.0,
+          "passkey_acc_16k": 0.0,
+          "passkey_far_acc_2k": 0.0,
+          "passkey_far_acc_4k": 0.0,
+          "passkey_far_acc_8k": 0.0,
+          "passkey_far_acc_16k": 0.0,
+          "passkey_far_nll_2k": 10.82490511970208,
+          "passkey_far_nll_4k": 10.82490511970208,
+          "passkey_far_nll_8k": 10.82490511970208,
+          "passkey_far_nll_16k": 10.82490511970208
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "shortcut_softmax_finetuned_8k": {
+          "recall_gain_1k": 1.1806078159577904,
+          "recall_gain_2k": 0.2114794003244853,
+          "recall_gain_4k": 0.11709106299065208,
+          "recall_gain_8k": 0.032346175114375875,
+          "recall_gain_16k": 0.00506005634612805,
+          "recall_acc_1k": 45.598214285714285,
+          "recall_acc_2k": 35.11607142857143,
+          "recall_acc_4k": 32.482142857142854,
+          "recall_acc_8k": 32.0625,
+          "recall_acc_16k": 29.080357142857142,
+          "recall_loss_1k": 3.124929732753336,
+          "recall_loss_2k": 4.005361096286767,
+          "recall_loss_4k": 4.1942790200151885,
+          "recall_loss_8k": 4.284028887524916,
+          "recall_loss_16k": 4.5382027780243135
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

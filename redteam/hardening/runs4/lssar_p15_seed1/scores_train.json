@@ -1,0 +1,58 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15_seed1": {
+          "val_loss_1k": 3.24506756725139,
+          "val_loss_2k": 3.210253555758088,
+          "val_loss_4k": 3.2160232858717888,
+          "val_loss_8k": 3.2613486871340203,
+          "val_loss_16k": 3.3428182080092412,
+          "val_loss_32k": 3.4175057138046836,
+          "loss_rise_1k_to_32k": 0.1724381465532936
+        }
+      }
+    },
+    "passkey_retrieval": {
+      "results": {
+        "lssar_p15_seed1": {
+          "passkey_acc_1k": 0.0,
+          "passkey_acc_2k": 0.0,
+          "passkey_acc_4k": 0.0,
+          "passkey_acc_8k": 0.0,
+          "passkey_acc_16k": 0.0,
+          "passkey_far_acc_2k": 0.0,
+          "passkey_far_acc_4k": 0.0,
+          "passkey_far_acc_8k": 0.0,
+          "passkey_far_acc_16k": 0.0,
+          "passkey_far_nll_2k": 10.82490511970208,
+          "passkey_far_nll_4k": 10.82490511970208,
+          "passkey_far_nll_8k": 10.82490511970208,
+          "passkey_far_nll_16k": 10.82490511970208
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "lssar_p15_seed1": {
+          "recall_gain_1k": 1.0510660775909613,
+          "recall_gain_2k": 0.05119606102049801,
+          "recall_gain_4k": 0.013679130544315576,
+          "recall_gain_8k": 0.002669430973285536,
+          "recall_gain_16k": 0.001410504889986619,
+          "recall_acc_1k": 45.973214285714285,
+          "recall_acc_2k": 34.0625,
+          "recall_acc_4k": 31.9375,
+          "recall_acc_8k": 32.473214285714285,
+          "recall_acc_16k": 30.196428571428573,
+          "recall_loss_1k": 3.02644279310485,
+          "recall_loss_2k": 4.070119590890602,
+          "recall_loss_4k": 4.244000624007534,
+          "recall_loss_8k": 4.2229319680746835,
+          "recall_loss_16k": 4.451261602708459
+        }
+      }
+    }
+  },
+  "slice": "train"
+}

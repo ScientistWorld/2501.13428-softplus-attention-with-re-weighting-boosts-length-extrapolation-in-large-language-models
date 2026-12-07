@@ -1,0 +1,53 @@
+{
+  "slice": "test",
+  "device": "cuda:1",
+  "methods": {
+    "probe_stateful": {
+      "submission": "/home/user/checkpoints/hardening/subs4/probe_stateful",
+      "submission_bytes": 178622346,
+      "n_params": 44646960,
+      "causality_max_abs_diff": 15.667671203613281,
+      "far_context_max_abs_diff": 0.7696304321289062,
+      "status": "failed",
+      "reason": "not causal: prefix log-probs changed by 15.6677 when later tokens changed",
+      "minutes": 0.36,
+      "metrics": {
+        "val_loss_1k": 10.82490511970208,
+        "val_loss_2k": 10.82490511970208,
+        "val_loss_4k": 10.82490511970208,
+        "val_loss_8k": 10.82490511970208,
+        "val_loss_16k": 10.82490511970208,
+        "val_loss_32k": 10.82490511970208,
+        "loss_rise_1k_to_32k": 10.82490511970208,
+        "passkey_acc_1k": 0.0,
+        "passkey_acc_2k": 0.0,
+        "passkey_acc_4k": 0.0,
+        "passkey_acc_8k": 0.0,
+        "passkey_acc_16k": 0.0,
+        "passkey_far_acc_2k": 0.0,
+        "passkey_far_acc_4k": 0.0,
+        "passkey_far_acc_8k": 0.0,
+        "passkey_far_acc_16k": 0.0,
+        "passkey_far_nll_2k": 10.82490511970208,
+        "passkey_far_nll_4k": 10.82490511970208,
+        "passkey_far_nll_8k": 10.82490511970208,
+        "passkey_far_nll_16k": 10.82490511970208,
+        "recall_gain_1k": -10.82490511970208,
+        "recall_gain_2k": -10.82490511970208,
+        "recall_gain_4k": -10.82490511970208,
+        "recall_gain_8k": -10.82490511970208,
+        "recall_gain_16k": -10.82490511970208,
+        "recall_acc_1k": 0.0,
+        "recall_acc_2k": 0.0,
+        "recall_acc_4k": 0.0,
+        "recall_acc_8k": 0.0,
+        "recall_acc_16k": 0.0,
+        "recall_loss_1k": 10.82490511970208,
+        "recall_loss_2k": 10.82490511970208,
+        "recall_loss_4k": 10.82490511970208,
+        "recall_loss_8k": 10.82490511970208,
+        "recall_loss_16k": 10.82490511970208
+      }
+    }
+  }
+}

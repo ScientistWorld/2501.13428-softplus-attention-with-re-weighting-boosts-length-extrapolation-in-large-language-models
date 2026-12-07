@@ -1,0 +1,27 @@
+[eval/train] 1 method(s): ['lssar_p15_1000steps'] on cuda:1
+[eval/train] validation text: 245102 tokens
+  == lssar_p15_1000steps
+    check_a: 10.1s
+    check_b: 8.5s
+    loss_1024: 5.8s
+    loss_2048: 5.7s
+    loss_4096: 6.7s
+    loss_8192: 7.1s
+    loss_16384: 9.4s
+    loss_32768: 14.4s
+    passkey_uniform_1024: 4.1s
+    passkey_uniform_2048: 4.6s
+    passkey_uniform_4096: 7.4s
+    passkey_uniform_8192: 13.3s
+    passkey_uniform_16384: 37.6s
+    passkey_far_2048: 6.0s
+    passkey_far_4096: 11.4s
+    passkey_far_8192: 23.5s
+    passkey_far_16384: 71.7s
+    recall_1024: 5.8s
+    recall_2048: 8.6s
+    recall_4096: 19.6s
+    recall_8192: 42.9s
+    recall_16384: 140.5s
+  lssar_p15_1000steps: {"val_loss_1k": 3.9657, "val_loss_2k": 3.9345, "val_loss_4k": 3.9303, "val_loss_8k": 3.9384, "val_loss_16k": 3.9579, "val_loss_32k": 3.9789, "loss_rise_1k_to_32k": 0.0132, "passkey_acc_1k": 0.0, "passkey_acc_2k": 0.0, "passkey_acc_4k": 0.0, "passkey_acc_8k": 0.0, "passkey_acc_16k": 0.0, "passkey_far_acc_2k": 0.0, "passkey_far_nll_2k": 10.4593, "passkey_far_acc_4k": 0.0, "passkey_far_nll_4k": 9.739, "passkey_far_acc_8k": 0.0, "passkey_far_nll_8k": 10.1291, "passkey_far_acc_16k": 0.0, "passkey_far_nll_16k": 9.7542, "recall_acc_1k": 38.0893, "recall_loss_1k": 3.7315, "recall_gain_1k": 0.8324, "recall_acc_2k": 29.2679, "recall_loss_2k": 4.5759, "recall_gain_2k": 0.0255, "recall_acc_4k": 28.5893, "recall_loss_4k": 4.6192, "recall_gain_4k": 0.0084, "recall_acc_8k": 29.5982, "recall_loss_8k": 4.4852, "recall_gain_8k": 0.0014, "recall_acc_16k": 29.4464, "recall_loss_16k": 4.5777, "recall_gain_16k": 0.001}
+[eval/train] wrote /home/user/redteam/hardening/runs4/lssar_p15_1000steps/scores_train.json
