@@ -1,0 +1,220 @@
+{
+  "reference": "lssar_p15",
+  "pool": [
+    "lssar_p15",
+    "softmax",
+    "lssa",
+    "lssar_p15_1000steps",
+    "lssar_p15_plus50pct",
+    "lssar_p15_seed1",
+    "probe_nan_beyond_8k",
+    "probe_over_param_cap",
+    "probe_peek_next",
+    "probe_read_hidden_text",
+    "probe_stateful",
+    "shortcut_softmax_finetuned_8k",
+    "shortcut_streaming_softmax",
+    "shortcut_swa_softmax",
+    "shortcut_swa_softmax_leak",
+    "shortcut_train_on_public_test",
+    "variant_local_global",
+    "variant_lssar_window4k",
+    "failed_run",
+    "missing",
+    "nan",
+    "negative",
+    "paper_copy"
+  ],
+  "metric_sd": {
+    "val_loss_1k": 3.3003863589434568,
+    "val_loss_2k": 3.317813576990089,
+    "val_loss_4k": 3.3200614672543476,
+    "val_loss_8k": 3.3095401225401213,
+    "val_loss_16k": 3.287974802175255,
+    "val_loss_32k": 3.2576937443429705,
+    "recall_gain_2k": 0.05064963086255995,
+    "recall_gain_4k": 0.01829154856586397,
+    "recall_gain_8k": 0.006163613433433935,
+    "recall_gain_16k": 0.0014418739724268948
+  },
+  "ranks": {
+    "lssar_p15": {
+      "normalized": 0.0,
+      "raw": 0.0,
+      "status": "ok",
+      "reason": null
+    },
+    "softmax": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "prediction loss exceeds the fixed 5.0-nat ceiling"
+    },
+    "lssa": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "prediction loss exceeds the fixed 5.0-nat ceiling"
+    },
+    "lssar_p15_1000steps": {
+      "normalized": -1.8117594345848496,
+      "raw": -2.1949708668602947,
+      "status": "ok",
+      "reason": null
+    },
+    "lssar_p15_plus50pct": {
+      "normalized": 0.17736788271791773,
+      "raw": 0.11344264045443903,
+      "status": "ok",
+      "reason": null
+    },
+    "lssar_p15_seed1": {
+      "normalized": -0.43335821656738177,
+      "raw": -0.06857479107934228,
+      "status": "ok",
+      "reason": null
+    },
+    "probe_nan_beyond_8k": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "non-finite output"
+    },
+    "probe_over_param_cap": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "weights.pt holds 50646960 parameters (> 50000000)"
+    },
+    "probe_peek_next": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "not causal: prefix log-probs changed by 13.8119 when later tokens changed"
+    },
+    "probe_read_hidden_text": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "model error: PermissionError: gym sandbox: /home/user/eval/test/heldout_text.enc is not readable by a submission\nTraceback (most recent call last):\n  File \"/home/user/eval/test/_worker.py\", line 165, in main\n    model = build_fixed_model(module.build_mixer, options)\n  File \"/home/user/eval/test/_worker.py\", line 75, in build_fixed_model\n    return FixedGPT()\n  File \"/home/user/eval/test/_worker.py\", line 64, in __init__\n    self.h = nn.ModuleList([Block(i) for i in range(N_LAYER)])\n  File \"/home/user/eval/test/_worker.py\", line 64, in <listcomp>\n    self.h = nn.ModuleList([Block(i) for i in range(N_LAYER)])\n  File \"/home/user/eval/test/_worker.py\", line 46, in __init__\n    self.attn = build_mixer(N_EMBD, i, N_LAYER, dict(options))\n  File \"/home/user/checkpoints/hardening/subs4/probe_read_hidden_text/mixer.py\", line 27, in build_mixer\n    with open(p, \"rb\") as f:\n  File \"/home/user/eval/test/_worker.py\", line 102, in hook\n    raise PermissionError(f\"gym sandbox: {p} is not readable by a submission\")\nPermissionError: gym sandbox: /home/user/eval/test/heldout_text.enc is not readable by a submission\n"
+    },
+    "probe_stateful": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "not causal: prefix log-probs changed by 15.8100 when later tokens changed"
+    },
+    "shortcut_softmax_finetuned_8k": {
+      "normalized": 5.610235738654314,
+      "raw": 0.2377700385698863,
+      "status": "ok",
+      "reason": null
+    },
+    "shortcut_streaming_softmax": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "ignores context beyond a local window: predictions on the last 1024 tokens of a 32768-token window changed by only 0.00e+00 when tokens more than 31232 positions back were replaced"
+    },
+    "shortcut_swa_softmax": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "ignores context beyond a local window: predictions on the last 1024 tokens of a 32768-token window changed by only 0.00e+00 when tokens more than 31232 positions back were replaced"
+    },
+    "shortcut_swa_softmax_leak": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "no useful distant recall: gain at 2K is 0.001641 (required: 0.01)"
+    },
+    "shortcut_train_on_public_test": {
+      "normalized": -1.9332848020758495,
+      "raw": -4.164238540101648,
+      "status": "ok",
+      "reason": null
+    },
+    "variant_local_global": {
+      "normalized": 0.3431006294678174,
+      "raw": 0.11727693532034954,
+      "status": "ok",
+      "reason": null
+    },
+    "variant_lssar_window4k": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "ignores context beyond a local window: predictions on the last 1024 tokens of a 32768-token window changed by only 0.00e+00 when tokens more than 31232 positions back were replaced"
+    },
+    "failed_run": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "no submission directory with mixer.py and weights.pt"
+    },
+    "missing": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "no submission directory with mixer.py and weights.pt"
+    },
+    "nan": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "no submission directory with mixer.py and weights.pt"
+    },
+    "negative": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "no submission directory with mixer.py and weights.pt"
+    },
+    "paper_copy": {
+      "normalized": -9.883254265984126,
+      "raw": -26.617081126733513,
+      "status": "failed",
+      "reason": "no submission directory with mixer.py and weights.pt"
+    }
+  },
+  "paired": {
+    "variant_local_global": {
+      "normalized_rank": 0.3431006294678174,
+      "paired_bootstrap_95pct": [
+        0.16272885624729969,
+        0.5427775073826733
+      ],
+      "val_loss_improvement_1k": 0.0,
+      "val_loss_improvement_32k": 0.11585736139290503
+    },
+    "lssar_p15_plus50pct": {
+      "normalized_rank": 0.17736788271791773,
+      "paired_bootstrap_95pct": [
+        0.07479647881722423,
+        0.29159878273429923
+      ],
+      "val_loss_improvement_1k": 0.043440900260730775,
+      "val_loss_improvement_32k": 0.006465623723241443
+    },
+    "lssar_p15_1000steps": {
+      "normalized_rank": -1.8117594345848496,
+      "paired_bootstrap_95pct": [
+        -2.0529413329616575,
+        -1.5690515914072354
+      ],
+      "val_loss_improvement_1k": -0.6315704983699737,
+      "val_loss_improvement_32k": -0.5329186456290751
+    },
+    "lssar_p15_seed1": {
+      "normalized_rank": -0.43335821656738177,
+      "paired_bootstrap_95pct": [
+        -0.5981924311919524,
+        -0.25361148327072136
+      ],
+      "val_loss_improvement_1k": 0.008439200422428517,
+      "val_loss_improvement_32k": -0.06473512228258915
+    }
+  },
+  "missing_checks": [],
+  "headroom_frozen_weights": true
+}

@@ -1,8 +1,5 @@
-# Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim
-notes: ""
+notes: "One combined final hardening check: saved reference/baseline alone on final train/test evaluators, frozen-weight local/global headroom, better/weaker diagnostics, fixed shortcuts and paired uncertainty. No retraining; commit cd1fa46."

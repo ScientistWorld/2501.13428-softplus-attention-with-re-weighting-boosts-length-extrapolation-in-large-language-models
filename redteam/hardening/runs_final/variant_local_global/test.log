@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['variant_local_global'] on cuda:0
+[eval/test] held-out text: 475856 tokens
+  == variant_local_global
+    check_a: 14.5s
+    check_b: 10.7s
+    loss_1024: 6.7s
+    loss_2048: 6.8s
+    loss_4096: 7.7s
+    loss_8192: 11.0s
+    loss_16384: 14.0s
+    loss_32768: 19.7s
+    recall_1024: 9.2s
+    recall_2048: 15.1s
+    recall_4096: 36.5s
+    recall_8192: 151.0s
+    recall_16384: 432.3s
+  variant_local_global: {"val_loss_1k": 3.4255, "val_loss_2k": 3.3875, "val_loss_4k": 3.3852, "val_loss_8k": 3.3973, "val_loss_16k": 3.4097, "val_loss_32k": 3.418, "loss_rise_1k_to_32k": -0.0075, "recall_acc_1k": 45.7679, "recall_loss_1k": 3.0268, "recall_gain_1k": 1.227, "recall_acc_2k": 31.7857, "recall_loss_2k": 4.2424, "recall_gain_2k": 0.0773, "recall_acc_4k": 30.3348, "recall_loss_4k": 4.4577, "recall_gain_4k": 0.0191, "recall_acc_8k": 31.0848, "recall_loss_8k": 4.4685, "recall_gain_8k": 0.0065, "recall_acc_16k": 29.5312, "recall_loss_16k": 4.5667, "recall_gain_16k": 0.0024}
+[eval/test] wrote /home/user/redteam/hardening/runs_final/variant_local_global/scores_test.json

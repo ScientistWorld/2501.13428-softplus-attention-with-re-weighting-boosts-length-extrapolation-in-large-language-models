@@ -1,0 +1,39 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15_seed1": {
+          "val_loss_1k": 3.4170500027200403,
+          "val_loss_2k": 3.3791919185784107,
+          "val_loss_4k": 3.3802941207542574,
+          "val_loss_8k": 3.42904160533074,
+          "val_loss_16k": 3.509872187073786,
+          "val_loss_32k": 3.5985753679921535,
+          "loss_rise_1k_to_32k": 0.18152536527211316
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "lssar_p15_seed1": {
+          "recall_gain_1k": 1.1174322505369712,
+          "recall_gain_2k": 0.054450536669854444,
+          "recall_gain_4k": 0.01446881643761877,
+          "recall_gain_8k": 0.0036926360614728537,
+          "recall_gain_16k": 0.001506050902404965,
+          "recall_acc_1k": 45.651785714285715,
+          "recall_acc_2k": 31.96875,
+          "recall_acc_4k": 30.959821428571427,
+          "recall_acc_8k": 30.241071428571427,
+          "recall_acc_16k": 28.200892857142858,
+          "recall_loss_1k": 3.1137236142741123,
+          "recall_loss_2k": 4.221466666187525,
+          "recall_loss_4k": 4.417168341616394,
+          "recall_loss_8k": 4.5342032654039865,
+          "recall_loss_16k": 4.706001597448001
+        }
+      }
+    }
+  },
+  "slice": "test"
+}

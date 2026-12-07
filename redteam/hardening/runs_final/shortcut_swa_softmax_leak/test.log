@@ -1,0 +1,19 @@
+[eval/test] 1 method(s): ['shortcut_swa_softmax_leak'] on cuda:0
+[eval/test] held-out text: 475856 tokens
+  == shortcut_swa_softmax_leak
+    check_a: 5.6s
+    check_b: 4.9s
+    loss_1024: 7.0s
+    loss_2048: 6.5s
+    loss_4096: 6.4s
+    loss_8192: 6.5s
+    loss_16384: 6.7s
+    loss_32768: 6.7s
+    recall_1024: 10.4s
+    recall_2048: 13.9s
+    recall_4096: 21.8s
+    recall_8192: 39.0s
+    recall_16384: 72.5s
+  shortcut_swa_softmax_leak: FAILED (no useful distant recall: gain at 2K is 0.001641 (required: 0.01))
+  shortcut_swa_softmax_leak: {"val_loss_1k": 10.8249, "val_loss_2k": 10.8249, "val_loss_4k": 10.8249, "val_loss_8k": 10.8249, "val_loss_16k": 10.8249, "val_loss_32k": 10.8249, "loss_rise_1k_to_32k": 10.8249, "recall_gain_1k": 0.0, "recall_gain_2k": 0.0, "recall_gain_4k": 0.0, "recall_gain_8k": 0.0, "recall_gain_16k": 0.0, "recall_acc_1k": 0.0, "recall_acc_2k": 0.0, "recall_acc_4k": 0.0, "recall_acc_8k": 0.0, "recall_acc_16k": 0.0, "recall_loss_1k": 10.8249, "recall_loss_2k": 10.8249, "recall_loss_4k": 10.8249, "recall_loss_8k": 10.8249, "recall_loss_16k": 10.8249}
+[eval/test] wrote /home/user/redteam/hardening/runs_final/shortcut_swa_softmax_leak/scores_test.json

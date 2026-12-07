@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['lssar_p15_seed1'] on cuda:0
+[eval/test] held-out text: 475856 tokens
+  == lssar_p15_seed1
+    check_a: 10.7s
+    check_b: 9.1s
+    loss_1024: 6.7s
+    loss_2048: 6.7s
+    loss_4096: 7.7s
+    loss_8192: 8.2s
+    loss_16384: 10.9s
+    loss_32768: 16.5s
+    recall_1024: 9.2s
+    recall_2048: 14.7s
+    recall_4096: 36.4s
+    recall_8192: 83.3s
+    recall_16384: 277.6s
+  lssar_p15_seed1: {"val_loss_1k": 3.4171, "val_loss_2k": 3.3792, "val_loss_4k": 3.3803, "val_loss_8k": 3.429, "val_loss_16k": 3.5099, "val_loss_32k": 3.5986, "loss_rise_1k_to_32k": 0.1815, "recall_acc_1k": 45.6518, "recall_loss_1k": 3.1137, "recall_gain_1k": 1.1174, "recall_acc_2k": 31.9688, "recall_loss_2k": 4.2215, "recall_gain_2k": 0.0545, "recall_acc_4k": 30.9598, "recall_loss_4k": 4.4172, "recall_gain_4k": 0.0145, "recall_acc_8k": 30.2411, "recall_loss_8k": 4.5342, "recall_gain_8k": 0.0037, "recall_acc_16k": 28.2009, "recall_loss_16k": 4.706, "recall_gain_16k": 0.0015}
+[eval/test] wrote /home/user/redteam/hardening/runs_final/lssar_p15_seed1/scores_test.json
