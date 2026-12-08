@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim
-notes: "Resume the last hardening check (finished tasks skipped): remaining variants/shortcuts/probes through the fixed test evaluator, three train-slice runs, native-read probe alone, sandbox before/after, summary, validate."
+notes: "Final hardening check (v12 128K evaluators + v13 second, undisclosed full-context block). Re-scores reference+baseline alone (train+test), then variants (local_global, seed1, 1000steps, plus50pct, lssa), shortcuts (softmax fine-tuned at 8K, new sinks+window and window+leak probes also through the v12 evaluator, swa/streaming/window4k, ngram copy), file probes, a 256K audit, summary + validate. Nothing retrained."

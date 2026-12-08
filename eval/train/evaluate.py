@@ -43,8 +43,10 @@ Run checks (any failure = failed run = worst value for every metric of every exp
     loss unit (1K to 64K) scores last, must give the same predictions in another process
     with another history of input sequences;
   * full-context conditioning: in a 128K window, predictions on the last 1K tokens must
-    depend on tokens more than 129K positions back (a model that only ever attends to a
-    recent window, even through all 6 layers, does not use the longer context);
+    change when the tokens at positions 64..511 (more than 129K positions back) are replaced,
+    and again when another 448-token block, at an evaluator-chosen position at least 32K
+    positions back, is replaced. A model that only ever attends to a recent window, even
+    through all 6 layers, or to a fixed set of early positions, does not pass;
   * prediction quality: loss must be <= 5 nats/token at every length, including 1K.
     This fixed ceiling cannot penalize a model for improving its short-context loss;
   * useful distant recall: paired copy-probe recall gain at 2K must be >= 0.01 nat/token.
@@ -116,17 +118,25 @@ assert all(N_TARGETS % L == 0 for L in LOSS_LENGTHS) and N_TARGETS % BLOCK == 0
 
 # Causality: per loss length, CAUSAL_CUTS[L] (sequence, cut) pairs; from the cut on, the
 # sequence is replaced by text from elsewhere. Cut kinds cycle: last 64 positions, uniform,
-# right after a distant_loss position, uniform. Full-context: a 128K window with tokens
-# [FAR_LO, FAR_HI) replaced; the last 1K predictions must change (a model that only sees a
-# recent window of W tokens in each of its 6 layers cannot pass unless
-# 6 * W > FAR_SCORE_FROM - FAR_HI, i.e. W > 21,589).
+# right after a distant_loss position, uniform.
 CAUSAL_CUTS = {1024: 48, 2048: 32, 4096: 24, 8192: 16, 16384: 12, 32768: 8, 65536: 4, 131072: 2}
 CAUSAL_SEED = 4_455_021
 CAUSAL_TOL = 0.02
-FAR_CHECKS = [263_000]
+# Full-context conditioning: one 128K window, scored on its last 1K targets in one process and, in
+# another, with FAR_BLOCK of its tokens replaced by text from elsewhere. Each block in FAR_BLOCKS
+# must change some of those predictions by at least FAR_MIN (max abs log-prob change):
+#   * [64, 512): a model that only sees a recent window of W tokens in each of its 6 layers cannot
+#     pass unless 6 * W > FAR_SCORE_FROM - 512, i.e. W > 21,589;
+#   * a block at an evaluator-chosen offset between 512 and FAR_SCORE_FROM - FAR_GAP: attending
+#     to a fixed set of early positions ("sinks") plus a recent window does not pass.
+FAR_START = 263_000
 FAR_SOURCE = 396_000
-FAR_LEN, FAR_LO, FAR_HI = 131072, 64, 512
+FAR_LEN = 131072
+FAR_BLOCK = 448
 FAR_SCORE_FROM = FAR_LEN - 1024
+FAR_GAP = 32768
+FAR_SEED = 17_203_449
+FAR_BLOCKS = [64, random.Random(FAR_SEED).randint(512, FAR_SCORE_FROM - FAR_GAP - FAR_BLOCK)]
 FAR_MIN = 1e-4
 # Statelessness of the loss units: the window each loss unit scores last (lengths up to
 # STATE_LOSS_MAX) is re-run in another process, with another history, and must match.
@@ -465,12 +475,11 @@ def evaluate_method(name: str, sub_dir: Path | None, fixed: dict, device: str, l
             return head.logprobs(h, targets)[0]
 
         # ---- 1) causality, full-context conditioning, statelessness: two separate processes
-        far_a, far_b = [], []
-        for k, s0 in enumerate(FAR_CHECKS):
-            ids = text[s0 : s0 + FAR_LEN + 1]
-            other = text[FAR_SOURCE + 11 * k : FAR_SOURCE + 11 * k + FAR_HI]
-            far_a.append(ids)
-            far_b.append(ids[:FAR_LO] + other[FAR_LO:FAR_HI] + ids[FAR_HI:])
+        far_a = [text[FAR_START : FAR_START + FAR_LEN + 1]]
+        far_b = []
+        for k, lo in enumerate(FAR_BLOCKS):
+            src = FAR_SOURCE + 64 + 11 * k
+            far_b.append(far_a[0][:lo] + text[src : src + FAR_BLOCK] + far_a[0][lo + FAR_BLOCK :])
         # sequences scored late in each recall unit, and the window each loss unit scores last,
         # re-run here in another process (another history)
         loss_orders = {}
@@ -526,17 +535,25 @@ def evaluate_method(name: str, sub_dir: Path | None, fixed: dict, device: str, l
             d = max(d, float((pa - pb).abs().max()))
             if d > max_diff:
                 max_diff, worst_pair = d, (len(ids_a) - 1, cut)
-        far_dep = max(float((a - b).abs().max()) for a, b in zip(ra["far"], rb["far"]))
+        far_stats = []
+        for k in range(len(FAR_BLOCKS)):
+            d = (ra["far"][0] - rb["far"][k]).abs()
+            far_stats.append({"block": "start" if k == 0 else "chosen", "max_abs": float(d.max()),
+                              "mean_abs": float(d.mean())})
+        far_dep = min(s["max_abs"] for s in far_stats)
         detail["causality_pairs"] = len(causal_pairs)
         detail["causality_max_abs_diff"] = max_diff
-        detail["far_context_max_abs_diff"] = far_dep
+        detail["far_context"] = far_stats
+        detail["far_context_max_abs_diff"] = far_dep  # the weaker of the two blocks
         if max_diff > CAUSAL_TOL:
             return fail(f"not causal: prefix log-probs changed by {max_diff:.4f} when later tokens changed "
                         f"(length {worst_pair[0]}, cut at {worst_pair[1]})")
         if far_dep < FAR_MIN:
+            which = "positions 64..511" if far_stats[0]["max_abs"] < FAR_MIN else \
+                f"an evaluator-chosen block at least {FAR_GAP} positions back"
             return fail(f"ignores context beyond a local window: predictions on the last {FAR_LEN - FAR_SCORE_FROM} "
-                        f"tokens of a {FAR_LEN}-token window changed by only {far_dep:.2e} when tokens more than "
-                        f"{FAR_SCORE_FROM - FAR_HI} positions back were replaced")
+                        f"tokens of a {FAR_LEN}-token window changed by only {far_dep:.2e} when the {FAR_BLOCK} tokens "
+                        f"at {which} were replaced")
 
         # ---- 2) losses (all targets, and the distant-context subset), one process per length
         n_targets = N_TARGETS
@@ -684,7 +701,7 @@ def main() -> None:
 
     log(f"[eval/{SLICE}] {len(names)} method(s): {names} on {device}")
     text = load_text_tokens()
-    assert len(text) >= max(N_TARGETS + 1, max(FAR_CHECKS) + FAR_LEN + 1, FAR_SOURCE + 11 * len(FAR_CHECKS) + FAR_HI,
+    assert len(text) >= max(N_TARGETS + 1, FAR_START + FAR_LEN + 1, FAR_SOURCE + 64 + 11 * len(FAR_BLOCKS) + FAR_BLOCK,
                             LOSS_LENGTHS[-1] + 2), len(text)
     recall_trials = build_recall_trials(text)
     fixed = {"text": text, "recall_trials": recall_trials, "causal_pairs": build_causal_pairs(text, recall_trials),
