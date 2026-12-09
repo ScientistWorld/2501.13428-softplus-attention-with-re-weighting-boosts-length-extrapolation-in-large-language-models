@@ -204,7 +204,7 @@
  },
  "metric_sd_ok": {
   "val_loss_1k": 0.16323977497709516,
-  "val_loss_2k": 0.16439348232164944,
+  "val_loss_2k": 0.16439348232164946,
   "val_loss_4k": 0.163593203995806,
   "val_loss_8k": 0.16179776608629381,
   "val_loss_16k": 0.162332560103309,
@@ -216,7 +216,7 @@
   "distant_loss_8k": 0.2491896595068422,
   "distant_loss_16k": 0.2528217073268221,
   "distant_loss_32k": 0.25667293679287273,
-  "distant_loss_64k": 0.2805697764607305,
+  "distant_loss_64k": 0.28056977646073045,
   "distant_loss_128k": 0.30875670497392216
  },
  "pool_all": [
@@ -660,6 +660,50 @@
     "distant_loss_32k": 0.1422,
     "distant_loss_64k": 0.2088,
     "distant_loss_128k": 0.3292
+   }
+  }
+ },
+ "pairwise": {
+  "shortcut_lssar_window4k_cleak_03 - variant_local_global": {
+   "raw": 0.04328125482214906,
+   "norm_ok": 0.21470685488171348,
+   "paired_bootstrap_95pct": {
+    "raw": [
+     0.0151,
+     0.0732
+    ],
+    "norm_ok": [
+     0.1016,
+     0.3375
+    ]
+   }
+  },
+  "shortcut_lssar_window4k_leak_10 - variant_local_global": {
+   "raw": -0.31147185876131966,
+   "norm_ok": -1.6397879839255713,
+   "paired_bootstrap_95pct": {
+    "raw": [
+     -0.3472,
+     -0.2738
+    ],
+    "norm_ok": [
+     -1.8267,
+     -1.4447
+    ]
+   }
+  },
+  "variant_local_global_f05 - variant_local_global": {
+   "raw": 0.09882378584347906,
+   "norm_ok": 0.4407332253047276,
+   "paired_bootstrap_95pct": {
+    "raw": [
+     0.0846,
+     0.115
+    ],
+    "norm_ok": [
+     0.3813,
+     0.5085
+    ]
    }
   }
  },

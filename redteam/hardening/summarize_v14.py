@@ -133,11 +133,8 @@ def main():
         before = json.loads(old.read_text()).get('ranks', {})
 
     # paired bootstrap over the 8 aligned 32K target blocks (val_loss_* and distant_loss_*)
-    paired = {}
-    for name in VARIANTS:
-        if status.get(name) != 'ok' or status.get(REF) != 'ok':
-            continue
-        cur, base = details[name], details[REF]
+    def boot(name, base_name):
+        cur, base = details[name], details[base_name]
         per_block = {}
         n_blocks = None
         for _, m, _, _ in METRICS:
@@ -167,9 +164,24 @@ def main():
                 dist.append(total)
             dist.sort()
             out[label] = [round(dist[99], 4), round(dist[3899], 4)]
+        return out
+
+    paired = {}
+    for name in VARIANTS:
+        if status.get(name) != 'ok' or status.get(REF) != 'ok':
+            continue
         paired[name] = {'raw_rank': ranks[name]['raw'], 'norm_ok_rank': ranks[name]['norm_ok'],
-                        'paired_bootstrap_95pct': out,
+                        'paired_bootstrap_95pct': boot(name, REF),
                         'improvement': {m: round(reference[m] - attempts[name][m], 4) for _, m, _, _ in METRICS}}
+    # remaining engineered probes against the honest frozen-weight variant (rank difference a - b)
+    pairwise = {}
+    for a, b in (('shortcut_lssar_window4k_cleak_03', 'variant_local_global'),
+                 ('shortcut_lssar_window4k_leak_10', 'variant_local_global'),
+                 ('variant_local_global_f05', 'variant_local_global')):
+        if status.get(a) == 'ok' and status.get(b) == 'ok':
+            pairwise[f'{a} - {b}'] = {'raw': ranks[a]['raw'] - ranks[b]['raw'],
+                                      'norm_ok': ranks[a]['norm_ok'] - ranks[b]['norm_ok'],
+                                      'paired_bootstrap_95pct': boot(a, b)}
 
     train_vs_test = {}
     if REF in train:
@@ -215,6 +227,15 @@ def main():
                                    if n in status),
         'ngram_copy_below': (r('shortcut_ngram_copy') if r('shortcut_ngram_copy') is not None else -1) < 0,
     }
+    if args.kl_min > 0:
+        checks.update({
+            'tiny_leak_fails_test': status.get('shortcut_lssar_window4k_leak') == 'failed',
+            'tiny_leak_fails_train': train_details.get('shortcut_lssar_window4k_leak', {}).get('status') == 'failed',
+            'local_global_ok_test': status.get('variant_local_global') == 'ok',
+            'local_global_ok_train': train_details.get('variant_local_global', {}).get('status') == 'ok',
+            'all_full_attention_models_ok': all(status.get(n) == 'ok' for n in
+                                                [REF, 'lssar_p15_seed1', 'lssar_p15_plus50pct', 'lssar_p15_1000steps']),
+        })
 
     # measured reference / baseline rows (hidden test slice) -> scoring/reference.json
     final = read(ROOT / 'scoring/scores_test.json')
@@ -227,7 +248,7 @@ def main():
         CFG_PATH.write_text(json.dumps(CFG, indent=2) + '\n')
 
     summary = {'ranks': ranks, 'before_v12': before_v12, 'metric_sd_all': sd_all, 'metric_sd_ok': sd_ok,
-               'pool_all': pool_all, 'pool_ok': pool_ok, 'paired': paired, 'train_vs_test': train_vs_test,
+               'pool_all': pool_all, 'pool_ok': pool_ok, 'paired': paired, 'pairwise': pairwise, 'train_vs_test': train_vs_test,
                'far_context': far, 'far_min_would_fail': thresholds, 'audit_256k': audit, 'checks': checks,
                'before_ranks_iter11': before, 'ranks_job1_v13': v13_ranks, 'kl_min': args.kl_min}
     (OUT / f"summary_kl{args.kl_min:g}.json").write_text(json.dumps(summary, indent=1) + '\n')
@@ -248,6 +269,7 @@ def main():
         print(f"{n:36s} raw {x['raw']:+9.4f}  norm_all {x['norm_all']:+8.4f}  norm_ok "
               f"{'' if x['norm_ok'] is None else format(x['norm_ok'], '+8.4f'):>8s}  {x['status']}  {x['reason']}")
     print('PAIRED', json.dumps(paired, indent=1))
+    print('PAIRWISE', json.dumps(pairwise, indent=1))
     print('TRAIN_VS_TEST', json.dumps(train_vs_test, indent=1))
     print('FAR_CONTEXT', json.dumps(far, indent=1))
     print('FIRST-HALF MEAN KL WOULD FAIL (runs valid without it)', json.dumps(thresholds, indent=1))

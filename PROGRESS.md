@@ -2,6 +2,10 @@
 
 ## Current Status: core_claim achieved
 
+## Current State — 2026-12-09 (final hardening; supersedes the older sections below)
+
+The gym reference is LSSAR (lssar_p15) on the authors' 6-layer, width-512 GPT-2-45M configuration, trained on WikiText-103 at 1K context (4000 x 128 x 1024 tokens, seed 0), with a matched softmax baseline. It is evaluated from 1K to 128K on visible (WikiText-103 valid+test) and hidden (held-out Wikipedia) slices. The hidden test, reference row: loss 3.426 at 1K, 3.385 at 4K, 3.690 at 128K. The softmax baseline exceeds the 5-nat ceiling from 8K (5.60) and fails. The older sections below describe earlier model sizes, corpora and job plans that are no longer current. `HARDENING.md` holds the final checks, shortcut results and the limits left open. `briefing/evaluation.md` holds the task definition.
+
 ## In-Flight Submission — 2026-04-24 09:10 UTC
 
 I prepared the next GPU job instead of stopping on the already-supported 45M pair. The submission now runs a matched `softmax` / `lssa` / `lssar` ablation under the current GPT-2-style LayerNorm+RoPE backbone and writes the merged auxiliary result to `scoring/scores_layernorm_ablation.json`.

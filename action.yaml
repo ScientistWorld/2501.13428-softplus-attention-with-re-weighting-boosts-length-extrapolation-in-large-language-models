@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim
-notes: "Second final check: both evaluators now record a material far-context statistic (first half of the 128K window replaced; mean KL of the last 1K distributions; threshold inactive, set offline afterwards). Re-scores reference+baseline alone, variants, leak probes (plain 0.01/0.03/0.1, centered 0.3/1.0), 24K window, 5%-global mix, 8K fine-tune; a few on the train slice. Nothing retrained."
+notes: "Final hardening complete. Evaluators require material first-half dependence (mean KL >= 3e-4), applied offline to job-2 statistics. Closed: tiny-leak window (+1.150 -> failed), 0.03 leak, 24K window, 5%-global hybrid, sinks+window, 8K brute force (now -0.201). Headroom: frozen-weight local/global hybrid +1.027 [0.81, 1.25]. Open, documented in HARDENING.md: engineered injections above the threshold still outrank the reference; long-length scoring rewards down-weighting distant context. run.sh restored to scripts/reproduce.sh; validate.py passes."

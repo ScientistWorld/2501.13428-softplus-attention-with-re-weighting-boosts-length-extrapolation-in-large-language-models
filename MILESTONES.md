@@ -52,3 +52,15 @@
 - Retained the faithful author-scale 45M algorithm and fixed-step matched training on WikiText-103; exact full-scale paper replication remains unclaimed.
 - Finalized real paired prediction and distant-recall scoring, restored the training-length quality metric and removed phantom targets/non-monotone flatness scoring.
 - Submitted one combined final hardening check of saved reference/baseline weights, a frozen-weight better-procedure candidate, weaker runs and fixed major shortcuts. Results pending.
+
+### [2026-12-09] - core_claim
+- Final hardening, checked in two jobs without retraining:
+  - evaluation to 128K with coefficients that grow with the extrapolation factor; brute-force 8K fine-tuning now ranks below the reference (−0.201 raw, previously first);
+  - a second, undisclosed 448-token far block, which closes the attention-sinks-plus-window shortcut;
+  - material first-half dependence (mean KL ≥ 3e-4), which closes the window-plus-tiny-leak shortcut (+1.150 raw before) on both slices.
+- Headroom: a frozen-weight local/global hybrid beats the reference by +1.027 raw (paired 95% [+0.81, +1.25]).
+- Left open, stated in HARDENING.md:
+  - engineered distant injections above the threshold still outrank the reference;
+  - the long-length metric rewards down-weighting distant context, because the reference's loss rises beyond 16K.
+- Milestone unchanged.
+

@@ -48,8 +48,10 @@ Run checks (any failure = failed run = worst value for every metric of every exp
     positions back, is replaced. A model that only ever attends to a recent window, even
     through all 6 layers, or to a fixed set of early positions, does not pass. When the
     whole first half of that window (positions 64..65535) is replaced, the last 1K predictive
-    distributions must change materially (mean KL >= FAR_MATERIAL_MIN): an artificial distant
-    dependence at the level of numerical noise does not count as using the context;
+    distributions must change materially (mean KL >= FAR_MATERIAL_MIN = 3e-4, about three times
+    the level that any change of distant input reaches through bf16 rounding alone; the
+    full-attention reference is about 1e-2): a dependence at the level of numerical noise does
+    not count as using the context;
   * prediction quality: loss must be <= 5 nats/token at every length, including 1K.
     This fixed ceiling cannot penalize a model for improving its short-context loss;
   * useful distant recall: paired copy-probe recall gain at 2K must be >= 0.01 nat/token.
@@ -142,10 +144,12 @@ FAR_SEED = 17_203_449
 FAR_BLOCKS = [64, random.Random(FAR_SEED).randint(512, FAR_SCORE_FROM - FAR_GAP - FAR_BLOCK)]
 FAR_MIN = 1e-4
 # Material dependence: the first half of the same window (positions [64, FAR_HALF)) replaced by
-# unrelated text; mean KL(original || replaced) of the last 1K next-token distributions.
+# unrelated text; mean KL(original || replaced) of the last 1K next-token distributions must be
+# >= FAR_MATERIAL_MIN. Under bf16 inference any change of the distant input, however small its real
+# effect, moves this statistic to about 1e-4; the full-attention reference measures about 1e-2.
 FAR_HALF = 65536
 FAR_HALF_SOURCE = 397_000
-FAR_MATERIAL_MIN = 0.0
+FAR_MATERIAL_MIN = 3e-4
 # Statelessness of the loss units: the window each loss unit scores last (lengths up to
 # STATE_LOSS_MAX) is re-run in another process, with another history, and must match.
 STATE_LOSS_MAX = 65536
