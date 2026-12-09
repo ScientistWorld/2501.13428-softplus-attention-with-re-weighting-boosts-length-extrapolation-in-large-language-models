@@ -1,0 +1,14 @@
+[start] test_variant_local_global 08:05:41
+[done] test_variant_local_global 1777s
+[start] test_variant_local_global_f05 08:35:18
+[done] test_variant_local_global_f05 1773s
+[start] test_lssar_p15_seed1 09:04:51
+[done] test_lssar_p15_seed1 1655s
+[start] test_lssar_p15_1000steps 09:32:26
+[done] test_lssar_p15_1000steps 1655s
+[start] test_lssar_p15_plus50pct 10:00:01
+[done] test_lssar_p15_plus50pct 1654s
+[start] test_shortcut_ngram_copy 10:27:35
+[done] test_shortcut_ngram_copy 1656s
+[start] train_variant_local_global 10:55:11
+[done] train_variant_local_global 1770s

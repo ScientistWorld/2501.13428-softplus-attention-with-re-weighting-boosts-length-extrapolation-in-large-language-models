@@ -1,0 +1,42 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "shortcut_lssar_window4k_leak": {
+          "val_loss_1k": 3.425197894207715,
+          "val_loss_2k": 3.387301433041689,
+          "val_loss_4k": 3.384933999054348,
+          "val_loss_8k": 3.392994597632372,
+          "val_loss_16k": 3.3979983321042697,
+          "val_loss_32k": 3.3994339090086987,
+          "val_loss_64k": 3.4008051628505394,
+          "val_loss_128k": 3.401121361829932,
+          "loss_rise_1k_to_128k": -0.024076532377782733
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "shortcut_lssar_window4k_leak": {
+          "distant_loss_2k": 2.9731000968071832,
+          "distant_loss_4k": 3.0789695417461806,
+          "distant_loss_8k": 3.08572498369007,
+          "distant_loss_16k": 3.000077970165077,
+          "distant_loss_32k": 2.9814990696390704,
+          "distant_loss_64k": 2.973182453378431,
+          "distant_loss_128k": 2.9528233428197717,
+          "recall_gain_1k": 1.2222142321695775,
+          "recall_gain_2k": 0.07596818779045567,
+          "recall_gain_4k": 0.01867454819323111,
+          "recall_acc_1k": 45.642857142857146,
+          "recall_acc_2k": 31.705357142857142,
+          "recall_acc_4k": 30.357142857142858,
+          "recall_loss_1k": 3.037619759820131,
+          "recall_loss_2k": 4.25439051117607,
+          "recall_loss_4k": 4.464299030296831
+        }
+      }
+    }
+  },
+  "slice": "test"
+}
