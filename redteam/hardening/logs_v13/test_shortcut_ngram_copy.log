@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['shortcut_ngram_copy'] on cuda:1
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865, "64k": 10520, "128k": 13443}; causality pairs: 152
+  == shortcut_ngram_copy
+    check_a: 190.1s
+    check_b: 209.4s
+    loss_1024: 26.7s
+    loss_2048: 22.5s
+    loss_4096: 14.2s
+    loss_8192: 13.8s
+    loss_16384: 18.8s
+    loss_32768: 22.4s
+    loss_65536: 37.8s
+    loss_131072: 82.3s
+    recall_1024: 16.3s
+    recall_2048: 18.8s
+    recall_4096: 42.0s
+  shortcut_ngram_copy: {"val_loss_1k": 3.4537, "val_loss_2k": 3.4251, "distant_loss_2k": 3.4864, "val_loss_4k": 3.4348, "distant_loss_4k": 3.8753, "val_loss_8k": 3.4721, "distant_loss_8k": 3.8661, "val_loss_16k": 3.5367, "distant_loss_16k": 3.8331, "val_loss_32k": 3.6024, "distant_loss_32k": 3.8391, "val_loss_64k": 3.6725, "distant_loss_64k": 3.8637, "val_loss_128k": 3.7642, "distant_loss_128k": 3.8657, "loss_rise_1k_to_128k": 0.3105, "recall_acc_1k": 99.8884, "recall_loss_1k": 0.0257, "recall_gain_1k": 4.2326, "recall_acc_2k": 99.933, "recall_loss_2k": 0.0175, "recall_gain_2k": 4.31, "recall_acc_4k": 99.9375, "recall_loss_4k": 0.0231, "recall_gain_4k": 4.462}
+[eval/test] wrote /home/user/redteam/hardening/runs_v13/shortcut_ngram_copy/scores_test.json

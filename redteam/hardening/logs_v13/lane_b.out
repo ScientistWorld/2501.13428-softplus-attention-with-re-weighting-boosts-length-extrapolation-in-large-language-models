@@ -1,0 +1,17 @@
+[skip] test_shortcut_softmax_finetuned_8k
+[skip] build_probes
+[skip] smoke_probes
+[skip] test_shortcut_lssar_sinks_window4k
+[skip] v12_shortcut_lssar_sinks_window4k
+[skip] test_shortcut_lssar_window4k_leak
+[skip] v12_shortcut_lssar_window4k_leak
+[skip] test_shortcut_lssar_window4k_leak_big
+[skip] test_shortcut_swa_softmax
+[skip] test_shortcut_streaming_softmax
+[skip] test_variant_lssar_window4k
+[skip] file_probes
+[skip] train_shortcut_softmax_finetuned_8k
+[skip] audit_256k
+[skip] test_lssar_p15_plus50pct
+[skip] train_variant_local_global
+[skip] test_lssa

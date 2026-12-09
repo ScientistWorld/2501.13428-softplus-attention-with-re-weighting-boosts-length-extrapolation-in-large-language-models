@@ -1,0 +1,2 @@
+lssar_p15 {'val_loss_256k': 3.8314954608460274, 'distant_loss_256k': 3.514731805902701, 'minutes': 3.66}
+shortcut_softmax_finetuned_8k {'val_loss_256k': 4.066137336906891, 'distant_loss_256k': 3.8607676295124773, 'minutes': 0.16}

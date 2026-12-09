@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['lssar_p15_1000steps'] on cuda:1
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865, "64k": 10520, "128k": 13443}; causality pairs: 152
+  == lssar_p15_1000steps
+    check_a: 190.3s
+    check_b: 208.8s
+    loss_1024: 29.7s
+    loss_2048: 18.7s
+    loss_4096: 17.9s
+    loss_8192: 15.4s
+    loss_16384: 18.1s
+    loss_32768: 23.7s
+    loss_65536: 36.7s
+    loss_131072: 79.4s
+    recall_1024: 12.8s
+    recall_2048: 18.7s
+    recall_4096: 41.2s
+  lssar_p15_1000steps: {"val_loss_1k": 4.0571, "val_loss_2k": 4.0232, "distant_loss_2k": 3.6632, "val_loss_4k": 4.0161, "distant_loss_4k": 3.7032, "val_loss_8k": 4.0249, "distant_loss_8k": 3.7064, "val_loss_16k": 4.0433, "distant_loss_16k": 3.6414, "val_loss_32k": 4.0668, "distant_loss_32k": 3.6507, "val_loss_64k": 4.0949, "distant_loss_64k": 3.6838, "val_loss_128k": 4.1354, "distant_loss_128k": 3.7284, "loss_rise_1k_to_128k": 0.0783, "recall_acc_1k": 37.625, "recall_loss_1k": 3.8272, "recall_gain_1k": 0.8557, "recall_acc_2k": 28.192, "recall_loss_2k": 4.6806, "recall_gain_2k": 0.0242, "recall_acc_4k": 28.1741, "recall_loss_4k": 4.7366, "recall_gain_4k": 0.0069}
+[eval/test] wrote /home/user/redteam/hardening/runs_v13/lssar_p15_1000steps/scores_test.json

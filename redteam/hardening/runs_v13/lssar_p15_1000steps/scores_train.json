@@ -1,0 +1,42 @@
+{
+  "experiments": {
+    "length_extrapolation": {
+      "results": {
+        "lssar_p15_1000steps": {
+          "val_loss_1k": 3.9560226372837173,
+          "val_loss_2k": 3.925058244843039,
+          "val_loss_4k": 3.9198828512330293,
+          "val_loss_8k": 3.9282740655134134,
+          "val_loss_16k": 3.947076577312484,
+          "val_loss_32k": 3.967717712384107,
+          "val_loss_64k": 3.9944297757190275,
+          "val_loss_128k": 4.034508798420974,
+          "loss_rise_1k_to_128k": 0.07848616113725715
+        }
+      }
+    },
+    "long_range_recall": {
+      "results": {
+        "lssar_p15_1000steps": {
+          "distant_loss_2k": 3.365751918876601,
+          "distant_loss_4k": 3.526288402278056,
+          "distant_loss_8k": 3.611564719031354,
+          "distant_loss_16k": 3.618642314336086,
+          "distant_loss_32k": 3.6638480040998496,
+          "distant_loss_64k": 3.6525131865610088,
+          "distant_loss_128k": 3.7052307015297723,
+          "recall_gain_1k": 0.8698273803337484,
+          "recall_gain_2k": 0.024479208307230493,
+          "recall_gain_4k": 0.007909993887789568,
+          "recall_acc_1k": 38.34375,
+          "recall_acc_2k": 29.129464285714285,
+          "recall_acc_4k": 29.71875,
+          "recall_loss_1k": 3.711897201851131,
+          "recall_loss_2k": 4.5725207231707525,
+          "recall_loss_4k": 4.568882376807751
+        }
+      }
+    }
+  },
+  "slice": "train"
+}

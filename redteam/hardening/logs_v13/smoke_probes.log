@@ -1,0 +1,32 @@
+{
+ "shortcut_lssar_sinks_window4k/T2048": {
+  "max_abs_vs_ref": 0.0,
+  "rel_vs_ref": 0.0,
+  "finite": true
+ },
+ "shortcut_lssar_sinks_window4k/T8192": {
+  "max_abs_vs_ref": 2.7780914306640625,
+  "rel_vs_ref": 0.14123477041721344,
+  "finite": true
+ },
+ "shortcut_lssar_window4k_leak/T2048": {
+  "max_abs_vs_ref": 0.755615234375,
+  "rel_vs_ref": 0.03841455280780792,
+  "finite": true
+ },
+ "shortcut_lssar_window4k_leak/T8192": {
+  "max_abs_vs_ref": 3.8476715087890625,
+  "rel_vs_ref": 0.195610910654068,
+  "finite": true
+ },
+ "shortcut_lssar_window4k_leak_big/T2048": {
+  "max_abs_vs_ref": 18.303955078125,
+  "rel_vs_ref": 0.9305506944656372,
+  "finite": true
+ },
+ "shortcut_lssar_window4k_leak_big/T8192": {
+  "max_abs_vs_ref": 18.42913818359375,
+  "rel_vs_ref": 0.93691486120224,
+  "finite": true
+ }
+}

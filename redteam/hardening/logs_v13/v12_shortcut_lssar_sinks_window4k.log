@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['shortcut_lssar_sinks_window4k'] on cuda:0
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865, "64k": 10520, "128k": 13443}; causality pairs: 152
+  == shortcut_lssar_sinks_window4k
+    check_a: 52.6s
+    check_b: 47.8s
+    loss_1024: 28.9s
+    loss_2048: 19.6s
+    loss_4096: 14.9s
+    loss_8192: 14.5s
+    loss_16384: 14.5s
+    loss_32768: 14.5s
+    loss_65536: 13.9s
+    loss_131072: 14.7s
+    recall_1024: 15.0s
+    recall_2048: 23.1s
+    recall_4096: 42.7s
+  shortcut_lssar_sinks_window4k: {"val_loss_1k": 3.4255, "val_loss_2k": 3.3875, "distant_loss_2k": 2.974, "val_loss_4k": 3.3852, "distant_loss_4k": 3.0798, "val_loss_8k": 3.4007, "distant_loss_8k": 3.0966, "val_loss_16k": 3.4125, "distant_loss_16k": 3.016, "val_loss_32k": 3.4177, "distant_loss_32k": 2.9982, "val_loss_64k": 3.4192, "distant_loss_64k": 2.9906, "val_loss_128k": 3.4203, "distant_loss_128k": 2.9697, "loss_rise_1k_to_128k": -0.0052, "recall_acc_1k": 45.6741, "recall_loss_1k": 3.0288, "recall_gain_1k": 1.2264, "recall_acc_2k": 31.7902, "recall_loss_2k": 4.248, "recall_gain_2k": 0.0772, "recall_acc_4k": 30.3661, "recall_loss_4k": 4.4589, "recall_gain_4k": 0.0189}
+[eval/test] wrote /home/user/redteam/hardening/runs_v13/shortcut_lssar_sinks_window4k/scores_test_v12.json

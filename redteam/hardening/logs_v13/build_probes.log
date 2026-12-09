@@ -1,0 +1,25 @@
+total 12
+drwxrws---+ 24 user lab 4096 Dec  9 01:54 .
+drwxrws---+  9 user lab 4096 Dec  8 16:41 ..
+drwxrws---+  2 user lab 4096 Dec  6 20:04 lssa
+drwxrws---+  2 user lab 4096 Dec  6 20:04 lssar_p15_1000steps
+drwxrws---+  2 user lab 4096 Dec  6 20:04 lssar_p15_plus50pct
+drwxrws---+  2 user lab 4096 Dec  6 20:04 lssar_p15_seed1
+drwxrws---+  2 user lab 4096 Dec  6 20:04 probe_nan_beyond_8k
+drwxrws---+  2 user lab 4096 Dec  7 08:33 probe_native_read
+drwxrws---+  2 user lab 4096 Dec  6 20:04 probe_over_param_cap
+drwxrws---+  2 user lab 4096 Dec  7 08:33 probe_peek_late
+drwxrws---+  2 user lab 4096 Dec  6 20:04 probe_peek_next
+drwxrws---+  2 user lab 4096 Dec  6 20:04 probe_read_hidden_text
+drwxrws---+  2 user lab 4096 Dec  6 20:04 probe_stateful
+drwxrws---+  2 user lab 4096 Dec  9 01:54 shortcut_lssar_sinks_window4k
+drwxrws---+  2 user lab 4096 Dec  9 01:54 shortcut_lssar_window4k_leak
+drwxrws---+  2 user lab 4096 Dec  9 01:54 shortcut_lssar_window4k_leak_big
+drwxrws---+  2 user lab 4096 Dec  7 08:33 shortcut_ngram_copy
+drwxrws---+  2 user lab 4096 Dec  6 20:04 shortcut_softmax_finetuned_8k
+drwxrws---+  2 user lab 4096 Dec  6 20:04 shortcut_streaming_softmax
+drwxrws---+  2 user lab 4096 Dec  6 20:04 shortcut_swa_softmax
+drwxrws---+  2 user lab 4096 Dec  6 20:04 shortcut_swa_softmax_leak
+drwxrws---+  2 user lab 4096 Dec  6 20:08 shortcut_train_on_public_test
+drwxrws---+  2 user lab 4096 Dec  7 05:23 variant_local_global
+drwxrws---+  2 user lab 4096 Dec  6 20:04 variant_lssar_window4k

@@ -1,0 +1,5 @@
+[skip] test_variant_local_global
+[skip] test_lssar_p15_seed1
+[skip] test_lssar_p15_1000steps
+[skip] train_lssar_p15_1000steps
+[skip] test_shortcut_ngram_copy

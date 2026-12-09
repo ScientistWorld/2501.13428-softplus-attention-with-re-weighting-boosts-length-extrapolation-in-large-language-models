@@ -1,0 +1,3 @@
+train {'tokens': 116880538, 'path': '/home/user/data/wikitext-103/train_tokens.pt'}
+valid {'tokens': 245102, 'path': '/home/user/data/wikitext-103/valid_tokens.pt'}
+test {'tokens': 280742, 'path': '/home/user/data/wikitext-103/test_tokens.pt'}

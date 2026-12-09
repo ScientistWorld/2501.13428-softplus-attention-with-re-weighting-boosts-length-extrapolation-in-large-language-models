@@ -1,0 +1,2 @@
+exported checkpoints/runs/lssar_p15 -> /home/user/checkpoints/submissions/lssar_p15
+exported checkpoints/runs/softmax -> /home/user/checkpoints/submissions/softmax

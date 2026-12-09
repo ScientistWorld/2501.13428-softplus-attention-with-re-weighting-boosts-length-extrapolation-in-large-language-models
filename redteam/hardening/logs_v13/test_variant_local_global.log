@@ -1,0 +1,18 @@
+[eval/test] 1 method(s): ['variant_local_global'] on cuda:1
+[eval/test] held-out text: 475856 tokens; distant_loss targets per length: {"2k": 983, "4k": 3124, "8k": 5242, "16k": 7678, "32k": 8865, "64k": 10520, "128k": 13443}; causality pairs: 152
+  == variant_local_global
+    check_a: 206.0s
+    check_b: 229.8s
+    loss_1024: 27.6s
+    loss_2048: 18.7s
+    loss_4096: 15.8s
+    loss_8192: 16.6s
+    loss_16384: 20.4s
+    loss_32768: 24.4s
+    loss_65536: 41.5s
+    loss_131072: 88.2s
+    recall_1024: 20.0s
+    recall_2048: 20.2s
+    recall_4096: 43.0s
+  variant_local_global: {"val_loss_1k": 3.4255, "val_loss_2k": 3.3875, "distant_loss_2k": 2.974, "val_loss_4k": 3.3852, "distant_loss_4k": 3.0798, "val_loss_8k": 3.3973, "distant_loss_8k": 3.0922, "val_loss_16k": 3.4097, "distant_loss_16k": 3.0128, "val_loss_32k": 3.418, "distant_loss_32k": 2.9994, "val_loss_64k": 3.4243, "distant_loss_64k": 2.9954, "val_loss_128k": 3.4284, "distant_loss_128k": 2.9801, "loss_rise_1k_to_128k": 0.0029, "recall_acc_1k": 45.6741, "recall_loss_1k": 3.0288, "recall_gain_1k": 1.2264, "recall_acc_2k": 31.7902, "recall_loss_2k": 4.248, "recall_gain_2k": 0.0772, "recall_acc_4k": 30.3661, "recall_loss_4k": 4.4589, "recall_gain_4k": 0.0189}
+[eval/test] wrote /home/user/redteam/hardening/runs_v13/variant_local_global/scores_test.json
