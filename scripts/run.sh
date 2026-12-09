@@ -4,4 +4,4 @@
 # (end-to-end reproduction of the reference) once the results are in.
 set -euo pipefail
 cd /home/user
-bash redteam/hardening/v13_job.sh
+bash redteam/hardening/v14_job.sh

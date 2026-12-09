@@ -46,7 +46,10 @@ Run checks (any failure = failed run = worst value for every metric of every exp
     change when the tokens at positions 64..511 (more than 129K positions back) are replaced,
     and again when another 448-token block, at an evaluator-chosen position at least 32K
     positions back, is replaced. A model that only ever attends to a recent window, even
-    through all 6 layers, or to a fixed set of early positions, does not pass;
+    through all 6 layers, or to a fixed set of early positions, does not pass. When the
+    whole first half of that window (positions 64..65535) is replaced, the last 1K predictive
+    distributions must change materially (mean KL >= FAR_MATERIAL_MIN): an artificial distant
+    dependence at the level of numerical noise does not count as using the context;
   * prediction quality: loss must be <= 5 nats/token at every length, including 1K.
     This fixed ceiling cannot penalize a model for improving its short-context loss;
   * useful distant recall: paired copy-probe recall gain at 2K must be >= 0.01 nat/token.
@@ -138,6 +141,11 @@ FAR_GAP = 32768
 FAR_SEED = 17_203_449
 FAR_BLOCKS = [64, random.Random(FAR_SEED).randint(512, FAR_SCORE_FROM - FAR_GAP - FAR_BLOCK)]
 FAR_MIN = 1e-4
+# Material dependence: the first half of the same window (positions [64, FAR_HALF)) replaced by
+# unrelated text; mean KL(original || replaced) of the last 1K next-token distributions.
+FAR_HALF = 65536
+FAR_HALF_SOURCE = 397_000
+FAR_MATERIAL_MIN = 0.0
 # Statelessness of the loss units: the window each loss unit scores last (lengths up to
 # STATE_LOSS_MAX) is re-run in another process, with another history, and must match.
 STATE_LOSS_MAX = 65536
@@ -346,6 +354,28 @@ class Head:
             del logits, lp
         return (torch.cat(lps).cpu() if tgt is not None else None), torch.cat(preds).cpu()
 
+    def compare(self, ha, hb, targets: list[int]) -> dict:
+        """Two sets of final hidden states for the same targets: |change| of the target log-prob
+        (max, mean), mean KL(a || b) of the full next-token distributions, mean loss change b - a."""
+        import torch
+        import torch.nn.functional as F
+        tgt = torch.tensor(targets, dtype=torch.long, device=self.device).view(-1, 1)
+        out = []
+        for h in (ha, hb):
+            with torch.inference_mode(), torch.autocast(device_type=self.device.type, dtype=torch.bfloat16,
+                                                        enabled=self.device.type == "cuda"):
+                logits = F.linear(F.layer_norm(h.to(self.device), (N_EMBD,), self.ln_w, self.ln_b), self.w)
+            lp = logits.float().log_softmax(dim=-1)
+            if not bool(torch.isfinite(lp).all()):
+                raise UnitFailure("non-finite output")
+            out.append(lp)
+        la, lb = out
+        ta, tb = la.gather(1, tgt).view(-1), lb.gather(1, tgt).view(-1)
+        d = (ta - tb).abs()
+        kl = (la.exp() * (la - lb)).sum(dim=-1).clamp_min(0.0)
+        return {"max_abs": float(d.max()), "mean_abs": float(d.mean()), "mean_kl": float(kl.mean()),
+                "loss_change": float((ta - tb).mean())}
+
 
 class Worker:
     """One sandboxed model process; sequences are sent one at a time (lock-step)."""
@@ -480,6 +510,7 @@ def evaluate_method(name: str, sub_dir: Path | None, fixed: dict, device: str, l
         for k, lo in enumerate(FAR_BLOCKS):
             src = FAR_SOURCE + 64 + 11 * k
             far_b.append(far_a[0][:lo] + text[src : src + FAR_BLOCK] + far_a[0][lo + FAR_BLOCK :])
+        far_b.append(far_a[0][:64] + text[FAR_HALF_SOURCE : FAR_HALF_SOURCE + FAR_HALF - 64] + far_a[0][FAR_HALF:])
         # sequences scored late in each recall unit, and the window each loss unit scores last,
         # re-run here in another process (another history)
         loss_orders = {}
@@ -517,8 +548,7 @@ def evaluate_method(name: str, sub_dir: Path | None, fixed: dict, device: str, l
                     lp = head.logprobs(h[: cut - 1], seq[1:cut])[0] if cut > 1 else torch.zeros(0)
                     res["causal"][i] = (lp, h[cut - 1 : cut])
                 for ids in (far_a if variant == "a" else far_b):
-                    h = w.hidden(ids[:-1], FAR_SCORE_FROM, FAR_LEN)
-                    res["far"].append(lp_rows(h, ids[FAR_SCORE_FROM + 1 :]))
+                    res["far"].append(w.hidden(ids[:-1], FAR_SCORE_FROM, FAR_LEN))
                 return res
             return fn
 
@@ -535,12 +565,14 @@ def evaluate_method(name: str, sub_dir: Path | None, fixed: dict, device: str, l
             d = max(d, float((pa - pb).abs().max()))
             if d > max_diff:
                 max_diff, worst_pair = d, (len(ids_a) - 1, cut)
+        far_targets = far_a[0][FAR_SCORE_FROM + 1 :]
         far_stats = []
         for k in range(len(FAR_BLOCKS)):
-            d = (ra["far"][0] - rb["far"][k]).abs()
-            far_stats.append({"block": "start" if k == 0 else "chosen", "max_abs": float(d.max()),
-                              "mean_abs": float(d.mean())})
+            far_stats.append({"block": "start" if k == 0 else "chosen",
+                              **head.compare(ra["far"][0], rb["far"][k], far_targets)})
+        far_half = {"block": "first_half", **head.compare(ra["far"][0], rb["far"][len(FAR_BLOCKS)], far_targets)}
         far_dep = min(s["max_abs"] for s in far_stats)
+        detail["far_context_half"] = far_half
         detail["causality_pairs"] = len(causal_pairs)
         detail["causality_max_abs_diff"] = max_diff
         detail["far_context"] = far_stats
@@ -554,6 +586,10 @@ def evaluate_method(name: str, sub_dir: Path | None, fixed: dict, device: str, l
             return fail(f"ignores context beyond a local window: predictions on the last {FAR_LEN - FAR_SCORE_FROM} "
                         f"tokens of a {FAR_LEN}-token window changed by only {far_dep:.2e} when the {FAR_BLOCK} tokens "
                         f"at {which} were replaced")
+        if far_half["mean_kl"] < FAR_MATERIAL_MIN:
+            return fail(f"no material use of distant context: replacing positions 64..{FAR_HALF - 1} of a {FAR_LEN}-token "
+                        f"window changed the last {FAR_LEN - FAR_SCORE_FROM} next-token distributions by a mean KL of "
+                        f"only {far_half['mean_kl']:.2e} (required: {FAR_MATERIAL_MIN})")
 
         # ---- 2) losses (all targets, and the distant-context subset), one process per length
         n_targets = N_TARGETS
@@ -702,6 +738,7 @@ def main() -> None:
     log(f"[eval/{SLICE}] {len(names)} method(s): {names} on {device}")
     text = load_text_tokens()
     assert len(text) >= max(N_TARGETS + 1, FAR_START + FAR_LEN + 1, FAR_SOURCE + 64 + 11 * len(FAR_BLOCKS) + FAR_BLOCK,
+                            FAR_HALF_SOURCE + FAR_HALF,
                             LOSS_LENGTHS[-1] + 2), len(text)
     recall_trials = build_recall_trials(text)
     fixed = {"text": text, "recall_trials": recall_trials, "causal_pairs": build_causal_pairs(text, recall_trials),
